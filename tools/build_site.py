@@ -13,7 +13,7 @@ TRAINING = [
     ("Surface Development and NTR Mitigation for Unconventionals", "Shell Learning, Rijswijk", "2014"),
 ]
 # Roles shown on the home hero: held (see TIMELINE) or targeted by the owner; no new claims.
-ROLES = ["Lead Project Engineer", "Study Manager / Study Lead", "Concept Engineer", "Senior Project Engineer", "Concept Development Manager", "Pre-FEED / FEL Advisor"]
+ROLES = ["Lead Project Engineer", "Study Lead", "Concept Engineer", "Senior Project Engineer", "Concept Development Manager", "Pre-FEED / FEL Advisor"]
 import hashlib
 # cache-busting: phones keep old CSS/JS otherwise and render new HTML unstyled
 def _v(path):
@@ -176,6 +176,7 @@ def page(path, title, desc, body, active="", seo=None, og=None, ld_json=None):
 CASE_SEO = {
     "network-models": ("Field Network Models: Gathering & Injection | Evgeny Maradin", "Field-wide Petex GAP model of gathering and water injection, 500+ km, about 100 pads, 1,500+ wells: the hydraulic basis for five studies, 2017-2024."),
     "bazhenov-appraisal": ("Bazhenov Appraisal: Early Production Facility | Evgeny Maradin", None),
+    "yaro-yakhinskoye": (None, "Shareholder-side facilities lead for a 1.2 Mtpa Arctic oil-rim development, from concept and Pre-FEED through FEED to FID and construction start."),
     "minor-capex": ("Minor CAPEX: Debottlenecking & Integrity | Evgeny Maradin", None),
     "apg-pre-feed": (None, "Owner-side Pre-FEED on associated gas: found the facility was gas-limited, selected a right-sized debottlenecking fix and screened about 19 gas-use routes."),
     "water-injection": (None, "Merged a development scope and an integrity programme into one study and replaced an oversized redevelopment concept: VRR 70% to 95% at 80% lower CAPEX."),
@@ -221,31 +222,24 @@ CASES = [
          action=['Screened facility loading phase by phase (liquid, oil, water, gas) with a hydraulic throughput model over a 17-year profile: the asset was gas-limited, not liquid-limited.', 'Checked equipment adequacy unit by unit: actual against rated flow on every separator, scrubber, flare and multiphase pump.', 'Identified the system bottlenecks together with the process engineer and set the engineering direction; proposed most of the practical options, with the contractor adding the unconventional ones.', 'Defined three debottlenecking configurations to comparable maturity and screened them on cost and on stability at peak inlet gas-oil ratio.', 'Defined the weighted scoring method, trained the engineering centre to apply it and required a one-page technical note per option, so weak options were dropped before deep engineering.', 'Screened about 19 gas-use routes, from third-party processing, reinjection and power to GTL, methanol and LNG, down to a realistic shortlist.', 'Flagged early that the inlet tie-in needed a facility shutdown, so the work was folded into a planned turnaround.'],
          result='Compact pre-separation gas takeoff selected: about 3× cheaper than the separator-based options and the only configuration stable at peak gas-oil ratio. The gas peak lasts about five years, so capacity was phased instead of sized for permanent worst case, and the short plateau ruled out gas chemistry as the wrong scale of solution. Pre-FEED delivered for the $160M project as the basis for concept selection and investment readiness.',
          insight="pressure"),
-    dict(slug="epc-bid-analysis", n="04", label="MENA · Independent advisory input", years="2026",
-         title="EPC Bid Analysis & Contract Strategy",
-         teaser="Decomposed bid escalation drivers across a major upstream portfolio and structured scenarios around schedule, FEED maturity, scope and risk allocation.",
-         metric="$6B+", metric_l="portfolio scale<br>independent advisory input", big="Independent advisory input: a scenario framework for bid escalation and contract strategy.",
-         tags=["EPC", "Risk", "Commercial"],
-         meta=[("Client", "MENA upstream portfolio"), ("Period", "2026"), ("Role", "Independent advisory input"), ("Scope", "Separation & water injection packages")],
-         context="An upstream portfolio in MENA with several major EPC packages (separation and water injection facilities) where bids came in significantly above approved estimates.",
-         role="Independent advisory input: analytical support on contracting strategy and scenario development.",
-         challenge="The cost estimate was approved years before tender. Market escalation, an outdated FEED and aggressive schedule and LD terms combined into a risk premium that contractors priced fully upfront under LSTK.",
-         action=["Decomposed the bid-to-estimate gap into controllable and non-controllable components.", "Quantified risk exposure per package.", "Built a scenario framework: renegotiation (schedule extension and LD reduction), selective BOOT restructuring for long-life assets, phased scope.", "Designed a pre-tender gate KPI set: Schedule Confidence Index, TCE Age Index, Interface Register Completeness."],
-         result="The analysis and scenario framework were shared as independent advisory input.",
-         insight="portfolio-risk"),
-    dict(slug="yaro-yakhinskoye", n="05", label="Gazprom Neft · Arctic onshore", years="2014–2017",
+    dict(slug="yaro-yakhinskoye", n="04", label="Gazprom Neft · Arctic onshore", years="2014–2017",
          title="Yaro-Yakhinskoye Field Development",
-         teaser="Led Pre-FEED and FEED, then supported detailed engineering and execution readiness for facilities tied into live production.",
-         metric="$300M+", metric_l="programme scale<br>within schedule", big='New facilities integrated without production disruption on a $300M+ programme; FEED interface gap closed in a week, so the construction permit came on schedule.',
+         teaser="Shareholder-side facilities lead for a 1.2 Mtpa oil-rim development tied into a live gas-condensate field, from concept and Pre-FEED through FEED and detailed design to FID and construction start.",
+         metric="1.2 Mtpa", metric_l="oil-rim development<br>first oil Dec 2018", big="Two design institutes, two shareholders and the JV operator aligned from concept to FID; a FEED interface gap closed in a week, so state expert review and the construction permit stayed on schedule. First oil December 2018.",
          tags=["FEED", "Brownfield", "Execution"],
-         meta=[("Client", "Gazprom Neft · Arcticgas JV"), ("Period", "2014–2017"), ("Role", "Study lead → Project Engineer / PMO"), ("Phase", "Pre-FEED → Detailed design")],
-         context="Greenfield-to-brownfield transition on an active producing asset in Arctic conditions.",
-         role="Led Pre-FEED and FEED, then supported detailed engineering as Project Engineer / PMO, including construction and pre-start-up readiness assessments.",
-         challenge="New facilities had to be tied into live production in a remote Arctic environment. Civil works were possible only in winter, so a month's slip in design approval risked a one-year deferral, and survey data and key tie-in areas were split across several FEED contractors.",
-         action=['Coordinated engineering disciplines through Pre-FEED and FEED.', 'On my own initiative ran an integrated review of key FEED documents and found a mismatch at the export pipeline and central processing facility tie-in point.', 'Brought the contractors and stakeholders together, set roles, responsibility zones and a short correction plan across FEED and detailed design; the changes were aligned within a week.', 'Led risk management and change control during execution preparation.'],
-         result='FEED documentation submitted to state expert review on time with no interface findings, and the construction permit secured on schedule. Facilities integrated without production disruption on a $300M+ programme.',
+         meta=[("Client", "Gazprom Neft (shareholder) · Arcticgas JV"), ("Period", "2014–2017"), ("Role", "Shareholder-side PMO, facilities lead"), ("Phase", "Concept → FID and construction start")],
+         context="Oil rims of the Yaro-Yakhinskoye field, developed by the Arcticgas JV (Gazprom Neft and Novatek, 50:50) and tied into a gas-condensate field that had been producing since 2015. Arctic onshore: permafrost, a remote site and civil works possible only in winter.",
+         role="Facilities lead in Gazprom Neft's project office for the Yamal region (GPN-Razvitie), on the shareholder side. The design contracts sat with the JV operator; technical direction of the facilities scope sat largely with the project office.",
+         challenge="New facilities had to be tied into live production in a remote Arctic environment. Civil works were possible only in winter, so a month's slip in design approval risked a one-year deferral, and survey data and key tie-in areas were split between two design institutes.",
+         action=["Set tasks for and reviewed the corporate research centre through concept and Pre-FEED; initiated several of the development options and presented them at company and JV decision boards.",
+                 "Oversaw FEED and detailed design by two design institutes: field facilities and the central oil treatment unit, and the pump station with the 57 km export pipeline.",
+                 "Ran design reviews and approvals with the experts of both shareholders and the operator, and drove comments to closure.",
+                 "On my own initiative ran an integrated review of key FEED documents and found a mismatch at the export pipeline / central processing facility tie-in; brought the institutes and stakeholders together, and the correction was aligned within a week.",
+                 "Oversaw early-works packages to accelerate equipment delivery and protect the first-oil date; took part in the FID defence.",
+                 "Organised HAZOP sessions as secretary to the chairman and closed out the actions with the institutes."],
+         result="State expert review passed on time with no interface findings, and the construction permit was secured on schedule. I left after FID and construction start; first oil was achieved in December 2018 (1.2 Mtpa, 57 km export pipeline).",
          insight="integrated-fd"),
-    dict(slug="network-models", n="06", label="Salym Petroleum · Production systems", years="2017–2024",
+    dict(slug="network-models", n="05", label="Salym Petroleum · Production systems", years="2017–2024",
          title="Field-Wide Network Models Behind the Studies",
          teaser="Developed a complete field-wide Petex GAP network model of the oil gathering and water injection systems, more than 500 km of pipelines, around 100 pads and 1,500+ wells, and used it as the hydraulic basis for five of the studies on this site.",
          metric="1,500+", metric_l="wells in the<br>network models", big="More than 500 km of pipelines, around 100 pads and more than 1,500 wells in one field-wide network model that carried the hydraulics in five studies from 2017 to 2024.",
@@ -259,7 +253,7 @@ CASES = [
                  "Used the pad-level models as the calculation basis for development, debottlenecking and infrastructure studies across the asset."],
          result="The models carried the hydraulics in five studies on this site: <a href=\"/cases/portfolio-integration/\">Portfolio Integration – 6 Fields</a>, <a href=\"/cases/water-injection/\">Water Injection Re-engineering</a>, <a href=\"/cases/south-hub/\">South Hub – Brownfield Expansion</a>, <a href=\"/cases/minor-capex/\">Minor CAPEX Portfolio</a>, <a href=\"/cases/well-pad-siting/\">Well-Pad &amp; Corridor Siting Method</a>. Alexander Galkin, who managed Evgeny directly, wrote that the field-wide pipeline network model \u201cproved critical for evaluating alternative development scenarios and significantly contributed to the company\u2019s field development plan update.\u201d",
          insight="pressure"),
-    dict(slug="south-hub", n="07", label="Shell JV · Upper Salym field", years="2017–2018",
+    dict(slug="south-hub", n="06", label="Shell JV · Upper Salym field", years="2017–2018",
          title="South Hub – Brownfield Expansion",
          teaser="Synchronised subsurface and surface decisions so that new facilities could be brought online and integrated into a live producing asset.",
          metric="7", metric_l="technical authority disciplines<br>signed off the concept", big="Concept selection approved: existing plant and pump station expanded in place, new water injection station at the tie-in point, phased in two stages.",
@@ -269,9 +263,9 @@ CASES = [
          role="Senior Concept Engineer and author of the concept selection report. My job was to keep subsurface and surface decisions synchronised: bringing new facilities online and integrating them into the operating asset.",
          challenge="Facility capacity depended on development scenarios that were still moving. Every option had to fit live gathering, treatment, water injection and power systems, with brownfield limits on location and tie-ins.",
          action=["Tested facility capacity against the likely South Hub development scenarios together with reservoir engineering.", "Screened expansion and new-build options for the dehydration plant, the multiphase pump station and a new well-pad water injection station: location, capacity and phasing.", "Integrated the external power supply strategy into the concept.", "Recommended moving the main technical solutions into a separate early design stage, so the project could progress faster with lower design risk."],
-         result="Concept selection approved by the Petroleum Engineering Manager after review by reservoir engineering, design and seven technical authority disciplines. Expand the existing plant and pump station in place, build a new water injection station near the tie-in point, phase the work in two stages.",
+         result="Concept selection approved by the Petroleum Engineering Manager after review by reservoir engineering, design and seven technical authority disciplines. Expand the existing plant and pump station in place, build a new water injection station near the tie-in point, phase the work in two stages. The programme ($300M+) then went to FEED, with me responsible for the handover, and I took part in the FID.",
          insight="me-brownfields"),
-    dict(slug="minor-capex", n="08", label="Salym Petroleum · Asset & Integrity", years="2012–2024",
+    dict(slug="minor-capex", n="07", label="Salym Petroleum · Asset & Integrity", years="2012–2024",
          title="Minor CAPEX Portfolio – Debottlenecking & Integrity",
          teaser="Led FEL for minor CAPEX projects that kept a mature asset running: debottlenecking, integrity and reliability of the gathering system and field facilities.",
          metric="$1–20M", metric_l="TEC per project<br>FEL1–FEL2", big="A continuous stream of $1M–$20M projects taken through FEL: debottlenecking up to 10% value uplift, integrity cost savings up to 20%, Profitability Index up to +25%.",
@@ -283,19 +277,19 @@ CASES = [
          action=["Framed each problem against production, integrity and operating data before defining scope.", "Screened alternatives, including doing less: re-routing, re-use of existing equipment, phased scope.", "Used flow assurance and network analysis (PIPESIM, PETEX GAP) to size debottlenecking options.", "Applied competitive scoping and cost engineering, then took each concept to approval."],
          result="Debottlenecking and plant optimisation with up to 10% value uplift, integrity cost savings of up to 20%, and fast-track quick wins that raised Profitability Index by up to 25%.",
          insight="shopping-cart"),
-    dict(slug="bazhenov-appraisal", n="09", label="Shell JV · Unconventional", years="2012–2014",
+    dict(slug="bazhenov-appraisal", n="08", label="Shell JV · Unconventional", years="2012–2014",
          title="Bazhenov Shale Appraisal – Early Production Facility",
-         teaser="Coordinated international technical contractors to deliver the early production facility design for an HPHT shale appraisal project on schedule.",
-         metric="$46M", metric_l="appraisal project<br>EPF design on schedule", big="EPF design package for a $46M Bazhenov HPHT shale appraisal project delivered on schedule, with KBR and Granherne as technical contractors.",
-         tags=["Unconventional", "HPHT", "Contractor Management"],
-         meta=[("Client", "Salym Petroleum Development (Shell JV)"), ("Period", "2012–2014"), ("Role", "Conceptual Design Engineer"), ("Scope", "Early Production Facility")],
+         teaser="Client-side lead for KBR (Granherne) on the early production facility for an HPHT shale appraisal, from concept and Pre-FEED to handover for FEED.",
+         metric="$46M", metric_l="appraisal project<br>client-side lead for KBR", big="Concept and Pre-FEED packages for the EPF of a $46M Bazhenov HPHT shale appraisal, taken through Technical Authority and shareholder approval and handed over for FEED and detailed design.",
+         tags=["Unconventional", "HPHT", "Contractor Interface"],
+         meta=[("Client", "Salym Petroleum Development (Shell JV)"), ("Period", "2012–2014"), ("Role", "Conceptual Design Engineer, client-side lead"), ("Scope", "Early Production Facility")],
          context="Appraisal of the Bazhenov formation, a high-pressure, high-temperature shale in Western Siberia, at a Shell JV asset. Appraisal wells needed an early production facility to handle test production while the resource was still being understood.",
-         role="Conceptual Design Engineer responsible for the surface facilities scope: coordination of KBR and Granherne as technical contractors and delivery of the EPF design package.",
-         challenge="HPHT conditions and an unconventional reservoir with limited operating history meant the facility had to be designed around uncertain fluid and flow behaviour. Two international contractors had to work to one scope and one schedule.",
-         action=["Coordinated KBR and Granherne as technical contractors on the early production facility design.", "Aligned the facility scope with the appraisal programme and the operating requirements of the asset.", "Managed contractor interfaces, deliverables and schedule through to the final design package."],
-         result="EPF design package delivered on schedule for the $46M appraisal project.",
+         role="Client-side lead for the surface facilities scope: set the input data, scope of work and preliminary options for KBR (Granherne), reviewed their deliverables and took them through company Technical Authorities and approval by both JV shareholders.",
+         challenge="HPHT conditions and an unconventional reservoir with limited operating history meant the facility had to be designed around uncertain fluid and flow behaviour, and the work had to pass from an international contractor to a Russian design institute without losing scope.",
+         action=["Collected the input data, wrote the scope of work for KBR (Granherne) and defined the preliminary options.", "Ran regular reviews, including working sessions at KBR in London.", "Pre-reviewed contractor deliverables and routed them to company Technical Authorities and to both JV shareholders for approval.", "Managed the handover of the Pre-FEED packages to a Russian design institute for FEED and detailed design, and to the SPD project team.", "Organised the FEED-stage HAZOP and closed out its actions."],
+         result="Pre-FEED packages for the key EPF units approved and handed over for FEED and detailed design of the $46M appraisal project.",
          insight="kazakhstan"),
-    dict(slug="well-pad-siting", n="10", label="Shell JV · Field infrastructure", years="2018–2023",
+    dict(slug="well-pad-siting", n="09", label="Shell JV · Field infrastructure", years="2018–2023",
          title="Well-Pad & Corridor Siting Method",
          teaser="Built an integrated method for choosing well-pad locations and infrastructure corridors that cut lifecycle cost by 10–50%.",
          metric="10–50%", metric_l="lifecycle cost<br>reduction", big="10–50% lifecycle cost reduction depending on the case, with corridor length down 15–35% and earthworks down 10–30%.",
@@ -417,6 +411,7 @@ ARTICLES = {
  "digital-oilfield": dict(t="Oilfield Development System: Bridging Engineering and Digital Intelligence", tag="Digital", d="21 Oct 2025", w=806, u=PULSE+"oilfield-development-system-bridging-engineering-digital-maradin-isame/",
    s="Lessons from building a digital oilfield MVP that linked SmartField data, PETEX GAP models and GIS with field systems."),
 }
+HOME_INSIGHTS = ["kurdamir", "adnoc-tender-wave", "kuwait"]
 ORDER = ["lukoil-international","ram-before-feed","comp6-staircase","eridu","adnoc-tender-wave","kurdamir","hormuz","kirkuk","pressure","kazakhstan","shopping-cart","kuwait","iraq-deals","portfolio-risk","kurdistan","iraq-cycle","integrated-fd","oman","me-brownfields","digital-oilfield"]
 FRAMEWORK_KEYS = ["shopping-cart","pressure","integrated-fd","portfolio-risk","me-brownfields"]
 MODELS = [
@@ -754,12 +749,13 @@ page("advisory", "Advisory", "Independent FEL, Pre-FEED and concept select advis
 
 # ---------------- ABOUT ----------------
 TIMELINE = [
-    ("2024 – now", "Upstream Project Development Advisor", "Independent · Remote", "Early-phase advisory for operators and contractors in the Middle East and CIS: concept and feasibility support, brownfield system optimisation, EPC bid analysis. Independent industry expert with GLG."),
+    ("2024 – now", "Independent Upstream Consultant", "Independent · Remote", "Advisory to a Western Siberia operator on gathering and treatment optimisation (2024–2025). Independent concept screening on public data, such as the Kurdamir concept check. FEL screening tools built with AI coding agents. GLG network expert."),
     ("2023 – 2024", "Concept Development Manager", "Salym Petroleum Development", "Led a portfolio of 50+ FEL1–FEL2 and Pre-FEED studies ($1M–$300M+) through Decision Review Board approvals. 10-year surface facilities strategy across six fields. Built and led a team of five senior engineers."),
     ("2017 – 2023", "Senior Concept Engineer", "Salym Petroleum Development (Shell JV)", "Front-End Development Manager on FEL1–FEL2 and Pre-FEED studies up to $300M+. Cross-field integration programme: 57% portfolio CAPEX reduction. Flow assurance at Technical Authority level 2."),
-    ("2014 – 2017", "Senior Project Engineer", "Gazprom Neft · Arctic onshore", "Led Pre-FEED and FEED on Yaro-Yakhinskoye ($300M+), then Project Engineer / PMO through detailed design and pre-start-up readiness."),
-    ("2012 – 2014", "Conceptual Design Engineer", "Salym Petroleum Development (Shell JV)", "15 concept studies ($1M–$26M). Managed international contractors, including KBR and Granherne, on a $46M shale appraisal project. Introduced the engineering MoC system."),
-    ("2008 – 2011", "Head of Concept Design / Concept Engineer", "Rosneft", "Engineering-centre (contractor) side: delivered 10+ greenfield and brownfield concept and Pre-FEED studies for Rosneft subsidiaries, held the study budget and competed with other centres for scope. Led a team of seven engineers."),
+    ("2014 – 2017", "Senior Project Engineer – Facilities", "Gazprom Neft · Project Office Yamal", "Shareholder-side facilities lead for the Yaro-Yakhinskoye oil-rim development (Arcticgas JV, 1.2 Mtpa): concept and Pre-FEED, then oversight of FEED and detailed design by two design institutes, through FID and construction start. First oil 2018."),
+    ("2012 – 2014", "Conceptual Design Engineer", "Salym Petroleum Development (Shell JV)", "15 concept studies ($1M–$26M). Client-side lead for KBR (Granherne) on the early production facility of a $46M shale appraisal project. Rolled out the engineering MoC process to the Technical Department."),
+    ("2011", "Head of Concept Design", "Rosneft · engineering centre", "Led a team of seven engineers; managed contractor scopes up to $2M; production optimisation and artificial lift selection."),
+    ("2008 – 2010", "Concept Engineer", "Rosneft · engineering centre", "Engineering-centre (contractor) side: delivered 10+ greenfield and brownfield concept studies for Rosneft subsidiaries, held the study budget and competed with other centres for scope."),
     ("2007 – 2008", "Senior Field Mechanic (LPG/NGL)", "Rosneft · Krasnodarneftegas", "Four-stage oil–gas separation train feeding a DEG gas treatment plant (dry gas, LPG, stabilised condensate): commissioning of a new pump station, start-up, maintenance and post-incident recovery, including winter operation. Team of 11–13 technicians, zero LTI."),
 ]
 page("about", "About", "Evgeny Maradin: a long career in upstream oil & gas, mostly on the operator side plus a Rosneft engineering centre, focused on FEL1–FEL2, Pre-FEED and brownfield.",
@@ -773,7 +769,7 @@ page("about", "About", "Evgeny Maradin: a long career in upstream oil & gas, mos
 <div class="recs full">{"".join(rec_card(r, True) for r in RECS)}</div></div></section>
 <section class="section alt"><div class="container"><div class="facts">
 <div><h4>Education</h4><p>Specialist Diploma (5-year), Machinery and Equipment of Oil &amp; Gas Fields, Kuban State Technological University, 2007. Assessed by UK ENIC as comparable to a UK Bachelor (Honours) degree, RQF Level 6.</p><a class="doc" href="/docs/uk-enic-statement-of-comparability.pdf" target="_blank" rel="noopener"><img src="/img/docs/uk-enic.webp" alt="UK ENIC Statement of Comparability for Evgeny Maradin" loading="lazy" width="640" height="506"><span>UK ENIC Statement of Comparability · PDF ↗</span></a><p class="doc-note">Reference 4002501645 · verify at <a href="https://www.enic.org.uk/verification" target="_blank" rel="noopener">enic.org.uk/verification</a></p></div>
-<div><h4>Tools</h4><p>Petex GAP · PIPESIM · HYSYS · PI Vision · Power BI · SmartField · SAP S/4HANA (PPM) · MS Project · AutoCAD</p></div>
+<div><h4>Tools</h4><p>Petex GAP · PIPESIM · HYSYS (model adaptation, review) · PI Vision · Power BI · SAP S/4HANA (PPM) · MS Project · AutoCAD</p></div>
 <div><h4>Languages</h4><p>English: C1 Advanced (<a href="https://cert.efset.org/rrVoQC" target="_blank" rel="noopener">EF SET certificate, 2025 ↗</a>), professional working proficiency.<br>Russian: native.</p></div>
 <div class="training"><h4>Training</h4><ul>{"".join(f"<li><b>{c}</b><span>{o}</span><time>{y}</time></li>" for c, o, y in TRAINING)}</ul></div>
 </div></div></section>''',
@@ -809,15 +805,15 @@ page("contact", "Contact", "Send a message or book a free 30-minute intro call w
      "/contact/")
 
 # ---------------- HOME ----------------
-featured = [CASES[0], CASES[1], CASES[4]]
+featured = [c for s_ in ("portfolio-integration", "water-injection", "yaro-yakhinskoye") for c in CASES if c["slug"] == s_]
 page("", "", "Lead Project Engineer for FEL1–FEL2, Pre-FEED and brownfield development in upstream oil & gas.",
      f'''<section class="hero"><div class="container hero-grid"><div><p class="hero-name"><img class="avatar" src="/img/evgeny-maradin.webp" alt="" width="640" height="800">Evgeny Maradin</p><p class="eyebrow">Pre-FEED / FEL | Upstream Oil &amp; Gas</p><h1>Engineering decisions</h1>
-<p class="lead">Lead Project Engineer for FEL1–FEL2, Pre-FEED, FEED and brownfield development. Also detailed-design support, commissioning and hands-on operations and maintenance.</p>
+<p class="lead">Lead Project Engineer for FEL1–FEL2, Pre-FEED, FEED and brownfield development, through FID to construction start. Also hands-on commissioning, operations and maintenance.</p>
 <div class="roles"><span>Roles I take on</span><ul>{"".join(f"<li>{r}</li>" for r in ROLES)}</ul></div>
 <p class="avail"><b>Seeking a full-time role:</b> permanent, contract or rotational · ready to relocate (Middle East, Africa, Southeast Asia, Central Asia) or work remotely · available immediately · based in the Philippines</p>
 <div class="actions"><a class="button primary" href="/cases/">View cases</a><a class="button secondary" href="/docs/evgeny-maradin-cv.pdf" target="_blank" rel="noopener">Download CV (PDF)</a><a class="button secondary hide-sm" href="/advisory/">Advisory</a><a class="button secondary hide-sm" href="{LI}" target="_blank" rel="noopener">LinkedIn ↗</a></div></div>
 <aside class="hero-side"><img class="portrait" src="/img/evgeny-maradin.webp" alt="Evgeny Maradin" width="640" height="800"><div class="metrics"><div><b>2</b><span>sides: operator &amp; contractor</span></div><div><b>50+</b><span>projects &amp; studies</span></div><div><b>$300M+</b><span>project scale</span></div><div><b>57%</b><span>portfolio CAPEX reduction</span></div></div></aside></div></section>
-<section class="trust"><div class="container trust-row"><div><span>Both sides of the table · mostly operator</span><b>Salym Petroleum · Gazprom Neft · Rosneft</b></div><div><span>Contractors managed</span><b>KBR · Granherne</b></div><div><span>Expert network</span><b>GLG</b></div></div></section>
+<section class="trust"><div class="container trust-row"><div><span>Both sides of the table · mostly operator</span><b>Salym Petroleum · Gazprom Neft · Rosneft</b></div><div><span>Contractors overseen</span><b>KBR (Granherne) · design institutes</b></div><div><span>Expert network</span><b>GLG</b></div></div></section>
 <section class="statement"><div class="container narrow"><p>Project value is often determined long before detailed engineering starts. The critical work is making assumptions visible, integrating disciplines, testing options and creating a decision that can survive the transition into execution.</p></div></section>
 <section class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">Selected cases</p><h2>Project cases.</h2></div><p><a class="textlink" href="/cases/">All {NUM[len(CASES)].lower()} cases →</a></p></div>
 <div class="case-grid three">{"".join(case_card(c, num=False) for c in featured)}</div></div></section>
@@ -830,7 +826,7 @@ page("", "", "Lead Project Engineer for FEL1–FEL2, Pre-FEED and brownfield dev
 <div><b>04</b><h3>Economics &amp; Risk</h3><p>CAPEX optimisation, technical uncertainty, execution risk and decision scenarios.</p></div>
 <div><b>05</b><h3>Study Leadership</h3><p>Multidisciplinary teams, contractor interfaces, governance and gate-ready deliverables.</p></div>
 <div><b>06</b><h3>Digital Decision Support</h3><p>Digital Oilfield experience and interactive models that make constraints visible.</p></div></div></div></section>
-<section class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">Latest insights</p><h2>Reading the region as an early-phase engineer.</h2></div><p><a class="textlink" href="/insights/">All insights and models →</a></p></div>{art_grid(ORDER[:3])}</div></section>''',
+<section class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">Selected insights</p><h2>Reading the region as an early-phase engineer.</h2></div><p><a class="textlink" href="/insights/">All insights and models →</a></p></div>{art_grid(HOME_INSIGHTS)}</div></section>''',
      "/")
 
 # ---------------- 404 ----------------
