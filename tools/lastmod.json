@@ -56,8 +56,8 @@
   "date": "2026-11-23"
  },
  "https://evgenymaradin.com/insights/": {
-  "sha1": "e22a661f53fb9b44e229af3c7c1469c7ed9d3723",
-  "date": "2026-11-26"
+  "sha1": "7eadaa54763f327cb45f53a18448bb19c5562abb",
+  "date": "2026-12-12"
  },
  "https://evgenymaradin.com/insights/adnoc-tender-wave/": {
   "sha1": "6c6fa1b9c85647789e59c4d8869ffebc6e233d03",
@@ -108,8 +108,8 @@
   "date": "2026-11-26"
  },
  "https://evgenymaradin.com/insights/kuwait/": {
-  "sha1": "38fb79c7da5aa04f32a14bf2085420c437b460f2",
-  "date": "2026-11-23"
+  "sha1": "191d50e0cf6b198023c0de5de83a77c5edf61ff4",
+  "date": "2026-12-12"
  },
  "https://evgenymaradin.com/insights/lukoil-international/": {
   "sha1": "765cffdc07e01f0527137ccf8de1ac704f6cff05",
@@ -125,10 +125,6 @@
  },
  "https://evgenymaradin.com/insights/models/kuwait-constraint-map/": {
   "sha1": "2643fbaa212ba2b15e6ed121ca9ef74c630ffe5d",
-  "date": "2026-11-23"
- },
- "https://evgenymaradin.com/insights/models/kuwait-fields-map/": {
-  "sha1": "8cf56d2d307556469f1b3c9b802c36a744c249cd",
   "date": "2026-11-23"
  },
  "https://evgenymaradin.com/insights/models/production-profile/": {
