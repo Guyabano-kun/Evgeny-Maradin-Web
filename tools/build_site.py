@@ -423,8 +423,6 @@ MODELS = [
       s="Polymer flooding on a light-oil carbonate: concentration, injectivity limit, surface de-rating, CAPEX and NPV on one screen.", related=None),
  dict(slug="kuwait-constraint-map", t="Kuwait 4 MMbpd: system constraint map", u="/models/kuwait-constraint-map/",
       s="Four system layers from reservoir to export. Click each layer to see where the binding constraint sits and how it migrates as capacity is added.", related="kuwait", note="Built on public data from KPC's 2025/26 annual reporting. An analytical view, not an official forecast."),
- dict(slug="kuwait-fields-map", t="Kuwait oil & gas fields: constraint context map", u="/models/kuwait-fields-map/",
-      s="The onshore producing base against the 2024–2026 offshore discoveries, with export terminals and Hormuz exposure. Hover over fields for details.", related="kuwait", note="Built on public KOC/KPC information, 2024–2026. An analytical view, not an official map."),
 ]
 IMG_DIR = os.path.join(OUT, "img", "insights")
 

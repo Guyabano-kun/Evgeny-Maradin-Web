@@ -199,6 +199,34 @@
 800,
 450
 ],
+"/img/insights/lukoil-international.webp": [
+800,
+450
+],
+"/img/insights/lukoil-international/01.webp": [
+1600,
+900
+],
+"/img/insights/lukoil-international/02.webp": [
+1600,
+955
+],
+"/img/insights/lukoil-international/03.webp": [
+1600,
+861
+],
+"/img/insights/lukoil-international/04.webp": [
+1600,
+900
+],
+"/img/insights/lukoil-international/05.webp": [
+1600,
+1050
+],
+"/img/insights/lukoil-international/06.webp": [
+1600,
+789
+],
 "/img/insights/me-brownfields.webp": [
 800,
 450
@@ -231,10 +259,6 @@
 800,
 450
 ],
-"/img/insights/model-kuwait-fields-map.webp": [
-800,
-450
-],
 "/img/insights/model-production-profile.webp": [
 800,
 450
@@ -258,6 +282,38 @@
 "/img/insights/pressure/01.webp": [
 1200,
 719
+],
+"/img/insights/ram-before-feed.webp": [
+1600,
+900
+],
+"/img/insights/ram-before-feed/01.webp": [
+1600,
+986
+],
+"/img/insights/ram-before-feed/02.webp": [
+1600,
+1146
+],
+"/img/insights/ram-before-feed/03.webp": [
+1600,
+930
+],
+"/img/insights/ram-before-feed/04.webp": [
+1600,
+790
+],
+"/img/insights/ram-before-feed/05.webp": [
+1600,
+842
+],
+"/img/insights/ram-before-feed/06.webp": [
+1600,
+758
+],
+"/img/insights/ram-before-feed/07.webp": [
+1600,
+941
 ],
 "/img/insights/shopping-cart.webp": [
 800,
@@ -306,65 +362,5 @@
 "/img/insights/shopping-cart/11.webp": [
 1050,
 842
-],
-"/img/insights/ram-before-feed/01.webp": [
-1600,
-986
-],
-"/img/insights/ram-before-feed/02.webp": [
-1600,
-1146
-],
-"/img/insights/ram-before-feed/03.webp": [
-1600,
-930
-],
-"/img/insights/ram-before-feed/04.webp": [
-1600,
-790
-],
-"/img/insights/ram-before-feed/05.webp": [
-1600,
-842
-],
-"/img/insights/ram-before-feed/06.webp": [
-1600,
-758
-],
-"/img/insights/ram-before-feed/07.webp": [
-1600,
-941
-],
-"/img/insights/ram-before-feed.webp": [
-1600,
-900
-],
-"/img/insights/lukoil-international.webp": [
-800,
-450
-],
-"/img/insights/lukoil-international/01.webp": [
-1600,
-900
-],
-"/img/insights/lukoil-international/02.webp": [
-1600,
-955
-],
-"/img/insights/lukoil-international/03.webp": [
-1600,
-861
-],
-"/img/insights/lukoil-international/04.webp": [
-1600,
-900
-],
-"/img/insights/lukoil-international/05.webp": [
-1600,
-1050
-],
-"/img/insights/lukoil-international/06.webp": [
-1600,
-789
 ]
 }
