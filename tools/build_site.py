@@ -176,10 +176,13 @@ def page(path, title, desc, body, active="", seo=None, og=None, ld_json=None):
 CASE_SEO = {
     "network-models": ("Field Network Models: Gathering & Injection | Evgeny Maradin", "Field-wide Petex GAP model of gathering and water injection, 500+ km, about 100 pads, 1,500+ wells: the hydraulic basis for five studies, 2017-2024."),
     "bazhenov-appraisal": ("Bazhenov Appraisal: Early Production Facility | Evgeny Maradin", None),
-    "yaro-yakhinskoye": (None, "Shareholder-side facilities lead for a 1.2 Mtpa Arctic oil-rim development, from concept and Pre-FEED through FEED to FID and construction start."),
+    "yaro-yakhinskoye": ("Yaro-Yakhinskoye: Arctic Oil-Rim Development | Evgeny Maradin", "Shareholder-side facilities lead for a 1.2 Mtpa Arctic oil-rim development, from concept and Pre-FEED through FEED to FID and construction start."),
     "minor-capex": ("Minor CAPEX: Debottlenecking & Integrity | Evgeny Maradin", None),
-    "apg-pre-feed": (None, "Owner-side Pre-FEED on associated gas: found the facility was gas-limited, selected a right-sized debottlenecking fix and screened about 19 gas-use routes."),
-    "water-injection": (None, "Merged a development scope and an integrity programme into one study and replaced an oversized redevelopment concept: VRR 70% to 95% at 80% lower CAPEX."),
+    "apg-pre-feed": ("APG Utilisation Pre-FEED: Associated Gas Case | Evgeny Maradin", "Owner-side Pre-FEED on associated gas: found the facility was gas-limited, selected a right-sized debottlenecking fix and screened about 19 gas-use routes."),
+    "water-injection": ("Water Injection Re-engineering: 80% Lower CAPEX | Evgeny Maradin", "Merged a development scope and an integrity programme into one study and replaced an oversized redevelopment concept: VRR 70% to 95% at 80% lower CAPEX."),
+    "portfolio-integration": ("Portfolio Integration Case: ~57% CAPEX Cut | Evgeny Maradin", None),
+    "south-hub": ("South Hub: Brownfield Expansion Concept | Evgeny Maradin", None),
+    "well-pad-siting": ("Well-Pad Siting Method: 10–50% Lower Cost | Evgeny Maradin", None),
 }
 
 NUM = {7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve"}
@@ -486,10 +489,12 @@ ART_SEO = {
     "kuwait": ("Kuwait 4 MMbpd: Not a Drilling Problem", None),
     "portfolio-risk": ("Portfolio Integration Risk Nobody Owns", None),
     "kurdistan": ("Kurdistan and Delivery Certainty in Upstream", None),
-    "integrated-fd": ("Field Development Is About Managing Constraints", None),
+    "integrated-fd": ("Integrated Field Development and Constraints", None),
     "oman": ("Oman 2026 Onshore Bid Round: Five Blocks", None),
-    "me-brownfields": ("Middle East Brownfields: Early-Phase Decisions", None),
-    "digital-oilfield": ("Digital Oilfield System: Lessons Learned", None),
+    "me-brownfields": ("Middle East Brownfields: Decisions Before FEED", None),
+    "digital-oilfield": ("Digital Oilfield at Salym: Lessons Learned", None),
+    "iraq-cycle": ("Iraq's Next Upstream Investment Cycle", None),
+    "iraq-deals": ("Iraq's 2026 Upstream Deals: Five Strategies", None),
 }
 
 
