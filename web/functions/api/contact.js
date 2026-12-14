@@ -5,6 +5,17 @@
 // Optional: MAIL_FROM (sender; evgenymaradin.com is verified in Resend, Nov 2026). The visitor gets a confirmation email.
 
 const DEFAULT_TO = "enmaradin@gmail.com";
+// Spam filter: cold SEO / web-agency pitches are accepted silently and dropped (owner's request, Dec 2026).
+const SPAM_EMAILS = ["daniel.webxsolution13@gmail.com", "daniel.websolutions03@gmail.com"];
+const SPAM_PATTERNS = [
+  /\bseo\b.{0,80}\b(errors?|issues?|problems?|audit|setup)\b/i,
+  /(share|send|reply with) (me )?your (phone|mobile|whatsapp|contact) (number|no\.?)/i,
+  /\b(search[- ]engine optimi[sz]ation|first page of google|rank(ing)? (higher|on google)|backlinks?|web ?design(er)? services?|digital marketing (agency|services))\b/i,
+];
+const isSpam = (email, company, message) =>
+  SPAM_EMAILS.includes(email.toLowerCase()) ||
+  /web ?x? ?solutions?\d*@/i.test(email) ||
+  SPAM_PATTERNS.some((re) => re.test(`${company}\n${message}`));
 const DEFAULT_FROM = "Evgeny Maradin <hello@evgenymaradin.com>";
 const MAX = { name: 120, email: 160, company: 160, topic: 80, message: 4000 };
 
@@ -66,6 +77,7 @@ export async function onRequestPost({ request, env }) {
   const field = (k) => String(d[k] || "").trim().slice(0, MAX[k] || 200);
   const name = field("name"), email = field("email"), company = field("company"), topic = field("topic") || "General", message = field("message");
   const isCall = d.type === "call";
+  if (isSpam(email, company, message)) return json({ ok: true }); // silently dropped, see SPAM_PATTERNS
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "Please enter your name and a valid email." }, 400);
   if (!isCall && !message) return json({ ok: false, error: "Please write a short message." }, 400);
 
