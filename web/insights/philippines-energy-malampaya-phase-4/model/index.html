@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Interactive map and briefing of the Philippine power and fuel system: grids, plants, LNG terminals, the offshore gas field and announced projects. Readers pick a grid to see its balance and binding constraint, browse oil, gas and coal balances, filter a project pipeline and compare 2026-2030 stress-day capacity scenarios with peak demand. Dark blue header, island map with coloured grids, pinned assets and an enlarged Batangas inset, small line and bar charts. Also: energy dashboard, system map, investment briefing.">
 <title>Philippines Energy System Map | Screening Model v6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: an engineer's decision briefing, calm and exact; every number sourced or flagged as derived.
    IDEA: an operator's system map on the control-room wall: islands, assets, flows, constraints.
@@ -41,6 +41,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <meta property="og:image" content="https://evgenymaradin.com/img/insights/philippines-energy-malampaya-phase-4.webp">
 </head>
 <body>
+<div class="sitebar"><div class="sitebar-in"><a class="sb-brand" href="/" aria-label="Evgeny Maradin, home"><i class="sb-full">Evgeny Maradin</i><i class="sb-short">EM</i><span>.</span></a><nav class="sb-nav"><a href="/cases/">Cases</a><a href="/advisory/">Advisory</a><a href="/insights/" aria-current="page">Insights</a><a href="/about/" class="sb-hide">About</a><a href="/contact/" class="sb-hide">Contact</a></nav></div></div>
 
 <style>
 .hero{background:var(--band);color:#fff}.hero p{max-width:70ch;color:#d4dcf0;margin:14px 0 0}
@@ -51,7 +52,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .kpi.hot b{color:#ff5c93}
 </style>
 <header class="band hero"><div class="wrap">
-<div class="small" style="color:#9fb0d8">Philippine energy system, December 2026 · Evgeny Maradin, FEL and concept engineering · <a href="/insights/philippines-energy-malampaya-phase-4/" style="color:#ff9cc4">Read the article</a></div>
+<div class="small eyebrow-m">Philippine energy system, December 2026 · Evgeny Maradin, FEL and concept engineering · <a href="/insights/philippines-energy-malampaya-phase-4/" class="art-link">Read the article</a></div>
 <h1 style="margin-top:10px">Luzon has 20.7 GW installed. On 14 May it went on red alert at 12.6 GW of demand.</h1>
 <p>An interactive map of the assets, fuel balances and announced projects across Luzon, Visayas and Mindanao, built to answer one question for each grid: where is the binding constraint now, and which projects actually move it?</p>
 <div class="kpis">
@@ -497,5 +498,37 @@ drawMarks();drawRegion();drawFuel('oil');drawPipe();drawOutlook();
 }
 </script>
 <script src="/models/close.js" defer></script>
+<style>
+/* Site look (evgenymaradin.com): cream paper, Inter, black ink, rust accent. Data colours unchanged. */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#f4f1ea;--panel:#fbfaf6;--ink:#111;--mute:#68645d;--line:#d7d1c7;--band:#111;--acc:#c84b2f;--sea:#e7e2d7;--off:#c9c2b6}
+body,button,input,select,textarea{font-family:Inter,Arial,sans-serif}
+h1,h2,h3{font-family:Inter,Arial,sans-serif;font-weight:800;letter-spacing:-.035em}
+h2{letter-spacing:-.04em}
+.kpi b,.big,.facts b,.lbl,.ax,svg text{font-family:Inter,Arial,sans-serif!important}
+.lbl{fill:#111}
+.card,.mapbox,.kpi,.facts div,button,.read,.flow .track{border-radius:2px}
+.flow .track{background:#ebe6dc}
+button[aria-pressed=true]{background:#111;border-color:#111;color:#f4f1ea}
+button:hover{border-color:#111}
+a{text-decoration-color:var(--acc)}
+a:hover{color:var(--acc)}
+.hero{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(32px,4.6vw,60px);line-height:1;letter-spacing:-.05em;max-width:22ch}
+.hero p{color:#403d38;font-size:18px}
+.eyebrow-m{font-size:11px;letter-spacing:.14em;font-weight:800;text-transform:uppercase;color:var(--mute)}
+.art-link{color:var(--acc);text-decoration:none;border-bottom:1px solid var(--acc)}
+.kpi{background:var(--panel);border:1px solid var(--line);border-top:3px solid #111}
+.kpi span{color:var(--mute)}
+.kpi.hot{border-top-color:var(--acc)}.kpi.hot b{color:var(--acc)}
+.sitebar{position:sticky;top:0;z-index:20;background:rgba(244,241,234,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.sitebar-in{max-width:1240px;margin:0 auto;height:64px;padding:0 max(5vw,16px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sb-brand{font-weight:900;font-size:20px;text-decoration:none;color:#111;white-space:nowrap}.sb-brand span{color:var(--acc)}
+.sb-nav{display:flex;gap:22px;font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+.sb-nav a{text-decoration:none}.sb-nav a[aria-current]{color:var(--acc)}
+.sb-brand i{font-style:normal}.sb-short{display:none}
+.sb-nav a{white-space:nowrap}
+@media(max-width:600px){.sb-full{display:none}.sb-short{display:inline}.sitebar-in{height:56px}.sb-brand{font-size:17px}.sb-nav{gap:12px;font-size:10.5px;letter-spacing:.08em}}
+@media(max-width:380px){.sb-nav{gap:9px;font-size:10px;letter-spacing:.05em}}
+</style>
 </body>
 </html>
