@@ -130,7 +130,7 @@ def og_image_jpg(img_url):
     return f"/img/og/{name}", w, h
 
 
-def page(path, title, desc, body, active="", seo=None, og=None, ld_json=None):
+def page(path, title, desc, body, active="", seo=None, og=None, ld_json=None, published=None):
     nav = "".join(
         f'<a href="{h}"{" class=%s" % c if c else ""}{" aria-current=page" if h == active else ""}>{t}</a>'
         for h, t, c in NAV)
@@ -148,6 +148,11 @@ def page(path, title, desc, body, active="", seo=None, og=None, ld_json=None):
                    f'<meta property="og:image" content="{og_img}">' if og_img else
                    f'<meta property="og:image" content="{SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
     og_img_tags += f'<meta property="og:image:alt" content="{html.escape(full_title)}"><meta property="og:site_name" content="Evgeny Maradin"><meta property="og:locale" content="en_US">'
+    # author and publish date for link previews (LinkedIn otherwise guesses a date from the text)
+    og_img_tags += '<meta name="author" content="Evgeny Maradin">'
+    if published:
+        og_img_tags += (f'<meta property="article:published_time" content="{published}T08:00:00+08:00">'
+                        f'<meta property="article:author" content="{SITE}/about/">')
     PAGES.append(url)
     # market ticker only on the Insights page (next to the production data), not site-wide
     ticker = ('<div class="ticker" id="ticker" aria-label="Oil and gas benchmark prices"><div class="container ticker-row"><b>Markets</b>'
@@ -722,7 +727,7 @@ for i, key in enumerate(ORDER):
 <div class="art-cta"><p><b>Working on a concept, Pre-FEED or a tender pack?</b> A short call is often enough to see where the gaps are.</p><div class="actions"><a class="button primary" href="/contact/?type=call">Book a free 30-min call</a><a class="button secondary" href="{LI}" target="_blank" rel="noopener">Follow on LinkedIn ↗</a></div></div>
 </div></section></article>
 <section class="section"><div class="container"><p class="eyebrow">Related reading</p>{rel}</div></section>''',
-         "/insights/", seo=(seo_title, seo_desc), og=f"{SITE}{img}" if img else None, ld_json=ld)
+         "/insights/", seo=(seo_title, seo_desc), og=f"{SITE}{img}" if img else None, ld_json=ld, published=meta["date"])
 
 # ---------------- ADVISORY ----------------
 SERVICES = [
