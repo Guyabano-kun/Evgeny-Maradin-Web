@@ -127,7 +127,11 @@ def og_image_jpg(img_url):
     if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         im.resize((w, h), Image.LANCZOS).save(dst, "JPEG", quality=85, optimize=True, progressive=True)
-    return f"/img/og/{name}", w, h
+    # version the URL by content: LinkedIn caches a preview image by URL, so a changed
+    # (or once failed) image needs a new URL to be fetched again
+    import hashlib
+    v = hashlib.md5(open(dst, "rb").read()).hexdigest()[:8]
+    return f"/img/og/{name}?v={v}", w, h
 
 
 def page(path, title, desc, body, active="", seo=None, og=None, ld_json=None, published=None):
@@ -144,7 +148,7 @@ def page(path, title, desc, body, active="", seo=None, og=None, ld_json=None, pu
     ld = structured_data(path, title, url, ld_json)
     og_type, og_img = ("article", og) if og else ("website", None)
     og_jpg = og_image_jpg(og_img) if og_img else None
-    og_img_tags = (f'<meta property="og:image" content="{SITE}{og_jpg[0]}"><meta property="og:image:width" content="{og_jpg[1]}"><meta property="og:image:height" content="{og_jpg[2]}">' if og_jpg else
+    og_img_tags = (f'<meta property="og:image" content="{SITE}{og_jpg[0]}"><meta property="og:image:secure_url" content="{SITE}{og_jpg[0]}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="{og_jpg[1]}"><meta property="og:image:height" content="{og_jpg[2]}">' if og_jpg else
                    f'<meta property="og:image" content="{og_img}">' if og_img else
                    f'<meta property="og:image" content="{SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
     og_img_tags += f'<meta property="og:image:alt" content="{html.escape(full_title)}"><meta property="og:site_name" content="Evgeny Maradin"><meta property="og:locale" content="en_US">'
