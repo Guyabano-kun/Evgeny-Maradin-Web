@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:search" content="Interactive map and briefing of the Philippine power and fuel system: grids, plants, LNG terminals, the offshore gas field and announced projects. Readers pick a grid to see its balance and binding constraint, browse oil, gas and coal balances, filter a project pipeline and compare 2026-2030 stress-day capacity scenarios with peak demand. Dark blue header, island map with coloured grids, pinned assets and an enlarged Batangas inset, small line and bar charts. Also: energy dashboard, system map, investment briefing.">
-<title>Philippines Energy System Map | Screening Model v6</title>
+<title>Philippines Energy System Map | Screening Model v7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -32,13 +32,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<link rel="canonical" href="https://evgenymaradin.com/insights/philippines-energy-malampaya-phase-4/model/">
+<link rel="canonical" href="https://evgenymaradin.com/insights/philippines-energy-system-2026/model/">
 <meta name="description" content="Interactive screening model of the Philippine power and fuel system: three grids, fuel balances, project pipeline, 2026-2030 scenarios and Malampaya gas.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Philippine Energy System Map: Screening Model", "url": "https://evgenymaradin.com/insights/philippines-energy-malampaya-phase-4/model/", "applicationCategory": "Reference", "operatingSystem": "Any", "author": {"@type": "Person", "name": "Evgeny Maradin", "url": "https://evgenymaradin.com/about/"}, "isPartOf": "https://evgenymaradin.com/insights/philippines-energy-malampaya-phase-4/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Philippine Energy System Map: Screening Model", "url": "https://evgenymaradin.com/insights/philippines-energy-system-2026/model/", "applicationCategory": "Reference", "operatingSystem": "Any", "author": {"@type": "Person", "name": "Evgeny Maradin", "url": "https://evgenymaradin.com/about/"}, "isPartOf": "https://evgenymaradin.com/insights/philippines-energy-system-2026/"}</script>
 <meta property="og:title" content="Philippine Energy System Map: Screening Model">
-<meta property="og:image" content="https://evgenymaradin.com/img/insights/philippines-energy-malampaya-phase-4.webp">
+<meta property="og:image" content="https://evgenymaradin.com/img/og/philippines-energy-system-2026.jpg?v=052e1589">
 </head>
 <body>
 <div class="sitebar"><div class="sitebar-in"><a class="sb-brand" href="/" aria-label="Evgeny Maradin, home"><i class="sb-full">Evgeny Maradin</i><i class="sb-short">EM</i><span>.</span></a><nav class="sb-nav"><a href="/cases/">Cases</a><a href="/advisory/">Advisory</a><a href="/insights/" aria-current="page">Insights</a><a href="/about/" class="sb-hide">About</a><a href="/contact/" class="sb-hide">Contact</a></nav></div></div>
@@ -52,7 +52,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .kpi.hot b{color:#ff5c93}
 </style>
 <header class="band hero"><div class="wrap">
-<div class="small eyebrow-m">Philippine energy system, December 2026 · Evgeny Maradin, FEL and concept engineering · <a href="/insights/philippines-energy-malampaya-phase-4/" class="art-link">Read the article</a></div>
+<div class="small eyebrow-m">Philippine energy system, December 2026 · Evgeny Maradin, FEL and concept engineering · <a href="/insights/philippines-energy-system-2026/" class="art-link">Read the article</a></div>
 <h1 style="margin-top:10px">Luzon has 20.7 GW installed. On 14 May it went on red alert at 12.6 GW of demand.</h1>
 <p>An interactive map of the assets, fuel balances and announced projects across Luzon, Visayas and Mindanao, built to answer one question for each grid: where is the binding constraint now, and which projects actually move it?</p>
 <div class="kpis">
@@ -205,7 +205,7 @@ ol.path{padding-left:20px;margin:8px 0}ol.path li{margin:6px 0}
 <section class="band" id="notes"><div class="wrap" style="max-width:900px">
 <h2>Calculation notes and data caveats</h2>
 <ul id="calc"></ul>
-<p class="small muted">Coastline: Natural Earth via world-atlas, 1:10m. Marker positions are approximate. Companion article: <a href="/insights/philippines-energy-malampaya-phase-4/">Malampaya Phase 4: the next constraint is above ground</a>. Version 6, December 2026. Built by Evgeny Maradin, FEL1-FEL2 and Pre-FEED concept engineering, based in Cebu. <a href="https://evgenymaradin.com">evgenymaradin.com</a> · enmaradin@gmail.com</p>
+<p class="small muted">Coastline: Natural Earth via world-atlas, 1:10m. Marker positions are approximate. Companion article: <a href="/insights/philippines-energy-system-2026/">The Philippine power system: 28 GW installed, and all three grids still hit red alert in 2026</a>. Version 7, December 2026. Built by Evgeny Maradin, FEL1-FEL2 and Pre-FEED concept engineering, based in Cebu. <a href="https://evgenymaradin.com">evgenymaradin.com</a> · enmaradin@gmail.com</p>
 </div></section>
 
 <script>
@@ -497,7 +497,6 @@ drawMarks();drawRegion();drawFuel('oil');drawPipe();drawOutlook();
 {const bl=calcGrid('luz',SCN.base)[4],bv=calcGrid('vis',SCN.base)[4];document.getElementById('exLuz').textContent=fm(bl.m)+' MW';document.getElementById('exTxt').textContent=`Base screening case for 2030: Luzon's firm margin is ${fm(bl.m)} MW (${pc(bl.mp)} of peak) and the Visayas ${fm(bv.m)} MW, once projects count at firm value rather than nameplate and batteries are limited by stored energy.`}
 }
 </script>
-<script src="/models/close.js" defer></script>
 <style>
 /* Site look (evgenymaradin.com): cream paper, Inter, black ink, rust accent. Data colours unchanged. */
 :root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#f4f1ea;--panel:#fbfaf6;--ink:#111;--mute:#68645d;--line:#d7d1c7;--band:#111;--acc:#c84b2f;--sea:#e7e2d7;--off:#c9c2b6}
@@ -530,5 +529,6 @@ a:hover{color:var(--acc)}
 @media(max-width:600px){.sb-full{display:none}.sb-short{display:inline}.sitebar-in{height:56px}.sb-brand{font-size:17px}.sb-nav{gap:12px;font-size:10.5px;letter-spacing:.08em}}
 @media(max-width:380px){.sb-nav{gap:9px;font-size:10px;letter-spacing:.05em}}
 </style>
+<script src="/models/close.js" defer></script>
 </body>
 </html>
