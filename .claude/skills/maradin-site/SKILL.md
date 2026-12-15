@@ -51,6 +51,14 @@ The owner writes in Russian: answer in Russian, short, with what changed and the
 
 **Headline, metrics or title change.** Update the page text and `SEO`, then rerun `make_og.py`. The build asserts search titles <= 65 and descriptions <= 160 characters; long case titles/teasers get an entry in `CASE_SEO`.
 
+## LinkedIn link preview (lesson from the Malampaya article, Dec 2026)
+What went wrong: LinkedIn scraped the new article while a second deploy was running; the cover JPEG (`/img/og/<key>.jpg`) returned HTTP 500 for those minutes, so LinkedIn fell back to the first figure and cached it by image URL. Re-inspecting did not help until the URL changed. Its Post Inspector also showed "No author found" and guessed the publish date from a date in the text.
+Fixed in the build: `og:image` URLs carry `?v=<content hash>`; every page has `<meta name="author">`; articles have `article:published_time` and `article:author`.
+Rules when publishing an article that will be shared on LinkedIn:
+1. Do not hand over the teaser or link, and do not merge another PR, until the article deploy is live: check with curl that the page shows the new `og:image ...?v=` tag and that this image URL returns 200 `image/jpeg`.
+2. Batch fixes for a fresh article into one PR; avoid back-to-back deploys in the hour the owner is posting.
+3. Tell the owner to run linkedin.com/post-inspector on the URL before posting; if the preview is wrong anyway, change the image so its `?v=` changes, or post with the square cover attached and the preview card removed.
+
 ## Build, test, hand over
 
 1. Run `python3 tools/build_site.py web` twice; the second run must change nothing. On Windows, write files with LF line endings (CRLF churns every page and every sitemap date).
