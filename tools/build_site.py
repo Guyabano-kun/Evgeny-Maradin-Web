@@ -373,6 +373,8 @@ page("cases", "Cases", "Selected cases in concept development, brownfield optimi
 # ---------------- INSIGHTS ----------------
 import math, datetime
 ARTICLES = {
+ "philippines-energy-malampaya-phase-4": dict(t="Malampaya Phase 4: $893M for About Six More Years of Gas. The Next Constraint Is Above Ground", tag="Philippines · Malampaya", d="15 Dec 2026", w=2208, u="",
+   s="Malampaya Phase 4 bought about six more years of domestic gas. All three Philippine grids still hit red alerts in 2026: the binding constraint is availability, fuel fit and firming, not the reservoir."),
  "lukoil-international": dict(t="A US Consortium Signed for Lukoil's $16B Portfolio. What It Signed For Is a Carve-Out, Not a Takeover.", tag="Iraq · Kazakhstan · Lukoil", d="26 Nov 2026", w=1703, u="",
    s="The Eldridge-DFC deal buys a portfolio whose interfaces were built around a Russian parent. West Qurna-2 is gone, Kazakhstan is open, and OFAC's test is not yet met."),
  "ram-before-feed": dict(t="The Capacity That Survives a Failure Is Chosen at Concept Stage", tag="Gulf · RAM", d="15 Nov 2026", w=3330, u="",
@@ -415,7 +417,7 @@ ARTICLES = {
    s="Lessons from building a digital oilfield MVP that linked SmartField data, PETEX GAP models and GIS with field systems."),
 }
 HOME_INSIGHTS = ["kurdamir", "adnoc-tender-wave", "kuwait"]
-ORDER = ["lukoil-international","ram-before-feed","comp6-staircase","eridu","adnoc-tender-wave","kurdamir","hormuz","kirkuk","pressure","kazakhstan","shopping-cart","kuwait","iraq-deals","portfolio-risk","kurdistan","iraq-cycle","integrated-fd","oman","me-brownfields","digital-oilfield"]
+ORDER = ["philippines-energy-malampaya-phase-4","lukoil-international","ram-before-feed","comp6-staircase","eridu","adnoc-tender-wave","kurdamir","hormuz","kirkuk","pressure","kazakhstan","shopping-cart","kuwait","iraq-deals","portfolio-risk","kurdistan","iraq-cycle","integrated-fd","oman","me-brownfields","digital-oilfield"]
 FRAMEWORK_KEYS = ["shopping-cart","pressure","integrated-fd","portfolio-risk","me-brownfields"]
 MODELS = [
  dict(slug="ram-across-fel", t="RAM across FEL: train count, margin and spares", u="/models/ram-across-fel/",
@@ -468,6 +470,8 @@ for _k in ARTICLES:
 _IMG_SIZES = json.load(open(os.path.join(ROOT, "tools", "img_sizes.json"), encoding="utf-8"))
 # search titles (title + " | Evgeny Maradin" <= 65) and descriptions (<= 160) for article pages
 ART_SEO = {
+    "philippines-energy-malampaya-phase-4": ("Malampaya Phase 4 and the Philippine Power Grid",
+        "Malampaya Phase 4: $893M, first gas in Nov 2026, ~6 more years of gas. Why all three Philippine grids hit red alerts, and what the pipeline adds by 2030."),
     "lukoil-international": ("Lukoil Boehly Deal: A Carve-Out, Not a Takeover",
         "Eldridge-DFC signed for Lukoil's $16B portfolio. West Qurna-2 is gone, Kazakh stakes are open, OFAC's test is unmet. Five interfaces that set the value."),
     "ram-before-feed": ("RAM Before FEED: Train Count, Margin, Spares",
@@ -846,6 +850,11 @@ for _f in _glob.glob(os.path.join(OUT, "cases", "*", "index.html")):
     if _h2 != _h: open(_f, "w", encoding="utf-8").write(_h2)
 
 # ---------------- sitemap / robots ----------------
+# hand-maintained interactive models that live next to their article (/insights/<key>/model/)
+import glob as _glob
+for _m in sorted(_glob.glob(os.path.join(OUT, "insights", "*", "model", "index.html"))):
+    _u = f"{SITE}/" + os.path.relpath(os.path.dirname(_m), OUT).replace(os.sep, "/") + "/"
+    if _u not in PAGES: PAGES.append(_u)
 import hashlib, json, datetime
 LASTMOD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lastmod.json")
 try:

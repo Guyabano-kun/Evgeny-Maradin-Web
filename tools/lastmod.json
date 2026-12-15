@@ -1,162 +1,170 @@
 {
  "https://evgenymaradin.com/": {
-  "sha1": "4194d830f2c6ace7b971c74349b2ade1a325158a",
-  "date": "2026-12-11"
+  "sha1": "e6b9755d9a4bd78931a23b6f2eac17812a236d47",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/about/": {
-  "sha1": "dc708323af73db722fdfb176637882c5f8d9c8b1",
-  "date": "2026-12-11"
+  "sha1": "43ee5ef5bf2c09f672f5884d032b4781712afa52",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/advisory/": {
-  "sha1": "be719fca7ab9a8b8337c93b40d936428fbb0bf62",
-  "date": "2026-11-24"
+  "sha1": "4e3b41a96854bbe4fe08cf2df4bd899d0b3fc6ea",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/": {
-  "sha1": "28a48d6c77a1a51f2da5c3a3f0f9ff869a2d009d",
-  "date": "2026-12-11"
+  "sha1": "3b6d8c58d919145e9255bbd5f08eb48113d43742",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/apg-pre-feed/": {
-  "sha1": "fa7a63110f868e3a65e5b569a01e3754c84f136e",
-  "date": "2026-12-14"
+  "sha1": "f846620df7eb8e120d7e5e5dd9c13c800ee9b362",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/bazhenov-appraisal/": {
-  "sha1": "550107a600faa8fa5eb95a59b89baeaf086b84b4",
-  "date": "2026-12-11"
+  "sha1": "e42857941280c070880d324f3a1584e1af1cec81",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/minor-capex/": {
-  "sha1": "33b0915b98fd142cfb5ab27ccc25763cf2c4bac1",
-  "date": "2026-12-11"
+  "sha1": "e1ba1efe782e9f0e53672186d3dbba8be354c75a",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/network-models/": {
-  "sha1": "554773ffe1b8b4ca067fc669f087bb73e9aae839",
-  "date": "2026-12-11"
+  "sha1": "b1077a85074bf20782cb5fe6324e94e95d3c46d8",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/portfolio-integration/": {
-  "sha1": "79754885f74cf3ebcb03b950dc9fdb15e499722f",
-  "date": "2026-12-14"
+  "sha1": "e2c90169d95626fcb928bc3c7711dc40d2f67841",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/south-hub/": {
-  "sha1": "341143edc3c991157fab3a7cf4ef665ed1f8b309",
-  "date": "2026-12-14"
+  "sha1": "acd7c124f47935d14f44cb4178ade43229831e27",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/water-injection/": {
-  "sha1": "190162521e587a32d75599ffb35b80eda3034fc4",
-  "date": "2026-12-14"
+  "sha1": "b7cfb0aea52f6617551cb474258ebc3cd28a368a",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/well-pad-siting/": {
-  "sha1": "0ec363188c6004d1550bb158661a94c8a06d7054",
-  "date": "2026-12-14"
+  "sha1": "11141a5b21834b38387562db14988d73caa281c6",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/cases/yaro-yakhinskoye/": {
-  "sha1": "ad84083be8b7c110502dd993aa6f7389d1def724",
-  "date": "2026-12-14"
+  "sha1": "2ca894e4dcb46bdb7f1937e6054fade5688d77d7",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/contact/": {
-  "sha1": "3e9608d39478b24d68bbab2865c7ea4d36fff202",
-  "date": "2026-11-23"
+  "sha1": "d21642549383b4eedc2e6a8ff39637174698fa64",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/": {
-  "sha1": "7eadaa54763f327cb45f53a18448bb19c5562abb",
-  "date": "2026-12-12"
+  "sha1": "d1caa8be66b21cd91885fc0e5b9e0124b66d4f17",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/adnoc-tender-wave/": {
-  "sha1": "6c6fa1b9c85647789e59c4d8869ffebc6e233d03",
-  "date": "2026-11-23"
+  "sha1": "0b16604f33cb7a8316aaad8b6b1a8331155d0847",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/comp6-staircase/": {
-  "sha1": "2a59051ce16447c45ef9b3b20d7a94a019196021",
-  "date": "2026-11-23"
+  "sha1": "8e7796f748f01248edaadd4475f80dbd2b2035ed",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/digital-oilfield/": {
-  "sha1": "5fd6f70548c69e224e67289c35e057ad2d14f8e6",
-  "date": "2026-12-14"
+  "sha1": "db8b70a60cf7a20423bb50576d3510d066267171",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/eridu/": {
-  "sha1": "c63a74a78c4890516f2f617a341465e30f2b0618",
-  "date": "2026-11-26"
+  "sha1": "f7884b9bca0ba48b4e0311acb87c15ab6462ebaf",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/hormuz/": {
-  "sha1": "44138ce889a8bbf9e22c86f6bcad07d35e487ce7",
-  "date": "2026-11-23"
+  "sha1": "06a21242489e2407b6470fd9467c040acfd99b15",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/integrated-fd/": {
-  "sha1": "81e7a3d4f264385b258f6f712168ce7abe741917",
-  "date": "2026-12-14"
+  "sha1": "21a4c39fe0b07feae16f351181f863dd7b5f217b",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/iraq-cycle/": {
-  "sha1": "a568e378d0a2b6a868f2c21af50142eec02d647b",
-  "date": "2026-12-14"
+  "sha1": "18d52226a0471f4f3c93255e4157ef62967fd0aa",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/iraq-deals/": {
-  "sha1": "7e377a51960f9fc1bf41d9824333eb53db21b82b",
-  "date": "2026-12-14"
+  "sha1": "fde9731ea4af83939f836d412b73c123280d1df3",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/kazakhstan/": {
-  "sha1": "e0907d85464d539f1977f24347628d785b2a8c39",
-  "date": "2026-12-11"
+  "sha1": "5f3888b62c06437f6d6296fd001f0fffec422875",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/kirkuk/": {
-  "sha1": "0adaff2eb32ec64578109519bf1abf0fdab04140",
-  "date": "2026-11-26"
+  "sha1": "66efba35699753f43588286a103a256adc547758",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/kurdamir/": {
-  "sha1": "4e2a17ec15cefa989725396a6d8a30c7d56d3050",
-  "date": "2026-11-26"
+  "sha1": "ff52d33412952f28dc03bd10687f0a2948d72d93",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/kurdistan/": {
-  "sha1": "c330e30c79fa4b809a19a02bef514eec53c6559b",
-  "date": "2026-11-26"
+  "sha1": "20721137f91efb316a77fed1030149d1bc10d63d",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/kuwait/": {
-  "sha1": "191d50e0cf6b198023c0de5de83a77c5edf61ff4",
-  "date": "2026-12-12"
+  "sha1": "abab1dfb96696396dba2e23806ddcee3c300af3a",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/lukoil-international/": {
-  "sha1": "765cffdc07e01f0527137ccf8de1ac704f6cff05",
-  "date": "2026-11-26"
+  "sha1": "5e4f9b4a1bbb5803a45b26284dde20bd92f6016f",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/me-brownfields/": {
-  "sha1": "62d24cf7e573016c893a43683e0fcc6832ebacde",
-  "date": "2026-12-14"
+  "sha1": "b6ecb44940fe96d7f3576b2020795011ef11d853",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/models/eor-constraint-migration/": {
-  "sha1": "2ec037ed671192fc8413b27db98d0f9b52502676",
-  "date": "2026-11-23"
+  "sha1": "65529a4c6209c4dc11e64e672b35c74bb63c4196",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/models/kuwait-constraint-map/": {
-  "sha1": "2643fbaa212ba2b15e6ed121ca9ef74c630ffe5d",
-  "date": "2026-11-23"
+  "sha1": "2c5a75cf9cd06b3b8e067ca1b9426453ce6c3b21",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/models/production-profile/": {
-  "sha1": "fea3c9e70c4d752919c025292d43331be563c4e1",
-  "date": "2026-11-23"
+  "sha1": "7f325500471f4112276e779b2680e1d4d617d6ed",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/models/ram-across-fel/": {
-  "sha1": "85e04b6f1ca9fcb02f89b5b7b9ad2e61a9db8c1a",
-  "date": "2026-11-23"
+  "sha1": "b641f924d3d6dc8849703a169fd949a870f93f07",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/notes/concept-study-phrasebook/": {
-  "sha1": "8836559ddc189c761017d8111e5ee19ed8d4ce2e",
-  "date": "2026-11-26"
+  "sha1": "6e76bda71e6dacd4147c229a0fd483706d3479f3",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/oman/": {
-  "sha1": "637f0ddd54a9e17441201faaa849d7d8e90ab9ad",
-  "date": "2026-11-23"
+  "sha1": "8e5c386a5f322b2200b4f4c92a98c776c43ac529",
+  "date": "2026-12-15"
+ },
+ "https://evgenymaradin.com/insights/philippines-energy-malampaya-phase-4/": {
+  "sha1": "e5a1af25787a03aca38df66cf79e58a4bedab039",
+  "date": "2026-12-15"
+ },
+ "https://evgenymaradin.com/insights/philippines-energy-malampaya-phase-4/model/": {
+  "sha1": "83d75582d049fa9e87ffe190394510999f4613c4",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/portfolio-risk/": {
-  "sha1": "8d09960b422e3f07066382b00da5ade602a6640a",
-  "date": "2026-12-11"
+  "sha1": "34b11e00ec1e94b7e5055c250b5c602773a2b7e9",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/pressure/": {
-  "sha1": "e911baadaab9b677658a9f2013e565e5559ca886",
-  "date": "2026-11-26"
+  "sha1": "15dfb23e162548cd74356131581b84cb3b3d0281",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/ram-before-feed/": {
-  "sha1": "eed9fc3057fa3cff7a937ea11d542c5b86173337",
-  "date": "2026-11-23"
+  "sha1": "635c4221b6652ccb122431b185f72957067c2902",
+  "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/shopping-cart/": {
-  "sha1": "6c99c10d2df35c230199bd54a6a43e6d98add723",
-  "date": "2026-11-23"
+  "sha1": "db67370141d902b40c63975dc2890e4fc680bb4f",
+  "date": "2026-12-15"
  }
 }
