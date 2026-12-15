@@ -595,3 +595,8 @@ section[id]{scroll-margin-top:84px}
  .services li:not(:last-child)::after{content:" ·"}
 
 }
+/* call-to-action box linking an article to its interactive model */
+.prose .model-cta{margin:30px 0;padding:20px 24px;background:#171716;color:#f4f1ea;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.prose .model-cta p{margin:0;flex:1 1 340px;font-size:16px;line-height:1.5;color:#e6e1d6}
+.prose .model-cta b{color:#fff}
+.prose .model-cta .button{border-bottom:0;background:var(--accent);color:#fff;border-color:var(--accent)}
