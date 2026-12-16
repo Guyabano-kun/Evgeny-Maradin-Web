@@ -5,6 +5,36 @@ edits or deletions anywhere in the site.
 The owner pastes it into a new GitHub issue; a GitHub workflow applies it, rebuilds the site
 and publishes it. Nothing reaches the site any other way from ChatGPT.
 
+## ChatGPT session bootstrap and project memory
+
+At the start of every new ChatGPT chat that will work on this website, before analysis or edits:
+
+1. Read the current versions from the repository's main branch of:
+   - .claude/skills/maradin-site/SKILL.md — authoritative project memory, facts policy, workflows, decisions and known limits.
+   - README.md — current technical architecture, file map and build/deploy behaviour.
+   - docs/GPT_GUIDE.md — ChatGPT-specific operating and publishing instructions.
+2. Read the relevant current source files before proposing or preparing any change. Do not rely on an earlier chat, saved context, cached copies or assumptions where the repository can be checked.
+3. Treat the three files as one coordinated documentation structure, with distinct roles:
+   - SKILL.md remains the single authoritative project memory and preserves Claude's existing workflow.
+   - README.md remains the technical map; update it only when architecture, build, deployment or file responsibilities change.
+   - GPT_GUIDE.md remains the ChatGPT operating guide; update it only when the ChatGPT route or its rules change.
+4. Work only in Guyabano-kun/Evgeny-Maradin-Web for this website. Do not inspect unrelated repositories or projects.
+5. If any required file cannot be read, stop before making changes and report the missing source.
+
+### Memory synchronisation after material changes
+
+A change is material when it establishes or changes a project fact, owner preference, content rule, technical decision, architecture, workflow, file responsibility, release/deployment behaviour, known limitation or unresolved issue.
+
+For every material change:
+- Update the relevant existing section of .claude/skills/maradin-site/SKILL.md in the same site change request. Add the information to the existing topic; do not create a parallel memory document or append an unstructured chat log.
+- Update README.md only if its technical map or operating/build/deploy description is affected.
+- Update this GPT_GUIDE.md only if ChatGPT's bootstrap, editing or publishing procedure is affected.
+- Preserve Claude's existing branch/PR/approval workflow. ChatGPT must continue to use the CHATGPT_WRITE issue route described below; do not silently substitute direct pushes, branches or PRs.
+- Record only verified facts and decisions. Distinguish confirmed decisions, estimates, proposals and open questions. Never turn a suggestion into an accepted project decision without the owner's confirmation.
+- Before submitting a request, verify that the memory edit agrees with the actual implementation and the other two documentation files. Do not mark a task complete merely because a memory note was written.
+
+If a task produces no durable project change, do not edit the memory files just to record routine chat activity.
+
 Repository (public): https://github.com/Guyabano-kun/Evgeny-Maradin-Web
 Raw files: `https://raw.githubusercontent.com/Guyabano-kun/Evgeny-Maradin-Web/main/<path>`
 
