@@ -468,6 +468,30 @@ def art_card(key, size=""):
 # ---------------- full article texts (content/articles/<key>.md, copied verbatim from LinkedIn) ----------------
 import re, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Articles added as a single file (content/articles/<key>.md) without editing this script,
+# e.g. by the ChatGPT writer workflow: front matter must carry title, date (YYYY-MM-DD),
+# tag ("Region · Topic") and summary (card text, <= 160 chars); optional url (LinkedIn),
+# seo_title (<= 48 chars), seo_description (<= 160), keywords. Newest date goes first.
+_AUTO_SEO = {}
+import datetime as _dt
+_adir = os.path.join(ROOT, "content", "articles")
+for _f in sorted(os.listdir(_adir)) if os.path.isdir(_adir) else []:
+    _k = _f[:-3]
+    if not _f.endswith(".md") or _k in ARTICLES:
+        continue
+    _t = open(os.path.join(_adir, _f), encoding="utf-8").read()
+    _fm, _body = _t.split("\n---\n", 1)
+    _m = dict(re.findall(r'^(\w+): "?(.*?)"?$', _fm.strip("-\n"), re.M))
+    _miss = [x for x in ("title", "date", "tag", "summary") if not _m.get(x)]
+    assert not _miss, f"content/articles/{_f}: front matter needs {_miss}"
+    _d = _dt.date.fromisoformat(_m["date"])
+    _words = len(re.sub(r"<[^>]+>|\]\([^)]*\)", " ", _body).split())
+    ARTICLES[_k] = dict(t=_m["title"], tag=_m["tag"], d=f"{_d.day} {_d.strftime('%b %Y')}", w=_words,
+                        u=_m.get("url", ""), s=_m["summary"])
+    _AUTO_SEO[_k] = (_m.get("seo_title") or None, _m.get("seo_description") or None)
+    _pos = next((i for i, k in enumerate(ORDER) if os.path.exists(os.path.join(_adir, k + ".md"))
+                 and _dt.date.fromisoformat(dict(re.findall(r'^(\w+): "?(.*?)"?$', open(os.path.join(_adir, k + ".md"), encoding="utf-8").read().split("\n---\n", 1)[0].strip("-\n"), re.M)).get("date", "1900-01-01")) <= _d), len(ORDER))
+    ORDER.insert(_pos, _k)
 ARTICLE_MD = {}
 for _k in ARTICLES:
     _p = os.path.join(ROOT, "content", "articles", _k + ".md")
@@ -477,6 +501,15 @@ for _k in ARTICLES:
         _meta = dict(re.findall(r'^(\w+): "?(.*?)"?$', _fm.strip("-\n"), re.M))
         ARTICLE_MD[_k] = (_meta, _body.strip("\n"))
 _IMG_SIZES = json.load(open(os.path.join(ROOT, "tools", "img_sizes.json"), encoding="utf-8"))
+# images added without a size entry (e.g. uploaded through GitHub): read their size from the file
+for _dp, _dn, _fn in os.walk(os.path.join(ROOT, "web", "img", "insights")):
+    for _f in _fn:
+        _src = "/" + os.path.relpath(os.path.join(_dp, _f), os.path.join(ROOT, "web")).replace(os.sep, "/")
+        if _f.endswith(".webp") and _src not in _IMG_SIZES:
+            from PIL import Image as _Im
+            with _Im.open(os.path.join(_dp, _f)) as _im:
+                _IMG_SIZES[_src] = list(_im.size)
+            open(os.path.join(ROOT, "tools", "img_sizes.json"), "w", encoding="utf-8").write(json.dumps(_IMG_SIZES, indent=0, sort_keys=True) + "\n")
 # search titles (title + " | Evgeny Maradin" <= 65) and descriptions (<= 160) for article pages
 ART_SEO = {
     "philippines-energy-system-2026": ("Philippine Power System: 3 Grids on Red Alert",
@@ -509,6 +542,7 @@ ART_SEO = {
     "iraq-cycle": ("Iraq's Next Upstream Investment Cycle", None),
     "iraq-deals": ("Iraq's 2026 Upstream Deals: Five Strategies", None),
 }
+ART_SEO.update({k: v for k, v in _AUTO_SEO.items() if any(v)})
 
 
 def _inline(s):
