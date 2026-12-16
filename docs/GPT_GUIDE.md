@@ -1,6 +1,7 @@
 # Working on evgenymaradin.com with ChatGPT
 
-Backup route for site updates when Claude is not available. ChatGPT prepares a **request**.
+Backup route for site updates when Claude is not available. ChatGPT prepares a **request**: new files,
+edits or deletions anywhere in the site.
 The owner pastes it into a new GitHub issue; a GitHub workflow applies it, rebuilds the site
 and publishes it. Nothing reaches the site any other way from ChatGPT.
 
@@ -9,13 +10,26 @@ Raw files: `https://raw.githubusercontent.com/Guyabano-kun/Evgeny-Maradin-Web/ma
 
 ## What this route can change
 
-| Can | Cannot (ask Claude, or edit by hand) |
-|---|---|
-| Add a new article: `content/articles/<key>.md` | Page layout, design, CSS, navigation |
-| Edit an existing article (send the **whole** file) | Cases, About, Advisory, home page texts (they live in `tools/build_site.py`) |
-| Add short notes: `content/notes/<key>.md` | Interactive models (`web/models/`, `web/insights/*/model/`) |
-| Update the production note: `content/production-note.md` | Redirects, headers, contact form, e-mail |
-| Add images (cover, figures) attached to the issue | Deleting pages |
+Any file in the repository, except `.git/` and `.github/` (the publishing workflows themselves).
+After every request the site is rebuilt with `tools/build_site.py`; if the build fails, nothing is published.
+
+Where things live (read the files before changing them; `README.md` has the full map):
+
+| What | File | Notes |
+|---|---|---|
+| Articles | `content/articles/<key>.md` | One file per article (format below) |
+| Short notes | `content/notes/<key>.md` | |
+| Monthly production note | `content/production-note.md` | |
+| Home, Cases, Advisory, About texts, case pages, article list, SEO titles | `tools/build_site.py` | Data at the top of the script (`CASES`, `ARTICLES`, `ORDER`, `ART_SEO`, `SERVICES`, `TIMELINE`, `SEO`). Change with EDIT blocks |
+| Design | `web/style.css`, `web/lightbox.js` | |
+| Contact form | `web/contact.js`, `web/functions/api/contact.js` | Careful: e-mail and spam filter |
+| Interactive models | `web/models/*`, `web/insights/<key>/model/index.html` | Hand-made HTML files |
+| Redirects, headers | `web/_redirects`, `web/_headers` | |
+| Images | `web/img/...` | Via IMAGE lines |
+
+**Do not edit generated pages** (`web/index.html`, `web/cases/*/index.html`, `web/insights/*/index.html`
+except `/model/`, `web/about/`, `web/advisory/`, `web/contact/`, `web/sitemap.xml`, `tools/lastmod.json`):
+the build overwrites them. Change `tools/build_site.py` or the `content/` file instead.
 
 ## How to publish
 
@@ -28,26 +42,42 @@ Raw files: `https://raw.githubusercontent.com/Guyabano-kun/Evgeny-Maradin-Web/ma
    files, and Cloudflare updates the site 1–2 minutes later.
    If something is wrong it **comments with the error and changes nothing**. Fix the request and open a new issue.
 
-Only issues opened by the owner's account are processed.
+Only issues opened by the owner's account are processed. An issue body holds at most about 65,000
+characters: for big files use EDIT blocks, or split the work into several issues.
 
 ## Request format
 
 ```
 === FILE: content/articles/<key>.md ===
-<the complete file content>
+<the complete file content: creates the file or replaces it entirely>
 === END FILE ===
+
+=== EDIT: tools/build_site.py ===
+<<<<<<< FIND
+exact text copied from the current file (must occur exactly once)
+=======
+new text
+>>>>>>> REPLACE
+<<<<<<< FIND
+another exact fragment
+=======
+its replacement
+>>>>>>> REPLACE
+=== END EDIT ===
+
+DELETE: web/img/insights/old-picture.webp
 
 IMAGE: web/img/insights/<key>.webp <- https://github.com/user-attachments/assets/<id>
 IMAGE: web/img/insights/<key>/fig1.webp <- https://github.com/user-attachments/assets/<id>
 ```
 
-- Several FILE blocks and IMAGE lines may go in one request.
+- Instructions are applied in order; several of each kind may go in one request.
+- **EDIT** is the safe way to change large files. Copy FIND text exactly from the current file
+  (raw URL above), including spaces and line breaks; keep each FIND short but unique.
 - `<key>`: lowercase latin letters, digits and hyphens, e.g. `oman-gas-2027`. It becomes the URL
   `https://evgenymaradin.com/insights/<key>/`. **Never change the key of a published article**
-  (links on LinkedIn would break).
-- A FILE block replaces the whole file. To edit an article, first read the current file from the raw URL,
-  then send the full corrected file, never a fragment.
-- Images are converted to WebP automatically (max 1600 px wide). Cover: `web/img/insights/<key>.webp`,
+  (links on LinkedIn would break); if a URL must change, add a 301 line to `web/_redirects`.
+- Images under `web/img/insights/` are converted to WebP (max 1600 px wide). Cover: `web/img/insights/<key>.webp`,
   16:9 (1600x900 is ideal). Figures: `web/img/insights/<key>/fig1.webp`, `fig2.webp`, ...
 
 ## Article file

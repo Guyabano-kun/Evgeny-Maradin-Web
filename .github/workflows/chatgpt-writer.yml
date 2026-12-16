@@ -1,7 +1,8 @@
 name: ChatGPT Web Writer
 
 # The owner opens an issue titled "CHATGPT_WRITE ..." whose body is a request prepared by
-# ChatGPT (format in tools/gpt_apply.py and docs/GPT_GUIDE.md). This job writes the files,
+# ChatGPT (format in tools/gpt_apply.py and docs/GPT_GUIDE.md). This job writes, edits or deletes files
+# anywhere in the repo except .git/ and .github/,
 # converts images, rebuilds the site with tools/build_site.py, commits to main (Cloudflare
 # deploys it) and reports back on the issue. On error it comments and leaves the issue open.
 on:
@@ -34,7 +35,7 @@ jobs:
             python3 tools/convert_images.py
             python3 tools/build_site.py web
             python3 tools/build_site.py web
-          } 2>&1 | tee log.txt
+          } 2>&1 | tee "$RUNNER_TEMP/log.txt"
       - name: Commit
         if: success()
         env:
@@ -42,9 +43,9 @@ jobs:
         run: |
           git config user.name "ChatGPT Web Writer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content web tools
-          if git diff --cached --quiet; then echo "No changes" > changed.txt; exit 0; fi
-          git diff --cached --name-only > changed.txt
+          git add -A
+          if git diff --cached --quiet; then echo "No changes" > "$RUNNER_TEMP/changed.txt"; exit 0; fi
+          git diff --cached --name-only > "$RUNNER_TEMP/changed.txt"
           git commit -m "Site update from ChatGPT: ${TITLE#CHATGPT_WRITE}"
           git push
       - name: Report success
@@ -53,13 +54,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.event.issue.number }}
         run: |
-          { echo "Published. Cloudflare updates the site in 1-2 minutes."; echo; echo "Changed files:"; echo '```'; head -60 changed.txt; echo '```'; } > msg.md
-          gh issue close "$N" --repo "$GITHUB_REPOSITORY" --comment "$(cat msg.md)"
+          { echo "Published. Cloudflare updates the site in 1-2 minutes."; echo; echo "Changed files:"; echo '```'; head -60 "$RUNNER_TEMP/changed.txt"; echo '```'; } > "$RUNNER_TEMP/msg.md"
+          gh issue close "$N" --repo "$GITHUB_REPOSITORY" --comment "$(cat "$RUNNER_TEMP/msg.md")"
       - name: Report failure
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.event.issue.number }}
         run: |
-          { echo "Not published: the request or the build failed. Nothing was changed on the site."; echo; echo '```'; tail -25 log.txt 2>/dev/null; echo '```'; } > msg.md
-          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body-file msg.md
+          { echo "Not published: the request or the build failed. Nothing was changed on the site."; echo; echo '```'; tail -25 "$RUNNER_TEMP/log.txt" 2>/dev/null; echo '```'; } > "$RUNNER_TEMP/msg.md"
+          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/msg.md"

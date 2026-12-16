@@ -21,7 +21,7 @@ The owner writes in Russian: answer in Russian, short, with what changed and the
 - Generated, commit them: `web/sitemap.xml`, `web/robots.txt`, `tools/lastmod.json` (sitemap dates change only when a page's HTML changes).
 - Keep `web/google5ee18c8586b05b2f.html` (Search Console verification) and `web/d64e44d74df91f311902d640a0627c67.txt` (IndexNow key).
 
-- ChatGPT backup route (Dec 2026): `docs/GPT_GUIDE.md`. The owner pastes a ChatGPT request into an issue titled `CHATGPT_WRITE ...`; `.github/workflows/chatgpt-writer.yml` runs `tools/gpt_apply.py` (writes only `content/articles|notes/*.md`, `content/production-note.md`, images attached to the issue), `tools/convert_images.py`, rebuilds and commits to main. `site-build.yml` rebuilds after manual edits on github.com. New articles can be a single md file: front matter `title`, `date`, `tag`, `summary` (+ optional `seo_title`, `seo_description`, `url`) registers them without touching `ARTICLES`/`ORDER`. Before working, pull main: commits from these workflows may be there.
+- ChatGPT backup route (Dec 2026): `docs/GPT_GUIDE.md`. The owner pastes a ChatGPT request into an issue titled `CHATGPT_WRITE ...`; `.github/workflows/chatgpt-writer.yml` runs `tools/gpt_apply.py` (FILE/EDIT/DELETE/IMAGE anywhere except `.git/` and `.github/`), `tools/convert_images.py`, rebuilds and commits to main. `site-build.yml` rebuilds after manual edits on github.com. New articles can be a single md file: front matter `title`, `date`, `tag`, `summary` (+ optional `seo_title`, `seo_description`, `url`) registers them without touching `ARTICLES`/`ORDER`. Before working, pull main: commits from these workflows may be there.
 
 ## Facts policy
 
