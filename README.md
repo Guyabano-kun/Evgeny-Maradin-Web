@@ -40,3 +40,4 @@ The project skill `.claude/skills/maradin-site/` holds the facts policy, the wor
 
 - LinkedIn article cover URLs expire; covers are therefore stored in `web/img/insights/`.
 - Old Netlify copies of the models are still referenced from LinkedIn (Kuwait article, comment preview cards) — keep Netlify alive.
+- ChatGPT backup route for articles and images: see `docs/GPT_GUIDE.md` (issue `CHATGPT_WRITE ...` → `.github/workflows/chatgpt-writer.yml`). Manual edits of `content/` or `web/img/insights/` on github.com are rebuilt by `.github/workflows/site-build.yml`.

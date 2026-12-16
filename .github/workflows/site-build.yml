@@ -1,0 +1,38 @@
+name: Site build after manual upload
+
+# Files edited or uploaded directly on github.com (articles in content/, images in
+# web/img/insights/) are rebuilt into the site here. Commits that already include the
+# built pages produce no diff, so nothing is committed then.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "tools/build_site.py"
+      - "web/img/insights/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-write
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - run: |
+          python3 tools/convert_images.py
+          python3 tools/build_site.py web
+          python3 tools/build_site.py web
+      - run: |
+          git add content web tools
+          if git diff --cached --quiet; then echo "Site already built"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild site after manual upload"
+          git push
