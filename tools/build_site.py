@@ -382,6 +382,8 @@ page("cases", "Cases", "Selected cases in concept development, brownfield optimi
 # ---------------- INSIGHTS ----------------
 import math, datetime
 ARTICLES = {
+ "west-qurna-2": dict(t="Chevron Signs for West Qurna-2. The 800,000 b/d Plateau Has Already Been Cut Twice.", tag="Iraq · West Qurna-2", d="17 Dec 2026", w=1650, u="",
+   s="West Qurna-2's 800,000 b/d target is its third plateau, after 1.8 and 1.2 million b/d. What the term sheet changes and what still binds: water, gas, export."),
  "philippines-energy-system-2026": dict(t="The Philippine Power System: 28 GW Installed, and All Three Grids Still Hit Red Alert in 2026", tag="Philippines · Power system", d="15 Dec 2026", w=2315, u="",
    s="28 GW installed against a 20 GW peak, yet every main grid went on red alert in 2026. Where each grid binds, what the project pipeline is worth at the evening peak, and where gas and Malampaya Phase 4 fit."),
  "lukoil-international": dict(t="A US Consortium Signed for Lukoil's $16B Portfolio. What It Signed For Is a Carve-Out, Not a Takeover.", tag="Iraq · Kazakhstan · Lukoil", d="26 Nov 2026", w=1703, u="",
@@ -426,7 +428,7 @@ ARTICLES = {
    s="Lessons from building a digital oilfield MVP that linked SmartField data, PETEX GAP models and GIS with field systems."),
 }
 HOME_INSIGHTS = ["kurdamir", "adnoc-tender-wave", "kuwait"]
-ORDER = ["philippines-energy-system-2026","lukoil-international","ram-before-feed","comp6-staircase","eridu","adnoc-tender-wave","kurdamir","hormuz","kirkuk","pressure","kazakhstan","shopping-cart","kuwait","iraq-deals","portfolio-risk","kurdistan","iraq-cycle","integrated-fd","oman","me-brownfields","digital-oilfield"]
+ORDER = ["west-qurna-2","philippines-energy-system-2026","lukoil-international","ram-before-feed","comp6-staircase","eridu","adnoc-tender-wave","kurdamir","hormuz","kirkuk","pressure","kazakhstan","shopping-cart","kuwait","iraq-deals","portfolio-risk","kurdistan","iraq-cycle","integrated-fd","oman","me-brownfields","digital-oilfield"]
 FRAMEWORK_KEYS = ["shopping-cart","pressure","integrated-fd","portfolio-risk","me-brownfields"]
 MODELS = [
  dict(slug="ram-across-fel", t="RAM across FEL: train count, margin and spares", u="/models/ram-across-fel/",
@@ -512,6 +514,8 @@ for _dp, _dn, _fn in os.walk(os.path.join(ROOT, "web", "img", "insights")):
             open(os.path.join(ROOT, "tools", "img_sizes.json"), "w", encoding="utf-8").write(json.dumps(_IMG_SIZES, indent=0, sort_keys=True) + "\n")
 # search titles (title + " | Evgeny Maradin" <= 65) and descriptions (<= 160) for article pages
 ART_SEO = {
+    "west-qurna-2": ("Chevron West Qurna-2: A Plateau Cut Twice",
+        "Chevron's West Qurna-2 term sheet targets 800,000 b/d, the field's third plateau after 1.8 and 1.2 million b/d. What profit-sharing changes and what binds."),
     "philippines-energy-system-2026": ("Philippine Power System: 3 Grids on Red Alert",
         "28 GW installed, a 20 GW peak, and all three Philippine grids on red alert in 2026. Availability, fuel fit, the project pipeline to 2030 and where gas fits."),
     "lukoil-international": ("Lukoil Boehly Deal: A Carve-Out, Not a Takeover",
