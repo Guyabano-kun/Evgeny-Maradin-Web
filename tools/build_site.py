@@ -444,7 +444,7 @@ IMG_DIR = os.path.join(OUT, "img", "insights")
 
 
 # bump when a cover image is replaced under the same file name (browsers cache /img/* for 7 days)
-COVER_V = {"lukoil-international": "2"}
+COVER_V = {"lukoil-international": "2", "west-qurna-2": "2"}
 def cover(key):
     if not os.path.exists(os.path.join(IMG_DIR, key + ".webp")):
         return None
