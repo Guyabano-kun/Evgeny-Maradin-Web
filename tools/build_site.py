@@ -431,6 +431,11 @@ HOME_INSIGHTS = ["kurdamir", "adnoc-tender-wave", "kuwait"]
 ORDER = ["west-qurna-2","philippines-energy-system-2026","lukoil-international","ram-before-feed","comp6-staircase","eridu","adnoc-tender-wave","kurdamir","hormuz","kirkuk","pressure","kazakhstan","shopping-cart","kuwait","iraq-deals","portfolio-risk","kurdistan","iraq-cycle","integrated-fd","oman","me-brownfields","digital-oilfield"]
 FRAMEWORK_KEYS = ["shopping-cart","pressure","integrated-fd","portfolio-risk","me-brownfields"]
 MODELS = [
+ # page=: a full model page that lives next to its article; the card links straight to it, no iframe wrapper
+ dict(slug="philippines-energy-system", t="Philippine power system: map, fuel balances and 2030 outlook",
+      u="/insights/philippines-energy-system-2026/model/", page="/insights/philippines-energy-system-2026/model/",
+      s="Assets, fuel balances and 25 announced projects across Luzon, the Visayas and Mindanao: where each grid binds now and which projects move it by 2030.",
+      related="philippines-energy-system-2026"),
  dict(slug="ram-across-fel", t="RAM across FEL: train count, margin and spares", u="/models/ram-across-fel/",
       s="Eight compression train layouts for a 500 MMscfd gas plant. Base view gives the decision in two minutes; Advanced adds every input, six robustness checks and a FEED Monte Carlo.", seo_s="Eight compression train layouts for a 500 MMscfd gas plant: a two-minute base decision, plus every input, six robustness checks and a FEED Monte Carlo.", related="ram-before-feed", note="Illustrative screening inputs, not OREDA, vendor or risk-study data. Method follows ISO 20815 and ISO 15663."),
  dict(slug="production-profile", t="Production profile as a shopping cart", u="/models/production-profile/",
@@ -607,7 +612,7 @@ def art_grid(keys, cls="agrid"):
 
 
 def model_card(m):
-    return (f'<a class="acard dark" href="/insights/models/{m["slug"]}/"><div class="pic"><img src="/img/insights/model-{m["slug"]}.webp" alt="" loading="lazy" width="800" height="450"></div>'
+    return (f'<a class="acard dark" href="{m.get("page", f"/insights/models/{m['slug']}/")}"><div class="pic"><img src="/img/insights/model-{m["slug"]}.webp" alt="" loading="lazy" width="800" height="450"></div>'
             f'<div class="abody"><small>INTERACTIVE MODEL</small><b>{m["t"]}</b><p>{m["s"]}</p><span class="more">Open the model →</span></div></a>')
 
 
@@ -616,6 +621,8 @@ def related(key):
 
 
 for m in MODELS:
+    if m.get("page"):  # standalone model page, built by hand
+        continue
     rel = related(m["related"]) if m["related"] else ""
     page(f"insights/models/{m['slug']}", m["t"], m.get("seo_s", m["s"]),
          f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / Interactive model</p><h1 class="page">{m["t"]}</h1>
