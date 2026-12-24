@@ -634,7 +634,7 @@ for m in MODELS:
              f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / 3D demonstrator</p><h1 class="page">{m["t"]}</h1>
 <p class="lead">{m["s"]}</p>
 <div class="actions"><a class="button primary" href="{m["u"]}?lang=en">Start in English</a><a class="button secondary" href="{m["u"]}?lang=ru" hreflang="ru" lang="ru">Запустить на русском</a></div>
-<p class="avail">{m["note"]} Runs in the browser on a computer or a phone; the first load is 13 to 20 MB.</p></div></section>
+<p class="avail">{m["note"]} Runs in the browser on a computer or a phone; the first load is about 10 to 14 MB.</p></div></section>
 <section class="section tight" style="border-top:0;padding-top:0"><div class="container"><a href="{m["u"]}?lang=en" style="display:block;border:1px solid var(--ink)"><img style="display:block;width:100%;height:auto" src="/img/insights/{m["slug"]}.webp" alt="Isolating separator V-1 in the 3D demonstrator: work card with the next steps on the right" width="1280" height="720"></a>
 <div class="prose" style="margin-top:40px"><h2>What you do in a shift</h2>
 <ul><li><b>Work order first.</b> Equipment cannot be opened until the order with its hazards, isolations and PPE is accepted.</li>
