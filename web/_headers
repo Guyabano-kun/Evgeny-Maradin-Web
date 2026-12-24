@@ -10,6 +10,10 @@
 /models/*
   X-Robots-Tag: noindex, indexifembedded
 
+# 3D demonstrator: textures and models rarely change
+/models/oilfield-shift/assets/*
+  Cache-Control: public, max-age=604800
+
 /404.html
   X-Robots-Tag: noindex
 

@@ -56,8 +56,8 @@
   "date": "2026-12-15"
  },
  "https://evgenymaradin.com/insights/": {
-  "sha1": "c3c6bfb5846011da2286a747dce4765e96c9c067",
-  "date": "2026-12-19"
+  "sha1": "9b3eac531346212f28f1eadddef5ee3b2a64a141",
+  "date": "2026-12-24"
  },
  "https://evgenymaradin.com/insights/adnoc-tender-wave/": {
   "sha1": "94a1eda48cfc45ef5dd08daac14b3465501961f9",
@@ -126,6 +126,10 @@
  "https://evgenymaradin.com/insights/models/kuwait-constraint-map/": {
   "sha1": "898441b6cc8d8cf95b0a61e4b13117b81d64f0f5",
   "date": "2026-12-15"
+ },
+ "https://evgenymaradin.com/insights/models/oilfield-shift/": {
+  "sha1": "f5dbcc821b94ba0807a45ba69c9fc10df7c2fd62",
+  "date": "2026-12-24"
  },
  "https://evgenymaradin.com/insights/models/production-profile/": {
   "sha1": "fffa2098e54451ad76c2bf249164fbcc107a3d75",

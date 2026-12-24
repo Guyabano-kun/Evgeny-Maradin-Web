@@ -17,6 +17,7 @@ The owner writes in Russian: answer in Russian, short, with what changed and the
 - `web/img/insights/<key>.webp` cover; `web/img/insights/<key>/NN.webp` in-article images; pixel sizes in `tools/img_sizes.json`.
 - `content/production-note.md`: monthly note under the production chart (update `date`/`data_to`). `web/data/production.json` is refreshed by a GitHub workflow; do not hand-edit it.
 - Hand-maintained: `web/_headers` (security headers, noindex for `/models/*` and `*.pages.dev`), `web/style.css`, `web/contact.js`, `web/functions/api/*.js`, `web/models/*` (interactive models), `web/docs/` (UK ENIC PDF).
+- `web/models/oilfield-shift/`: 3D maintenance demonstrator (EN/RU), an exported copy (see README); its page text is the `demo=True` entry in `MODELS`.
 - `tools/make_og.py` regenerates `web/og.png` (social card with headline and metrics) and `web/favicon.svg`; rerun when the headline or headline metrics change.
 - Generated, commit them: `web/sitemap.xml`, `web/robots.txt`, `tools/lastmod.json` (sitemap dates change only when a page's HTML changes).
 - Keep `web/google5ee18c8586b05b2f.html` (Search Console verification) and `web/d64e44d74df91f311902d640a0627c67.txt` (IndexNow key).

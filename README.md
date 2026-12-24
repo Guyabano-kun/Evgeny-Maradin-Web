@@ -29,6 +29,7 @@ The project skill `.claude/skills/maradin-site/` holds the facts policy, the wor
 - `web/production.js` + `web/data/production.json` — "Production data" section on /insights/: monthly crude oil production by country (U.S. EIA international bulk file; the latest months, after each country's last reported month up to the last completed month, are EIA STEO estimates scaled to the reported level and marked on the chart; no API key). The JSON is refreshed by `.github/workflows/production-data.yml` (12th and 24th of each month, or run it manually) using `tools/update_production.py`. Under the chart: an auto-generated one-line summary (computed in the browser from the data) and a hand-written note from `content/production-note.md` (edit the text and its `date`/`data_to` monthly)
 - `web/functions/api/contact.js` — Cloudflare Pages Function that emails form submissions via Resend (needs `RESEND_API_KEY` secret in Cloudflare)
 - `web/models/*/index.html` — interactive models (moved from Netlify), embedded on `/insights/models/*`
+- `web/models/oilfield-shift/` — 3D demonstrator (Three.js from jsDelivr, English and Russian, `?lang=en|ru`), shown on `/insights/models/oilfield-shift/`. Exported from the game's own repository with `python3 i18n/export.py <this folder>`; change the game there and export again, do not edit the copy
 - `web/img/insights/*.webp` — article covers (self-hosted copies of LinkedIn covers) and model thumbnails
 
 ## Search engines

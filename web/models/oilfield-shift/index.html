@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Смена на нефтепромысле</title>
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+// язык: ?lang=ru|en, затем прошлый выбор, затем язык браузера
+(function () { var q = /[?&]lang=(ru|en)\b/.exec(location.search), l = q && q[1]; try { if (l) localStorage.setItem('oillang', l); else l = localStorage.getItem('oillang'); } catch (e) { }
+  window.LANG = l === 'ru' || l === 'en' ? l : /^(ru|be|kk)/i.test(navigator.language) ? 'ru' : 'en'; document.documentElement.lang = LANG; var en = LANG === 'en'; if (en) document.title = 'Oilfield Shift';
+  document.write('<link rel="manifest" href="manifest' + (en ? '-en' : '') + '.webmanifest"><meta name="apple-mobile-web-app-title" content="' + (en ? 'Oilfield Shift' : 'Нефтепромысел') + '">'); })();
+</script>
+<link rel="icon" href="assets/icon-180.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#14181a">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="view" aria-label="Трёхмерный вид промысла"></canvas><div id="vig"></div><div id="mask" hidden></div><div id="hurt"></div><div id="frost"></div>
+
+<div id="hud" hidden>
+  <section id="stat"><div class="row"><b id="clock">08:00</b><span id="lvl"></span></div>
+    <div class="bar"><i id="oil"></i><u id="mark"></u></div><div class="row s"><span id="oilt"></span><span id="rate"></span></div>
+    <div class="vit"><span>Здоровье</span><div class="bar"><i id="hp"></i></div><span>Силы</span><div class="bar"><i id="st"></i></div><span id="bodl">Жара</span><div class="bar"><i id="bod"></i></div></div></section>
+  <canvas id="map" width="320" height="250" aria-label="Карта"></canvas>
+  <div id="temps"></div>
+  <section id="permit"><h3 id="pt"></h3><p id="ps"></p><ol id="pl"></ol><small id="pn"></small></section>
+  <div id="marks"></div><div id="cross"></div>
+  <div id="act"><kbd id="actk">E</kbd><span id="actl"></span><div class="bar"><i id="actp"></i></div></div>
+  <div id="mini" hidden><button id="minix" aria-label="Прервать ремонт">×</button><canvas id="dial" width="440" height="330"></canvas><div id="phase"></div><p id="minit"></p></div>
+  <div id="msg" role="status"></div>
+  <div id="inv"></div><div id="gas"><b id="gasv">0</b><span>% НКПР, газ</span></div>
+  <button id="bpause" aria-label="Пауза">II</button><button id="bfs" aria-label="На весь экран"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<div id="touch" hidden><div id="stick"><i></i></div>
+  <button id="tE">Действие</button><button id="tJ">Прыжок</button><button id="tR">Бег</button><button id="tV">Вид</button><button id="tF">Фонарь</button></div>
+
+<main id="menu"><div class="in">
+  <h1>Смена на нефтепромысле</h1>
+  <p id="lead">Вы дежурный слесарь. Найдите причину неисправности, примите наряд-заказ, отсеките и обезопасьте оборудование, замените деталь и пустите его в работу. Между поломками берите работу в сварочном звене: сверьте наряд-допуск с местом и сварите стык.</p>
+  <div class="pick"><div id="diff" class="seg" role="radiogroup" aria-label="Сложность"></div><div id="tod" class="seg" role="radiogroup" aria-label="Время суток"></div></div><p id="dift"></p>
+  <div id="levels"></div>
+  <p id="load">Загрузка промысла: <b id="pct">0</b> %</p>
+  <div id="opts"><button id="mfs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>На весь экран</button><button id="mgf"></button><button id="mlang"></button><a id="mback" href="/insights/models/oilfield-shift/">evgenymaradin.com</a></div>
+  <details><summary>Управление</summary><div id="keys"></div></details>
+</div></main>
+<div id="doc" role="dialog" aria-modal="true" aria-labelledby="doct" hidden><div class="in"><h2 id="doct"></h2><p id="docs"></p><p id="docm" role="status"></p><div id="docr"></div><div id="docb"></div></div></div>
+<div id="over" hidden><div class="in"><h2 id="ot"></h2><p id="op"></p><dl id="od"></dl><div class="btns" id="ob"></div></div></div>
+<div id="fsh" role="dialog" aria-modal="true" aria-labelledby="fst" hidden><div class="in"><h2 id="fst">Полный экран на iPhone</h2>
+  <div id="fsi"><p>Safari на iPhone разрешает полный экран только видео. Чтобы играть без полос браузера:</p>
+  <ol><li>Откройте игру в Safari, если сейчас она внутри другого приложения.</li><li>Нажмите «Поделиться» (квадрат со стрелкой) и выберите «На экран “Домой”». Открытие как веб-приложения не выключайте.</li><li>Запускайте игру с новой иконки и поверните телефон боком.</li></ol></div>
+  <p id="fso" hidden>Откройте игру в отдельной вкладке Chrome, Edge или Firefox и нажмите кнопку ещё раз.</p>
+  <button id="fsx">Понятно</button></div></div>
+<script type="module">
+const en = LANG === 'en', b = document.getElementById('mlang'); b.textContent = en ? 'Русский' : 'English'; b.lang = en ? 'ru' : 'en';
+b.onclick = () => { const l = en ? 'ru' : 'en'; try { localStorage.setItem('oillang', l); history.replaceState(null, '', location.pathname); location.reload(); } catch { location.search = '?lang=' + l; } };
+try { if (en) (await import('./i18n/page.js')).default(); await import(en ? './en/game.js' : './game.js'); } catch (e) { console.error(e); document.getElementById('load').textContent = en ? 'The game failed to load. Check the connection and refresh the page.' : 'Игра не загрузилась. Проверьте связь и обновите страницу.'; }
+</script>
+</body></html>

@@ -444,6 +444,11 @@ MODELS = [
       s="Polymer flooding on a light-oil carbonate: concentration, injectivity limit, surface de-rating, CAPEX and NPV on one screen.", related=None),
  dict(slug="kuwait-constraint-map", t="Kuwait 4 MMbpd: system constraint map", u="/models/kuwait-constraint-map/",
       s="Four system layers from reservoir to export. Click each layer to see where the binding constraint sits and how it migrates as capacity is added.", related="kuwait", note="Built on public data from KPC's 2025/26 annual reporting. An analytical view, not an official forecast."),
+ # demo=True: a 3D demonstrator, too heavy for an iframe; its page shows a screenshot and one start button per language
+ dict(slug="oilfield-shift", t="Oilfield Shift: isolation and permits in 3D", u="/models/oilfield-shift/", demo=True, kind="3D DEMONSTRATOR", more="Open the demonstrator →",
+      s="A 3D maintenance shift on an oilfield: find the fault, accept the work order, isolate, bleed down, repair and restart. Skip a step and see what it costs. English and Russian.",
+      seo_s="A 3D maintenance shift on an oilfield in your browser: find the fault, isolate, bleed down, repair, restart, and check a hot work permit. English and Russian.", related=None,
+      note="A simplified demonstrator on a fictional site. It does not replace site procedures or training."),
 ]
 IMG_DIR = os.path.join(OUT, "img", "insights")
 
@@ -613,7 +618,7 @@ def art_grid(keys, cls="agrid"):
 
 def model_card(m):
     return (f'<a class="acard dark" href="{m.get("page", f"/insights/models/{m['slug']}/")}"><div class="pic"><img src="/img/insights/model-{m["slug"]}.webp" alt="" loading="lazy" width="800" height="450"></div>'
-            f'<div class="abody"><small>INTERACTIVE MODEL</small><b>{m["t"]}</b><p>{m["s"]}</p><span class="more">Open the model →</span></div></a>')
+            f'<div class="abody"><small>{m.get("kind", "INTERACTIVE MODEL")}</small><b>{m["t"]}</b><p>{m["s"]}</p><span class="more">{m.get("more", "Open the model →")}</span></div></a>')
 
 
 def related(key):
@@ -624,6 +629,21 @@ for m in MODELS:
     if m.get("page"):  # standalone model page, built by hand
         continue
     rel = related(m["related"]) if m["related"] else ""
+    if m.get("demo"):
+        page(f"insights/models/{m['slug']}", m["t"], m["seo_s"],
+             f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / 3D demonstrator</p><h1 class="page">{m["t"]}</h1>
+<p class="lead">{m["s"]}</p>
+<div class="actions"><a class="button primary" href="{m["u"]}?lang=en">Start in English</a><a class="button secondary" href="{m["u"]}?lang=ru" hreflang="ru" lang="ru">Запустить на русском</a></div>
+<p class="avail">{m["note"]} Runs in the browser on a computer or a phone; the first load is 13 to 20 MB.</p></div></section>
+<section class="section tight" style="border-top:0;padding-top:0"><div class="container"><a href="{m["u"]}?lang=en" style="display:block;border:1px solid var(--ink)"><img style="display:block;width:100%;height:auto" src="/img/insights/{m["slug"]}.webp" alt="Isolating separator V-1 in the 3D demonstrator: work card with the next steps on the right" width="1280" height="720"></a>
+<div class="prose" style="margin-top:40px"><h2>What you do in a shift</h2>
+<ul><li><b>Work order first.</b> Equipment cannot be opened until the order with its hazards, isolations and PPE is accepted.</li>
+<li><b>Isolate in the right sequence.</b> Lock out and tag, close the block valves, bleed down, test the air. For the separator level control valve: open the bypass, isolate both sides, drain.</li>
+<li><b>Hot work permit.</b> With the welding crew, check eight lines of the permit against the site before striking the arc.</li>
+<li><b>Restart.</b> Leak test, guards back on, correct valve line-up, then start.</li></ul>
+<h2>Full screen</h2>
+<p>On a computer press G. On Android the game goes full screen when you start a shift. On iPhone open it in Safari, tap Share, choose “Add to Home Screen” and start it from the icon.</p></div></div></section>''', "/insights/", og=f"{SITE}/img/insights/{m['slug']}.webp")
+        continue
     page(f"insights/models/{m['slug']}", m["t"], m.get("seo_s", m["s"]),
          f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / Interactive model</p><h1 class="page">{m["t"]}</h1>
 <p class="lead">{m["s"]}</p><p class="avail">{m.get("note", "A mechanism demonstrator calibrated to published analogues, not to any named field.")}</p>
