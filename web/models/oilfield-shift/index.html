@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script>
-// язык: ?lang=ru|en, затем прошлый выбор, затем язык браузера
+// язык: ?lang=ru|en, затем прошлый выбор, иначе английский
 (function () { var q = /[?&]lang=(ru|en)\b/.exec(location.search), l = q && q[1]; try { if (l) localStorage.setItem('oillang', l); else l = localStorage.getItem('oillang'); } catch (e) { }
-  window.LANG = l === 'ru' || l === 'en' ? l : /^(ru|be|kk)/i.test(navigator.language) ? 'ru' : 'en'; document.documentElement.lang = LANG; var en = LANG === 'en'; if (en) document.title = 'Oilfield Shift';
+  window.LANG = l === 'ru' || l === 'en' ? l : 'en'; document.documentElement.lang = LANG; var en = LANG === 'en'; if (en) document.title = 'Oilfield Shift';
   document.write('<link rel="manifest" href="manifest' + (en ? '-en' : '') + '.webmanifest"><meta name="apple-mobile-web-app-title" content="' + (en ? 'Oilfield Shift' : 'Нефтепромысел') + '">'); })();
 </script>
 <link rel="icon" href="assets/icon-180.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#14181a">

@@ -444,10 +444,10 @@ MODELS = [
       s="Polymer flooding on a light-oil carbonate: concentration, injectivity limit, surface de-rating, CAPEX and NPV on one screen.", related=None),
  dict(slug="kuwait-constraint-map", t="Kuwait 4 MMbpd: system constraint map", u="/models/kuwait-constraint-map/",
       s="Four system layers from reservoir to export. Click each layer to see where the binding constraint sits and how it migrates as capacity is added.", related="kuwait", note="Built on public data from KPC's 2025/26 annual reporting. An analytical view, not an official forecast."),
- # demo=True: a 3D demonstrator, too heavy for an iframe; its page shows a screenshot and one start button per language
+ # demo=True: a 3D demonstrator, too heavy for an iframe; its page shows a screenshot and a start button; the language switch is in the game menu
  dict(slug="oilfield-shift", t="Oilfield Shift: isolation and permits in 3D", u="/models/oilfield-shift/", demo=True, kind="3D DEMONSTRATOR", more="Open the demonstrator →",
-      s="A 3D maintenance shift on an oilfield: find the fault, accept the work order, isolate, bleed down, repair and restart. Skip a step and see what it costs. English and Russian.",
-      seo_s="A 3D maintenance shift on an oilfield in your browser: find the fault, isolate, bleed down, repair, restart, and check a hot work permit. English and Russian.", related=None,
+      s="A 3D maintenance shift on an oilfield: find the fault, accept the work order, isolate, bleed down, repair and restart. Skip a step and see what it costs.",
+      seo_s="A 3D maintenance shift on an oilfield in your browser: find the fault, isolate, bleed down, repair, restart, and check a hot work permit.", related=None,
       note="A simplified demonstrator on a fictional site. It does not replace site procedures or training."),
 ]
 IMG_DIR = os.path.join(OUT, "img", "insights")
@@ -633,9 +633,9 @@ for m in MODELS:
         page(f"insights/models/{m['slug']}", m["t"], m["seo_s"],
              f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / 3D demonstrator</p><h1 class="page">{m["t"]}</h1>
 <p class="lead">{m["s"]}</p>
-<div class="actions"><a class="button primary" href="{m["u"]}?lang=en">Start in English</a><a class="button secondary" href="{m["u"]}?lang=ru" hreflang="ru" lang="ru">Запустить на русском</a></div>
+<div class="actions"><a class="button primary" href="{m["u"]}">Start</a></div>
 <p class="avail">{m["note"]} Runs in the browser on a computer or a phone; the first load is about 10 to 14 MB.</p></div></section>
-<section class="section tight" style="border-top:0;padding-top:0"><div class="container"><a href="{m["u"]}?lang=en" style="display:block;border:1px solid var(--ink)"><img style="display:block;width:100%;height:auto" src="/img/insights/{m["slug"]}.webp" alt="Isolating separator V-1 in the 3D demonstrator: work card with the next steps on the right" width="1280" height="720"></a>
+<section class="section tight" style="border-top:0;padding-top:0"><div class="container"><a href="{m["u"]}" style="display:block;border:1px solid var(--ink)"><img style="display:block;width:100%;height:auto" src="/img/insights/{m["slug"]}.webp" alt="Isolating separator V-1 in the 3D demonstrator: work card with the next steps on the right" width="1280" height="720"></a>
 <div class="prose" style="margin-top:40px"><h2>What you do in a shift</h2>
 <ul><li><b>Work order first.</b> Equipment cannot be opened until the order with its hazards, isolations and PPE is accepted.</li>
 <li><b>Isolate in the right sequence.</b> Lock out and tag, close the block valves, bleed down, test the air. For the separator level control valve: open the bypass, isolate both sides, drain.</li>
