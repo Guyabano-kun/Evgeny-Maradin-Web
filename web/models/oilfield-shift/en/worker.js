@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 
 export async function loadModel(name) {
@@ -17,11 +18,11 @@ const { clamp, lerp, damp, smoothstep } = THREE.MathUtils, rad = Math.PI / 180, 
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), fr = a => a - Math.floor(a);
 
 
-let gltf, tex = {};
+let gltf, spare, tex = {};
 export async function loadWorker() {
   const tl = new THREE.TextureLoader(), t = async (k, f, srgb) => { const x = await tl.loadAsync('assets/' + f); x.flipY = true; x.anisotropy = LITE ? 2 : 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; tex[k] = x; };
   const [g] = await Promise.all([loadModel(LITE ? 'worker_m' : 'worker'), t('skin', LITE ? 'w_skin_m.jpg' : 'w_skin.jpg', 1), t('skinN', 'w_skin_n.jpg'), t('boot', 'w_boot.jpg', 1), t('bootN', 'w_boot_n.jpg'), t('eye', 'w_eye.jpg', 1), t('brow', 'w_brow.png', 1)]);
-  gltf = g;
+  gltf = g; spare = clone(g.scene); 
 }
 
 
@@ -35,8 +36,8 @@ const RUN = { hip: curve([[0, 30], [10, 24], [20, 7], [30, -12], [36, -20], [43,
 const lin = p => x => { for (let i = 1; i < p.length; i++) if (x <= p[i][0]) return lerp(p[i - 1][1], p[i][1], (x - p[i - 1][0]) / (p[i][0] - p[i - 1][0])); return p.at(-1)[1]; };
 const PW = lin([[0, -20], [.09, -6], [.16, 0], [.5, 0], [.72, 14], [.88, 34], [1, 54]]), PR = lin([[0, -7], [.1, 0], [.48, 0], [.75, 24], [1, 52]]); 
 
-export function makeWorker() {
-  const g = new THREE.Group(), src = gltf.scene, B = {}, J = {}, par = {}, mesh = {};
+export function makeWorker(second) {
+  const g = new THREE.Group(), src = second ? spare : gltf.scene, B = {}, J = {}, par = {}, mesh = {};
   g.add(src); src.updateMatrixWorld(true);
   src.traverse(o => { if (o.isBone) { B[o.name] = o; J[o.name] = o.getWorldPosition(V()); par[o.name] = o.parent.isBone ? o.parent.name : null; } });
   src.traverse(o => { if (o.isSkinnedMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; mesh[o.material.name] = o; } });

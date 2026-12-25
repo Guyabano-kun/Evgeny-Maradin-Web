@@ -639,6 +639,7 @@ for m in MODELS:
 <div class="prose" style="margin-top:40px"><h2>What you do in a shift</h2>
 <ul><li><b>Work order first.</b> Equipment cannot be opened until the order with its hazards, isolations and PPE is accepted.</li>
 <li><b>Isolate in the right sequence.</b> Lock out and tag, close the block valves, bleed down, test the air. For the separator level control valve: open the bypass, isolate both sides, drain.</li>
+<li><b>Keep the oil moving.</b> The separator, the heater and the export pump each have a standby. Switch over and watch rate, pressure, level and temperature respond on the flow diagram.</li>
 <li><b>Hot work permit.</b> With the welding crew, check eight lines of the permit against the site before striking the arc.</li>
 <li><b>Restart.</b> Leak test, guards back on, correct valve line-up, then start.</li></ul>
 <h2>Full screen</h2>
