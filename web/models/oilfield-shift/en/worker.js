@@ -215,7 +215,19 @@ export function makeWorker(second) {
     for (const s of [-1, 1]) { limb([[.066, .118, 0], [.088, .17, -.01], [.122, .222, -.022], [.156, .282, -.02], [.158, .345, 0], [.132, .392, .018]].map(([x, y, z]) => [x * s, y, z]), .0135, .005); limb([[.1, .19, -.013], [.078, .235, .03], [.082, .27, .055]].map(([x, y, z]) => [x * s, y, z]), .009, .004); limb([[.14, .254, -.02], [.196, .29, -.012], [.216, .334, .008]].map(([x, y, z]) => [x * s, y, z]), .009, .004); limb([[.158, .318, -.008], [.196, .366, -.01]].map(([x, y, z]) => [x * s, y, z]), .007, .0035);
       const ear = add(new THREE.SphereGeometry(1, 10, 8), fur); ear.scale.set(.058, .024, .014); ear.position.set(s * .142, .108, .004); ear.rotation.z = s * -.35; const bell = add(new THREE.SphereGeometry(.0125, 10, 8), gold); bell.position.set(s * .098, .092, .024); }
   }
-  squash(deer); g.userData.holiday = on => { deer.userData.on = on; deer.visible = on && !cloth.u.uFp.value; };
+  squash(deer); 
+  const warmG = []; { const fur = new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 }), knit = new THREE.MeshStandardMaterial({ color: 0x1c2026, roughness: 1, side: THREE.DoubleSide }), mitt = paint(0x2b2d30, { rough: .95, rust: 0, dirt: .35, dyn: true }), put = (bone, o, x, y, z) => { const p = new THREE.Group(); p.position.copy(V(x, y, z)).sub(J[bone]); p.add(o); o.traverse(m => { if (m.isMesh) m.castShadow = true; }); B[bone].add(p); warmG.push(p); return p; };
+    const col = new THREE.Group(), rg = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(); const ring = a => { const f = Math.cos(a); return V(Math.sin(a) * .122, .038 - f * .030, f * (f > 0 ? .118 : .104)); }; { 
+      const pts = []; for (let i = 0; i <= 28; i++) pts.push(ring(.3 + i / 28 * (TAU - .6))); const g_ = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, .033, 12), p_ = g_.attributes.position, n_ = g_.attributes.normal; for (let i = 0; i < p_.count; i++) { const e = Math.min(1, Math.min(i / 13 | 0, 64 - (i / 13 | 0)) / 5), k = (rg() - .5) * .009 - (1 - Math.sqrt(e)) * .03; p_.setXYZ(i, p_.getX(i) + n_.getX(i) * k, p_.getY(i) + n_.getY(i) * k, p_.getZ(i) + n_.getZ(i) * k); } g_.computeVertexNormals(); col.add(new THREE.Mesh(g_, fur)); } put('chest', squash(col), 0, 1.505, .012);
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(.104, LITE ? 16 : 24, 12, Math.PI * .5 + .78, TAU - 1.56, .5, 1.9), knit); hood.scale.set(.88, 1.22, 1.08); put('head', hood, 0, 1.70, .032); const neck = new THREE.Mesh(new THREE.CylinderGeometry(.066, .082, .12, 18, 1, true), knit); put('neck', neck, 0, 1.545, .014);
+    for (const s of 'LR') { const h = hand[s], c = J['hand' + s], o = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mitt), q = h.D.clone().multiplyScalar(.075).addScaledVector(h.N, .012), cu = new THREE.Mesh(new THREE.CylinderGeometry(.048, .053, .085, 14), mitt); o.scale.set(.052, .034, .088); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(h.S.clone(), V().crossVectors(h.D, h.S), h.D.clone())); put('hand' + s, o, c.x + q.x, c.y + q.y, c.z + q.z); cu.quaternion.setFromUnitVectors(Y, h.D); put('hand' + s, cu, c.x - h.D.x * .015, c.y - h.D.y * .015, c.z - h.D.z * .015); }
+  }
+  const dress = () => { const on = cloth.u.uWinter.value > .5; for (const o of warmG) o.visible = on && !(cloth.u.uFp.value && o.parent === B.head); }; g.userData.dress = dress; dress();
+  
+  const shield = new THREE.Group(); shield.visible = false; shield.position.copy(V(0, 1.665, .075)).sub(J.head); B.head.add(shield); { const m = paint(0x17191b, { rough: .45, rust: 0, dirt: .3, dyn: true }), s = new THREE.Mesh(new THREE.CylinderGeometry(.138, .118, .27, LITE ? 14 : 26, 1, true, -1.45, 2.9), m); s.material = m.clone(); s.material.side = THREE.DoubleSide; s.material.onBeforeCompile = m.onBeforeCompile; s.castShadow = true; shield.add(s); const f = new THREE.Mesh(new THREE.BoxGeometry(.112, .06, .012), new THREE.MeshStandardMaterial({ color: 0x06281a, roughness: .08, metalness: .3 })); f.position.set(0, .045, .134); shield.add(f); }
+  const torchG = new THREE.Group(); { const m = paint(0x1b1c1e, { rough: .6, rust: 0, dirt: .3, dyn: true }), h = new THREE.Mesh(new THREE.CylinderGeometry(.015, .017, .16, 8), m), e = new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, .24, 6), new THREE.MeshStandardMaterial({ color: 0xb9b2a4, roughness: .7 })); h.rotation.x = Math.PI / 2; e.position.set(0, -.115, -.105); e.rotation.x = .3; torchG.add(h, e); } const rod = hold('R', torchG); rod.visible = false;
+  g.userData.weld = on => { shield.visible = on && !cloth.u.uFp.value; rod.visible = on; };
+  g.userData.holiday = on => { deer.userData.on = on; deer.visible = on && !cloth.u.uFp.value; };
   g.userData.fp = on => { deer.visible = !on && !!deer.userData.on; for (const n of ['skin', 'eyes', 'brow', 'hat', 'glass', 'gaiter', 'gear']) if (n !== 'gear') { const m = mesh[n].material; m.colorWrite = m.depthWrite = !on; } mesh.brow.material.depthWrite = mesh.glass.material.depthWrite = false; cloth.u.uFp.value = on ? 1 : 0; };
   return g;
 }
@@ -230,8 +242,10 @@ function materials(m) {
   
   suit.onBeforeCompile = s => {
     Object.assign(s.uniforms, cloth.u, { tN: { value: T.cloth_n }, tG: { value: T.rust }, uSnow: uni.snow });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP,vNl;uniform float uT,uFlap;').replace('#include <begin_vertex>', `#include <begin_vertex>
-      vP=position*2.;vNl=normal;{float k=smoothstep(1.35,.9,vP.y)+smoothstep(.22,.42,abs(vP.x));transformed+=normal*.5*uFlap*k*(sin(uT*5.+vP.y*19.+vP.x*13.)+.6*sin(uT*8.3+vP.z*23.-vP.y*11.));}`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP,vNl;uniform float uT,uFlap,uWinter;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      vP=position*2.;vNl=normal;{float k=smoothstep(1.35,.9,vP.y)+smoothstep(.22,.42,abs(vP.x));transformed+=normal*.5*uFlap*k*(sin(uT*5.+vP.y*19.+vP.x*13.)+.6*sin(uT*8.3+vP.z*23.-vP.y*11.));}
+      
+      if(uWinter>.5){float ax=abs(vP.x),y=vP.y,arm=smoothstep(.19,.24,ax),tor=smoothstep(1.075,1.17,y)*smoothstep(1.50,1.44,y)*(1.-arm),leg=smoothstep(.17,.26,y)*smoothstep(.90,.80,y),sl=arm*smoothstep(.50,.46,ax);float quilt=.72+.28*abs(sin(mix(y,ax*1.15+y*.4,arm)*36.));float front=smoothstep(.02,.07,vP.z)*tor;transformed+=normal*.5*quilt*(tor*(.026-.014*front)+sl*.021+leg*.022);}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vP,vNl;uniform sampler2D tN,tG;uniform vec4 uBend;uniform float uDirt,uWinter,uNight,uSnow,uFp,uNy;uniform vec3 uOrg,uNav;float gR,gA,gL;
       const vec3 SH=vec3(.204,1.484,.019),EL=vec3(.377,1.286,.023),WR=vec3(.511,1.159,.211);
@@ -253,7 +267,7 @@ function materials(m) {
       float use=smoothstep(.55,.05,q.y)*.75+legK*exp(-pow((q.y-.55)/.12,2.))*step(0.,vP.z)*.7+gA*smoothstep(.4,1.,fa)*.8+.22;float dt=clamp(uDirt*use*smoothstep(.12,.55,l1*.6+l2*.7)*1.7,0.,.8);
       col*=.80+l2*.34;col=mix(col,vec3(.135,.098,.062)*(.6+l1),dt*(1.-gL*.5));col=mix(col,vec3(.012,.010,.009),smoothstep(.44,.6,l1*l2*2.1+use*.22*uDirt)*.6*uDirt);
       col*=mix(.42,1.1,smoothstep(.05,.75,cav));col=mix(col,col*1.18+.012,smoothstep(.7,1.,cav)*.5);
-      col=mix(col,vec3(.8,.84,.9),uWinter*smoothstep(.55,.95,vNl.y+(l1-.3)*.8)*.75);
+      {float ar=smoothstep(.19,.24,q.x),s=abs(sin(mix(q.y,q.x*1.15+q.y*.4,ar)*36.));col*=1.-uWinter*(1.-gL)*smoothstep(.22,.0,s)*.42;}col=mix(col,vec3(.8,.84,.9),uWinter*smoothstep(.55,.95,vNl.y+(l1-.3)*.8)*.75);
       diffuseColor.rgb=col;gR=dt;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93,.42,gL*(1.-gR));')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gL*.25;')
@@ -267,7 +281,7 @@ function materials(m) {
   };
   m.suit.material = suit;
   const c = document.createElement('canvas'); c.width = 1024; c.height = 180; const g = c.getContext('2d'); g.fillStyle = '#c9cdcf'; g.fillRect(0, 0, 1024, 180); g.fillStyle = '#141c2a'; g.font = '800 128px "Sofia Sans Condensed",Arial Narrow,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText("OILFIELD", 512, 96, 960); const pt = new THREE.CanvasTexture(c); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8;
-  m.print.material = new THREE.MeshStandardMaterial({ map: pt, roughness: .5, side: 2 });
+  m.print.material = new THREE.MeshStandardMaterial({ map: pt, roughness: .5, side: 2 }); m.print.material.onBeforeCompile = s => { s.uniforms.uWinter = cloth.u.uWinter; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWinter;').replace('#include <begin_vertex>', '#include <begin_vertex>\nif(uWinter>.5)transformed.z-=.0155;'); };
   m.skin.material = Phys({ map: tex.skin, normalMap: tex.skinN, normalScale: new THREE.Vector2(.7, .7), roughness: .52, sheen: .35, sheenColor: 0xc05a40, sheenRoughness: .45, color: 0xf2ded2 });
   m.skin.material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position*2.;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <map_fragment>', `#include <map_fragment>
     {float beard=smoothstep(1.692,1.672,vP.y)*smoothstep(1.60,1.625,vP.y)*smoothstep(.055,.10,vP.z)*(1.-smoothstep(.012,.0,abs(vP.y-1.668))*step(abs(vP.x),.024)*step(.15,vP.z));float hair=smoothstep(1.725,1.745,vP.y)*smoothstep(.095,.06,vP.z);hair=max(hair,smoothstep(1.675,1.70,vP.y)*smoothstep(.035,.015,vP.z));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.60,.58,.60),beard*.7);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.30,.26,.24),hair*.85);}`); };

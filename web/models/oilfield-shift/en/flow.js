@@ -9,7 +9,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => 
 export function makeFlow(machines) {
   const all = k => machines.filter(m => m.kind === k), one = k => all(k)[0], F = { ev: [] };
   F.reset = winter => {
-    Object.assign(F, { winter, qw: 90, qo: 90, qe: 95, pm: .65, esd: false, ea: .08, L: [.45, .72], Tt: winter ? 48 : 54, To: 60, gas: 1, flared: 0, recv: 0, del: 1, dry: false, quiet: 2, pd: 2.4, sold: 0, route: null, ev: [] });
+    Object.assign(F, { way: undefined, winter, qw: 90, qo: 90, qe: 95, pm: .65, esd: false, ea: .08, L: [.45, .72], Tt: winter ? 48 : 54, To: 60, gas: 1, flared: 0, recv: 0, del: 1, dry: false, quiet: 2, pd: 2.4, sold: 0, route: null, ev: [] });
     for (const m of machines) m.f = { q: 0, T: m.kind === 'heat' ? (inService(m) ? 60 : winter ? 5 : 32) : 0, over: 0, p: 0 };
   };
   const tell = (t, bad = false) => { if (F.quiet <= 0) F.ev.push([t, bad]); };
@@ -32,15 +32,15 @@ export function makeFlow(machines) {
     const takes = seps.filter(m => m.s.v.vin && m.s.lvl < .95 && !m.esc), toEa = ea && F.ea < 1 ? (takes.length ? .3 : 1) : 0, blocked = !takes.length && !toEa, qs = blocked ? 0 : qw * (1 - toEa);
     F.ea = clamp(F.ea + (qw * toEa * h - (ea ? 0 : 25 * h)) / EA, 0, 1); if (!ea && F.ea <= .08) F.ea = .08;
     const mean = takes.length ? takes.reduce((a, m) => a + m.s.p * PM, 0) / takes.length : .2;
-    F.pm = blocked ? Math.min(1.35, F.pm + dt * (.012 + .055 * qw / 90)) : damp(F.pm, mean + .02 + .02 * qw / 90, 1.1, dt);
+    const hf = comp.s.v.hf, auto = comp.s.auto; F.pm = blocked ? Math.min(1.35, F.pm + dt * (.012 + .055 * qw / 90)) : damp(F.pm, mean + .02 + .02 * qw / 90, 1.1, dt);
     if (F.pm > MAX && !F.esd) { F.esd = true; F.ev.push(["Manifold blocked, pressure " + r2(F.pm) + " MPa. The trip system stopped the wells", true]); } else if (F.esd && F.pm < .85 && !blocked) { F.esd = false; tell("Flow accepted, the wells are back on line"); }
 
     
-    const kOn = powered(comp) && comp.s.v.vin && comp.s.v.vout; trip(comp, !comp.s.v.vin || !comp.s.v.vout, 3, "tripped: suction or discharge valve is closed");
+    const kRun = powered(comp) && comp.s.v.vin && comp.s.v.vout, kOn = kRun && !hf, out_ = hf ? .52 : kOn ? .62 : auto ? .74 : .93; 
     const openT = [tank.s.v.t1, tank.s.v.t2], drain = openT[0] || openT[1]; let qo = 0;
     for (const m of seps) {
       const s = m.s, v = s.v, i = takes.includes(m) ? qs / takes.length : 0, stuck = m.fault?.k === 'lcv' && !s.fixed; m.f.q = damp(m.f.q, i, 2.2, dt);
-      const p = v.gas ? (kOn ? .62 : .74) + (i ? 0 : -.02) : v.vin ? (i > 1 ? .95 : F.pm) : v.vout ? .3 : s.p * PM; m.f.pt = p / PM; if (!v.gas && i > 1 && s.p * PM > .9 && !m.f.psv) { m.f.psv = 1; F.ev.push([m.id + ": gas outlet closed, the relief valve lifted", true]); } if (v.gas) m.f.psv = 0;
+      const p = v.gas ? out_ + (i ? 0 : -.02) : v.vin ? (i > 1 ? .95 : F.pm) : v.vout ? .3 : s.p * PM; m.f.pt = p / PM; if (!v.gas && i > 1 && s.p * PM > .9 && !m.f.psv) { m.f.psv = 1; F.ev.push([m.id + ": gas outlet closed, the relief valve lifted", true]); } if (v.gas) m.f.psv = 0;
       const path = v.vout && drain && (v.byp || v.lb1 && v.lb2 && !stuck), auto = v.lb1 && v.lb2 && !stuck; let out = 0;
       if (path) out = clamp(auto && v.byp ? m.f.q + 60 * (s.lvl - .1) : auto ? m.f.q + 160 * (s.lvl - .5) : m.f.q + 120 * (s.lvl - .35), 0, SEP); if (s.lvl < .03) out = Math.min(out, m.f.q);
       if (!(stuck && !v.byp && v.vin)) s.lvl = clamp(s.lvl + (m.f.q - out) / 90 * dt * .035, 0, 1); 
@@ -68,7 +68,7 @@ export function makeFlow(machines) {
 
     
     F.gas = damp(F.gas, kOn ? 1 : 0, 1, dt); F.flared += (1 - F.gas) * qw * .12 * h; comp.f.q = kOn ? qw * .12 : 0; comp.f.p = kOn ? 3.6 : comp.s.p * PM;
-    if (kOn !== F.kOn && F.kOn !== undefined) tell(kOn ? "Compressor back on line, separator pressure 0.62 MPa" : "Compressor down: gas goes to flare, separator pressure 0.74 MPa", !kOn); F.kOn = kOn;
+    const way = hf ? 'hf' : kOn ? 'k' : auto ? 'auto' : 'psv'; if (way !== F.way && F.way !== undefined) tell({ hf: "All gas diverted to flare by hand, the compressor is on recycle", k: "Compressor back on line, separator pressure 0.62 MPa", auto: "Compressor down: gas diverted to flare automatically, separator pressure 0.74 MPa", psv: "Compressor down and auto diversion off: pressure is rising, the relief valves will lift" }[way], way !== 'k' && way !== 'hf'); F.way = way;
 
     
     const ids = l => l.map(m => m.id).join(' + '), route = [blocked ? '' : takes.length ? ids(takes) + (toEa ? " + D-1" : '') : "D-1", ids(through), ids(work)].join('|'); F.rt = (F.rt ?? 0) + dt; if (route !== F.cand) { F.cand = route; F.rt = 0; }
