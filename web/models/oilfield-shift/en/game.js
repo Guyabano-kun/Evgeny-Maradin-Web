@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { L as GL, makeSky } from './light.js';
 import * as W from './world.js';
 import { loadWorker, makeWorker, clothU } from './worker.js';
 import { LITE } from './lite.js';
@@ -47,33 +47,35 @@ let D = DIFF.find(d => d.id === store_('oildiff')) ?? DIFF[0]; const plan = () =
 const cvs = $('view'), renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: isTouch, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .08, 700); scene.add(cam); cam.rotation.order = 'YXZ';
-const sun = new THREE.DirectionalLight(0xfff1dc, 4), SH = isTouch ? 26 : 40; sun.castShadow = true; sun.shadow.mapSize.setScalar(isTouch ? 1536 : 4096); Object.assign(sun.shadow.camera, { left: -SH, right: SH, top: SH, bottom: -SH, near: 1, far: 170 }); sun.shadow.normalBias = .035; sun.shadow.bias = -.0002; scene.add(sun, sun.target); sun.shadow.autoUpdate = !LITE;
+const sky = makeSky(); scene.add(sky);
+const sun = new THREE.DirectionalLight(0xfff1dc, 4), SH = isTouch ? 21 : 28; sun.castShadow = true; sun.shadow.mapSize.setScalar(isTouch ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -SH, right: SH, top: SH, bottom: -SH, near: 1, far: 170 }); sun.shadow.normalBias = .06; sun.shadow.bias = -.0002; scene.add(sun, sun.target); sun.shadow.autoUpdate = false;
 
-const manL = LITE ? new THREE.DirectionalLight(0, 0) : null; if (LITE) {
-  manL.castShadow = true; manL.shadow.mapSize.setScalar(512); Object.assign(manL.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 1, far: 60 }); manL.shadow.normalBias = .012; manL.shadow.bias = -.0006; scene.add(manL, manL.target);
+const manL = new THREE.DirectionalLight(0, 0); {
+  manL.castShadow = true; manL.shadow.mapSize.setScalar(LITE ? 512 : 1024); Object.assign(manL.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 1, far: 60 }); manL.shadow.normalBias = .012; manL.shadow.bias = -.0006; scene.add(manL, manL.target);
   let was = null; const back = () => { if (was) { for (const [o, v] of was) o.visible = v; was = null; } }, only = (l, f) => { const u = l.shadow.updateMatrices; l.shadow.updateMatrices = function (...a) { back(); if (guy) { was = scene.children.map(o => [o, o.visible]); for (const [o] of was) if (f(o)) o.visible = false; } u.apply(this, a); }; };
   only(sun, o => o === guy); only(manL, o => o !== guy); scene.onAfterRender = back;
 }
 const sunX = V(), sunY = V(); function aim(l, x, y, z, d) { 
   const c = l.shadow.camera, t = (c.right - c.left) / l.shadow.mapSize.x; sunX.set(0, 1, 0).cross(sunDir).normalize(); sunY.crossVectors(sunDir, sunX); const p = l.target.position.set(x, y, z), a = p.dot(sunX), b = p.dot(sunY); p.addScaledVector(sunX, Math.round(a / t) * t - a).addScaledVector(sunY, Math.round(b / t) * t - b); l.position.copy(p).addScaledVector(sunDir, d);
 }
-const probe = LITE ? new THREE.LightProbe() : null, lampA = LITE ? new THREE.AmbientLight(0xffd9a0, 0) : null; if (LITE) scene.add(probe, lampA); 
-const sunDir = W.SUN.clone(), torch = new THREE.SpotLight(0xfff0d8, 0, 38, .5, .55, 1.4); scene.add(torch, torch.target);
+const probe = new THREE.LightProbe(); scene.add(probe); 
+const sunDir = W.SUN.clone(), torch = new THREE.SpotLight(0xfff0d8, 0, 38, .52, .95, 1.15); scene.add(torch, torch.target);
 const flareL = new THREE.PointLight(0xff8a3c, 0, 90, 1.5); flareL.position.set(46, 25, -39.5); scene.add(flareL);
 const fireL = new THREE.PointLight(0xff6a20, 0, 28, 1.7); scene.add(fireL);
-let composer, gtao, bloom, lamps = [], sock, guy, world, hol, quality = isTouch ? 0 : 2;
+let composer, bloom, lamps = [], sock, guy, world, hol, quality = isTouch ? 0 : 2;
 scene.fog = new THREE.FogExp2(0xa9b4bb, .0032);
 
 function setLevel(L) {
-  const w = L.id === 'winter', n = !!L.night, id = n ? 'night' : L.id, wn = w && n, C = (c, a) => c.setRGB(...a, THREE.LinearSRGBColorSpace); scene.background = T['sky_' + id] ?? T.sky_summer; scene.environment = T['env_' + id] ?? T.env_summer; uni.snow.value = w ? 1 : 0; W.resetVeg();
+  const w = L.id === 'winter', n = !!L.night, id = n ? 'night' : L.id, wn = w && n, C = (c, a) => c.setRGB(...a, THREE.LinearSRGBColorSpace); sky.material.uniforms.map.value = T['sky_' + id] ?? T.sky_summer; scene.environment = T['env_' + id] ?? T.env_summer; uni.snow.value = w ? 1 : 0; W.resetVeg();
   
-  sunDir.copy(w ? W.SUN_W : W.SUN); scene.backgroundIntensity = n ? 1 : w ? 2.2 : 1.5; scene.environmentIntensity = wn ? .16 : n ? .10 : w ? 1.05 : 1.1; C(sun.color, n ? [.55, .7, 1] : w ? [1, .93, .82] : [1, .90, .66]); sun.intensity = wn ? .3 : n ? .16 : w ? 8.2 : 4.6; renderer.toneMappingExposure = (n ? 1.5 : w ? .82 : 2.15) * (isTouch ? 1.15 : 1); C(scene.fog.color, wn ? [.020, .024, .034] : n ? [.012, .012, .016] : w ? [.52, .60, .72] : [.19, .185, .175]); scene.fog.density = wn ? .009 : n ? .004 : w ? .0032 : .0017;
+  sunDir.copy(w ? W.SUN_W : W.SUN); W.win.emissiveIntensity = n ? 1.5 : 0; sky.material.uniforms.k.value = n ? .62 : w ? 2.0 : 1.55; scene.environmentIntensity = wn ? .15 : n ? .12 : w ? 1.0 : 1.0; C(sun.color, n ? [.42, .62, 1] : w ? [1, .91, .76] : [1, .93, .80]); sun.intensity = wn ? .55 : n ? .75 : w ? 8.6 : 6.4; renderer.toneMappingExposure = n ? 1.55 : w ? .86 : 1.05; C(scene.fog.color, wn ? [.022, .034, .060] : n ? [.014, .022, .040] : w ? [.52, .62, .78] : [.44, .53, .66]); scene.fog.density = wn ? .0085 : n ? .0055 : w ? .0040 : .0036;
+  GL.uSunW.value.copy(sunDir); GL.uSunCh.value = w ? 1 : 0; C(GL.uSunFog.value, n ? [.010, .016, .030] : w ? [.55, .42, .26] : [.42, .34, .22]); C(GL.uBounce.value, wn ? [.010, .011, .014] : n ? [.006, .006, .007] : w ? [.17, .20, .26] : [.30, .25, .18]); C(GL.uLamp.value, n ? (wn ? [88, 66, 40] : [185, 134, 74]) : [0, 0, 0]); shAt.set(1e9, 0, 1e9);
   hol?.set(!!L.ny, n); clothU.uNy.value = L.ny ? 1 : 0; if (L.ny) { clothU.uOrg.value.set(.50, .012, .016); clothU.uNav.value.set(.21, .006, .010); } else { clothU.uOrg.value.set(.56, .125, .022); clothU.uNav.value.set(.018, .028, .055); }
-  clothU.uWinter.value = w ? 1 : 0; guy?.userData.dress(); clothU.uNight.value = n ? 1 : 0; snowPts.material.uniforms.b.value = n ? .3 : 1; const lp = wn ? 150 : 260; if (trk) { trk.visible = w; trkI = trk.count = 0; } for (const l of lamps) { if (l.light) { l.light.intensity = n ? lp : 0; l.light.visible = n; } l.l.emissiveIntensity = n ? 9 : 0; }
-  if (LITE) { probe.sh.copy(T['sh_' + id] ?? T.sh_summer); probe.intensity = scene.environmentIntensity; lampA.intensity = n ? lp : 0; torch.visible = fireL.visible = n; flareL.visible = false; } 
+  clothU.uWinter.value = w ? 1 : 0; guy?.userData.dress(); clothU.uNight.value = n ? 1 : 0; snowPts.material.uniforms.b.value = n ? .3 : 1; if (trk) { trk.visible = w; trkI = trk.count = 0; } for (const l of lamps) { l.l.emissiveIntensity = n ? 14 : 0; l.halo.visible = l.cone.visible = n; }
+  probe.sh.copy(T['sh_' + id] ?? T.sh_summer); probe.intensity = scene.environmentIntensity; if (LITE) { torch.visible = fireL.visible = n; flareL.visible = false; } 
 }
 
-const TIERS = isTouch ? [{ pr: 2, sh: 2, far: 1 }, { pr: 1.75, sh: 2, far: 1 }, { pr: 1.5, sh: 3, far: 1 }, { pr: 1.25, sh: 3, far: .9 }, { pr: 1.05, sh: 4, far: .75 }, { pr: .85, sh: 4, far: .6 }] : [{ pr: 1.75, q: 2 }, { pr: 1.35, q: 1 }, { pr: 1.25, q: 0 }, { pr: 1, q: 0 }, { pr: .8, q: 0 }];
+const TIERS = isTouch ? [{ pr: 2, far: 1 }, { pr: 1.75, far: 1 }, { pr: 1.5, far: 1 }, { pr: 1.25, far: .9 }, { pr: 1.05, far: .75 }, { pr: .85, far: .6 }] : [{ pr: 1.75, q: 2 }, { pr: 1.35, q: 1 }, { pr: 1.25, q: 0 }, { pr: 1, q: 0 }, { pr: .8, q: 0 }];
 const GFX = [["auto", isTouch ? 2 : 0], ["economy", isTouch ? 4 : 2], ["sharp", isTouch ? 1 : 0]]; let gfx = Math.min(2, Math.max(0, +store_('oilgfx', 0) | 0)), tier = GFX[gfx][1];
 const gfxName = () => "Graphics: " + GFX[gfx][0], setTier = i => { tier = clamp(i, 0, TIERS.length - 1); if (!isTouch) quality = TIERS[tier].q; pace.skip = 12; resize(); }, nextGfx = () => { gfx = (gfx + 1) % 3; keep('oilgfx', gfx); pace.ban = -1; pace.cap = 0; pace.good = 0; setTier(GFX[gfx][1]); };
 
@@ -85,13 +87,20 @@ function adapt(raw) {
   if (a > (pace.cap ? 37 : 21.5)) { pace.good = 0; if (tier >= TIERS.length - 1) return; if (at30 && !pace.cap) { pace.probe = tier + 1; setTier(tier + 2); } else { pace.ban = tier; setTier(tier + (a > 40 ? 2 : 1)); } }
   else if (gfx === 0 && a < (pace.cap ? 34.5 : 17.6) && tier > (isTouch ? 1 : 0) && tier - 1 > pace.ban) { if (++pace.good >= 5) { pace.good = 0; setTier(tier - 1); } } else pace.good = 0;
 }
+
+const shAt = V(1e9, 0, 1e9); function shadows(c) {
+  const far = Math.hypot(c.x - shAt.x, c.z - shAt.z) > (state.mode === 'intro' ? 1.5 : 5), live = state.mode === 'intro' || crew.active || machines.some(m => m.kind === 'well' && m.s.run && !m.s.lock && m.s.power && Math.hypot(m.x - c.x, m.z - c.z) < SH + 4); if (!far && !(live && shN++ % (isTouch ? 4 : 2) === 0)) return;
+  if (far) { shAt.copy(c); } aim(sun, shAt.x, 0, shAt.z, 85); sun.shadow.needsUpdate = true;
+}
+
+const haloT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), l = x.createRadialGradient(64, 64, 0, 64, 64, 64); l.addColorStop(0, 'rgba(255,240,210,1)'); l.addColorStop(.06, 'rgba(255,226,176,.75)'); l.addColorStop(.22, 'rgba(255,205,140,.20)'); l.addColorStop(.55, 'rgba(255,190,120,.05)'); l.addColorStop(1, 'rgba(255,180,110,0)'); x.fillStyle = l; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const coneM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float h;varying vec3 n,v;void main(){h=uv.y;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: 'varying float h;varying vec3 n,v;void main(){float e=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(vec3(1.,.80,.52)*pow(h,2.4)*e*e*.13,1.);\n#include <colorspace_fragment>\n}' }), coneG = new THREE.CylinderGeometry(.35, 6.5, 8.6, 28, 1, true);
+function glow(x, z) { const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, color: 0xffe0b0 })); halo.scale.setScalar(7.5); halo.position.set(x, 8.95, z); halo.renderOrder = 6; const cone = new THREE.Mesh(coneG, coneM); cone.position.set(x, 4.65, z); cone.renderOrder = 5; halo.visible = cone.visible = false; scene.add(halo, cone); return { halo, cone }; }
 function resize() { const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, pr = Math.min(devicePixelRatio, TIERS[tier].pr); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 74 : 62; cam.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); } pkey = null; }
 async function warm() { state.busy = 1; try { await renderer.compileAsync(scene, cam); } catch { } state.busy = 0; pace.skip = 40; } 
 function buildComposer() {
   if (isTouch) return; const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, cam));
-  gtao = new GTAOPass(scene, cam, 4, 4); gtao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12 }); gtao.blendIntensity = .9;
-  gtao.overrideVisibility = function () { const c = this._visibilityCache; scene.traverse(o => { c.set(o, o.visible); if (o.isPoints || o.isLine || o.userData.noAO) o.visible = false; }); };
-  composer.addPass(gtao); bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .22, .55, 1); composer.addPass(bloom); composer.addPass(new OutputPass());
+  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .22, .55, 1); composer.addPass(bloom); composer.addPass(new OutputPass());
 }
 
 
@@ -283,7 +292,7 @@ let salT = 0; function salute(dt) {
 function ambient(dt, t) { 
   if (D.demo && state.fin > .5 && state.mode === 'play') salute(dt);
   for (const m of machines) { m.anim(dt, m.s, t); const v = m.vis, s = m.s; v.gauge?.userData.set(clamp(s.p + Math.sin(t * 9 + m.x) * .006, 0, 1)); if (v.panel) { const on = m.kind === 'heat' || m.kind === 'flare' ? s.flame : s.run && !s.lock && (s.power || m.kind === 'ktp') && !(m.kind === 'ktp' && m.fault); v.panel.g.emissiveIntensity = on ? 5 : .05; v.panel.r.emissiveIntensity = on ? .05 : m.peer && !m.fault && !s.lock ? 2 : s.lock || Math.sin(t * 7) > 0 ? 6 : .05; v.panel.lock.visible = !!s.lock; v.panel.sw.rotation.z = s.lock || !s.run ? 1.2 : 0; } if (v.valves) for (const k in v.valves) { const w = v.valves[k], tg = s.v[k] ? 0 : -9; w.userData.a = damp(w.userData.a ?? tg, tg + (hold > 0 && near?.m === m && action?.spin === k ? (s.v[k] ? -9 : 9) * hold / 1.5 : 0), 7, dt); w.userData.q ??= w.quaternion.clone(); w.quaternion.copy(w.userData.q); w.rotateZ(w.userData.a); } }
-  const f = M('flare'), y = 24.2; flareK = damp(flareK, f.s.flame ? clamp((1 - F.gas) * F.qw / 90, 0, 1) : 0, 1.6, dt); flameS.visible = !!f.s.flame; if (f.s.flame) { const p = V(46, y, -39.5), K = flareK, fk = .85 + Math.sin(t * 17) * .08 + Math.sin(t * 31) * .07; flameS.scale.set((4 + K * 20) * fk, (5 + K * 27) * fk, 1); flameS.position.set(p.x + wind.x * K * 2.2, p.y + 1 + K * 5.5, p.z + wind.y * K * 2.2); for (let i = 0; i < 2 + K * 3; i++) if (Math.random() < dt * (30 + K * 28)) puff(V(p.x + R(.4 + K * .7), p.y + R(K), p.z + R(.4 + K * .7)), V(R(.6 + K) + wind.x * (1 + K), 2.6 + Math.random() * 2 + K * 8, R(.6 + K) + wind.y * (1 + K)), .6 + Math.random() * .5 + K * .5, .8 + K * 2, 1.7 + K * 5.2, FLARE, .62); if (K > .3 && Math.random() < dt * 9 * K) puff(V(p.x + wind.x * 4, y + 13, p.z + wind.y * 4), V(wind.x * 3, 3.4, wind.y * 3), 6, 3.5, 14, [.05, .05, .05], .34); if (Math.random() < dt * 4) puff(V(46 + wind.x * 2, y + 4.5, -39.5 + wind.y * 2), V(wind.x * 2, 2.6, wind.y * 2), 5, 2, 7, [.1, .1, .1], .2); } else if (Math.random() < dt * 10) puff(V(46, y, -39.5), V(0, 2, 0), 3, .6, 4, [.8, .8, .78], .2); const ni = !!state.L.night; flareL.intensity = damp(flareL.intensity, f.s.flame ? (ni ? 420 : 60) * (1 + flareK * 3) * (1 + Math.sin(t * 13) * .08 + Math.sin(t * 29) * .06) : 0, 6, dt);
+  const f = M('flare'), y = 24.2; flareK = damp(flareK, f.s.flame ? clamp((1 - F.gas) * F.qw / 90, 0, 1) : 0, 1.6, dt); flameS.visible = !!f.s.flame; if (f.s.flame) { const p = V(46, y, -39.5), K = flareK, fk = .85 + Math.sin(t * 17) * .08 + Math.sin(t * 31) * .07; flameS.scale.set((4 + K * 20) * fk, (5 + K * 27) * fk, 1); flameS.position.set(p.x + wind.x * K * 2.2, p.y + 1 + K * 5.5, p.z + wind.y * K * 2.2); for (let i = 0; i < 2 + K * 3; i++) if (Math.random() < dt * (30 + K * 28)) puff(V(p.x + R(.4 + K * .7), p.y + R(K), p.z + R(.4 + K * .7)), V(R(.6 + K) + wind.x * (1 + K), 2.6 + Math.random() * 2 + K * 8, R(.6 + K) + wind.y * (1 + K)), .6 + Math.random() * .5 + K * .5, .8 + K * 2, 1.7 + K * 5.2, FLARE, .62); if (K > .3 && Math.random() < dt * 9 * K) puff(V(p.x + wind.x * 4, y + 13, p.z + wind.y * 4), V(wind.x * 3, 3.4, wind.y * 3), 6, 3.5, 14, [.05, .05, .05], .34); if (Math.random() < dt * 4) puff(V(46 + wind.x * 2, y + 4.5, -39.5 + wind.y * 2), V(wind.x * 2, 2.6, wind.y * 2), 5, 2, 7, [.1, .1, .1], .2); } else if (Math.random() < dt * 10) puff(V(46, y, -39.5), V(0, 2, 0), 3, .6, 4, [.8, .8, .78], .2); const ni = !!state.L.night; flareL.intensity = damp(flareL.intensity, f.s.flame ? (ni ? 90 : 30) * (1 + flareK * 5) * (1 + Math.sin(t * 13) * .08 + Math.sin(t * 29) * .06) : 0, 6, dt);
   for (const q of machines) if (q.kind === 'heat' && q.s.flame && Math.random() < dt * (state.L.id === 'winter' ? 14 : 4)) puff(V(q.x - 2.2, 10.4, q.z), V(R(.3), 1.8, R(.3)), 5, .5, 4.5, state.L.id === 'winter' ? [.85, .87, .9] : [.4, .4, .4], state.L.id === 'winter' ? .4 : .13);
   sock.rotation.y = -Math.atan2(wind.y, wind.x) + Math.sin(t * 2.3) * .07; sock.rotation.z = -.1 + Math.sin(t * 3.1) * .05; pm.uniforms.amb.value = ni ? .12 : state.L.id === 'winter' ? 1.05 : .46; pm.uniforms.em.value = 1.1 / renderer.toneMappingExposure; snowPts.visible = state.L.id === 'winter'; snowPts.material.uniforms.o.value.copy(cam.position); uni.time.value = t;
 }
@@ -448,15 +457,14 @@ function frame(now) {
   logic(dt, t); { const c = state.mode === 'menu' ? cam.position : state.mode === 'intro' ? intro.focus : P.pos; const q = isTouch ? TIERS[tier].far : [.5, .75, 1][quality]; W.updateVeg(c.x, c.z, q); W.updateProps(c.x, c.z, q); } const paused = PAUSED.has(state.mode); if (!paused) { ambient(dt, t); stepParticles(dt); animate(dt, t); }
   if (state.mode === 'play') hud(dt); sounds();
   { const f = V(0, 0, -1).applyQuaternion(cam.quaternion); torch.position.set(P.pos.x, P.y + 1.78, P.pos.z).addScaledVector(f, .3); torch.target.position.copy(torch.position).add(f); }
-  torch.intensity = P.torch && state.mode === 'play' ? 90 : 0; const c = state.mode === 'play' || paused ? P.pos : state.mode === 'intro' ? intro.focus : V(-36, 0, 0); aim(sun, c.x, 0, c.z, 85); if (manL) aim(manL, P.pos.x, (P.vis ?? P.y) + .95, P.pos.z, 20); pm.uniforms.h.value = renderer.domElement.height * .5 / Math.tan(cam.fov * Math.PI / 360);
-  if (LITE && (shN++ % TIERS[tier].sh === 0 || pace.skip > 0)) sun.shadow.needsUpdate = true;
-  if (composer && quality > 0) { gtao.enabled = quality > 1; composer.render(dt); } else renderer.render(scene, cam);
+  torch.intensity = P.torch && state.mode === 'play' ? 34 : 0; const c = state.mode === 'play' || paused ? P.pos : state.mode === 'intro' ? intro.focus : V(-36, 0, 0); shadows(c); aim(manL, P.pos.x, (P.vis ?? P.y) + .95, P.pos.z, 20); pm.uniforms.h.value = renderer.domElement.height * .5 / Math.tan(cam.fov * Math.PI / 360);
+  if (composer && quality > 0) composer.render(dt); else renderer.render(scene, cam);
   if (state.mode === 'play') adapt(raw);
 }
 menu(); (async () => {
   try { await Promise.all([loadWorker(), W.loadAssets(p => $('pct').textContent = Math.round(p * 100)), document.fonts?.load('700 40px "Sofia Sans Condensed"', "W").catch(() => { })]); } catch (e) { console.error(e); $('load').textContent = "Textures failed to load. Refresh the page."; return; }
   world = W.buildWorld(scene, !isTouch, renderer); sock = world.sock; fresh();
-  lamps = world.lamps.map(l => { if (LITE) return { l: l.l }; const s = new THREE.SpotLight(0xffd9a0, 0, 46, 1.15, .7, 1.5); s.position.set(l.x, 9.2, l.z); s.target.position.set(l.x, 0, l.z + .01); s.visible = false; scene.add(s, s.target); return { light: s, l: l.l }; });
+  lamps = world.lamps.map(l => ({ l: l.l, ...glow(l.x, l.z) }));
   guy = makeWorker(); scene.add(guy); makeSnow(); hol = makeHoliday(scene, { time: uni.time, h: pm.uniforms.h }); buildComposer(); try { await W.loadSky(LEVELS[chosen()].night ? 'night' : LEVELS[chosen()].id); state.i = chosen(); state.L = LEVELS[state.i]; fresh(); } catch { } setLevel(state.L); resize(); await warm(); $('load').hidden = true; state.mode = 'menu'; menu(); resize(); requestAnimationFrame(frame);
 })();
 window.game = { floorAt, logic, animate, ambient, stepParticles, renderer, scene, cam, sun, sunDir, get guy() { return guy; }, set hold(v) { hold = v; }, set near(v) { near = v; }, set action(v) { action = v; }, set mini(v) { mini = v; },  M, stop: () => finish(),  state, P, machines, store, inp, key, start, spawn, FAULTS, LEVELS, weld, fireNext, feedOpen, fixPoint, violation, startCheck, readDoc, heatFault, get mini() { return mini; }, get near() { return near; }, get action() { return action; }, set tier(i) { setTier(i); }, get tier() { return tier; }, adapt, pace, DIFF, get D() { return D; }, set D(d) { D = d; }, plan, guideTo, idle, F, note, crew, get log() { return state.log; }, demo: n => start(n ? 5 : 4, 0, true), can, inService, fresh };
