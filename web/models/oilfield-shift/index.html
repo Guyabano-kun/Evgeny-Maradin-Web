@@ -27,7 +27,7 @@
   <div id="marks"></div><div id="cross"></div>
   <div id="act"><kbd id="actk">E</kbd><span id="actl"></span><div class="bar"><i id="actp"></i></div><small id="pv"></small></div>
   <div id="mini" hidden><button id="minix" aria-label="Прервать ремонт">×</button><canvas id="dial" width="440" height="330"></canvas><div id="phase"></div><p id="minit"></p></div>
-  <div id="msg" role="status"></div>
+  <div id="msg" role="status"><b id="msgw"></b><span id="msgt"></span></div>
   <div id="inv"></div><div id="gas"><b id="gasv">0</b><span>% НКПР, газ</span></div>
   <button id="bpause" aria-label="Пауза">II</button><button id="bfs" aria-label="На весь экран"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 </div>
@@ -40,14 +40,14 @@
   <div class="pick"><div id="diff" class="seg" role="radiogroup" aria-label="Сложность"></div><div id="tod" class="seg" role="radiogroup" aria-label="Время суток"></div></div><p id="dift"></p>
   <div id="levels" role="radiogroup" aria-label="Смена"></div>
   <p id="load">Загрузка промысла: <b id="pct">0</b> %</p>
-  <div id="go"><button id="mgo" disabled>Запустить</button></div>
+  <div id="go"><button id="mgo" disabled>Запустить</button><button id="mdemo" disabled>Показ за 4 минуты</button></div>
   <div id="opts"><button id="mfs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>На весь экран</button><button id="mgf"></button><button id="mint">Вступление</button><button id="mlang"></button><a id="mback" href="/insights/models/oilfield-shift/">evgenymaradin.com</a></div>
   <details><summary>Управление</summary><div id="keys"></div></details>
 </div></main>
 <div id="intro" hidden><p id="introt" role="status"></p><button id="introx">Пропустить</button></div>
-<div id="scheme" hidden><canvas id="schv" aria-label="Схема промысла"></canvas></div>
+<div id="scheme" hidden><div id="schb" class="seg" role="tablist"><button id="sct0" role="tab">Схема</button><button id="sct1" role="tab">Защиты</button><button id="schx" aria-label="Закрыть">×</button></div><canvas id="schv" aria-label="Схема промысла"></canvas><div id="cet" hidden></div></div>
 <div id="doc" role="dialog" aria-modal="true" aria-labelledby="doct" hidden><div class="in"><h2 id="doct"></h2><p id="docs"></p><p id="docm" role="status"></p><div id="docr"></div><div id="docb"></div></div></div>
-<div id="over" hidden><div class="in"><h2 id="ot"></h2><p id="op"></p><dl id="od"></dl><div class="btns" id="ob"></div></div></div>
+<div id="over" hidden><div class="in"><h2 id="ot"></h2><p id="op"></p><dl id="od"></dl><section id="olog" hidden></section><div class="btns" id="ob"></div></div></div>
 <div id="fsh" role="dialog" aria-modal="true" aria-labelledby="fst" hidden><div class="in"><h2 id="fst">Полный экран на iPhone</h2>
   <div id="fsi"><p>Safari на iPhone разрешает полный экран только видео. Чтобы играть без полос браузера:</p>
   <ol><li>Откройте игру в Safari, если сейчас она внутри другого приложения.</li><li>Нажмите «Поделиться» (квадрат со стрелкой) и выберите «На экран “Домой”». Открытие как веб-приложения не выключайте.</li><li>Запускайте игру с новой иконки и поверните телефон боком.</li></ol></div>

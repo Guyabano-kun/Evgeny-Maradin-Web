@@ -1,7 +1,7 @@
 // Заставка первого запуска, 28 секунд: вахтовка въезжает на промысел, мастер встречает рабочего и проводит инструктаж
 import * as THREE from 'three';
 import { M, V, bar, box, cyl, paint, sign } from './world.js';
-import { makeWorker } from './worker.js';
+import { secondMan } from './crew.js';
 const { clamp, lerp, smoothstep } = THREE.MathUtils, ease = (t, a, b) => smoothstep(t, a, b), LEN = 28.4;
 /* [с, до, текст] */
 const LINES = [
@@ -36,7 +36,7 @@ function makeBus() { // вахтовка: кабина над передней �
 export function makeIntro(c) { // c: scene, cam, P, sock, puff, thud, tone, paper, gate, animate, warm
   let t = 0, on = false, bus, boss, prev = 0, said = -1, ready = null; const I = { get on() { return on; }, engine: 0, focus: V(0, 0, 30) }, el = document.getElementById('intro'), cap = document.getElementById('introt'), v = V(), hp = V();
   const load = () => { // мастер: та же модель, красная каска
-    if (!bus) { bus = makeBus(); boss = makeWorker(true); const h = boss.userData.mesh.hat, q = h.geometry = h.geometry.clone(), a = q.attributes.color, n = q.attributes.color = new THREE.Float32BufferAttribute(a.count * 4, 4); for (let i = 0; i < a.count; i++) n.setXYZW(i, a.getX(i) * .72, a.getY(i) * .05, a.getZ(i) * .035, a.itemSize > 3 ? a.getW(i) : 1); // четвёртая составляющая — шероховатость
+    if (!bus) { bus = makeBus(); boss = secondMan();
       } c.scene.add(bus, boss);
   };
   I.start = async done => { I.done = done; load(); t = 0; said = -1; prev = 74; bus.position.set(0, 0, 74); boss.position.copy(FM); boss.userData.reset(); boss.userData.dress(); cap.textContent = ''; el.style.setProperty('--f', '1'); el.hidden = false; await c.warm(); on = true; };

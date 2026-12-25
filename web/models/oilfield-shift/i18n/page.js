@@ -11,5 +11,5 @@ export default function () {
   tail('#mfs', 'Full screen'); $('#menu summary', 'Controls');
   $('#fst', 'Full screen on iPhone'); $('#fsi p', 'Safari on iPhone allows full screen for video only. To play without browser bars:');
   ['Open the game in Safari if it is running inside another app.', 'Tap Share (the square with an arrow) and choose “Add to Home Screen”. Leave “Open as Web App” on.', 'Start the game from the new icon and turn the phone sideways.'].forEach((t, i) => { document.querySelectorAll('#fsi li')[i].textContent = t; });
-  $('#introx', 'Skip'); $('#mgo', 'Start'); $('#levels', 'Shift', 'aria-label'); $('#mint', 'Intro'); $('#schv', 'Flow diagram', 'aria-label'); $('#fso', 'Open the game in its own Chrome, Edge or Firefox tab and press the button again.'); $('#fsx', 'Got it');
+  $('#introx', 'Skip'); $('#mgo', 'Start'); $('#mdemo', '4-minute demo'); $('#sct0', 'Diagram'); $('#sct1', 'Trips'); $('#schx', 'Close', 'aria-label'); $('#levels', 'Shift', 'aria-label'); $('#mint', 'Intro'); $('#schv', 'Flow diagram', 'aria-label'); $('#fso', 'Open the game in its own Chrome, Edge or Firefox tab and press the button again.'); $('#fsx', 'Got it');
 }

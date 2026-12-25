@@ -68,6 +68,12 @@ const HAZ = {
   elec: [s => s.lock && s.verified && s.gnd, 50, s => !s.lock ? "Electric shock: incomer not opened" : !s.verified ? "Electric shock: not proved dead" : "Electric shock: backfeed arrived and the busbars were not earthed", 2],
   fuel: [s => !s.v.fuel, 25, "Gas is flowing into the firebox. Close the fuel gas first"],
 };
+
+export const RIGHT = {
+  spin: "Stop it, hang the lock and tag, then open it up", brk: "Set the pumping unit brake before the repair", press: "Isolate the section and bleed it down to zero", bop: "Close the rod BOP before working on the stuffing box",
+  iso2: "Close the valves on both sides", ends: "Isolate the line on both sides and equalise the pressure through the jumper", byp: "Crack the bypass open first, then isolate the control valve", lcviso: "Close the valves upstream and downstream of the control valve", lcvp: "Drain the control valve section to zero",
+  sepiso: "Close the inlet, the oil outlet and the gas outlet", n2: "Purge the separator with nitrogen and test the air", elec: "Isolate, lock out, prove dead, apply the earth", fuel: "Shut the fuel gas before working in the firebox",
+};
 export function violation(m, f) { for (const h of f.haz) { const [ok, dmg, why, fx] = HAZ[h]; if (!ok(m.s)) return { h, dmg, why: typeof why === 'function' ? why(m.s) : why, fx }; } return null; }
 
 
