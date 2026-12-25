@@ -10,7 +10,7 @@ export async function loadModel(name) {
   const r = await fetch(`assets/${name}.json`); if (!r.ok) throw new Error(name + ' ' + r.status); const s = atob((await r.json()).glb), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
   return new GLTFLoader().register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'img' }; }).parseAsync(b.buffer, '');
 }
-import { T, uni, PARTS, partMesh, wrenchMesh } from './world.js';
+import { T, uni, PARTS, paint, partMesh, wrenchMesh } from './world.js';
 import { LITE, squash } from './lite.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
@@ -208,12 +208,20 @@ export function makeWorker(second) {
     g.userData.headP = at('neck', at('chest', chestP, J.neck), J.head).add(V(0, .08, .09).applyQuaternion(Rg.head)); g.userData.st = st;
   }
   g.userData.update = update; g.userData.foot = foot; g.userData.B = B;
-  g.userData.fp = on => { for (const n of ['skin', 'eyes', 'brow', 'hat', 'glass', 'gaiter', 'gear']) if (n !== 'gear') { const m = mesh[n].material; m.colorWrite = m.depthWrite = !on; } mesh.brow.material.depthWrite = mesh.glass.material.depthWrite = false; cloth.u.uFp.value = on ? 1 : 0; };
+  
+  const deer = new THREE.Group(); deer.visible = false; deer.position.copy(V(0, 1.752, .045)).sub(J.head); B.head.add(deer); {
+    const horn = paint(0x6e4a2a, { rough: .85, rust: 0, dirt: .3, dyn: true }), red = paint(0xb01018, { rough: .6, rust: 0, dirt: .1, dyn: true }), fur = paint(0x8a5c36, { rough: .95, rust: 0, dirt: .2, dyn: true }), gold = new THREE.MeshStandardMaterial({ color: 0xe0b040, metalness: .9, roughness: .25 }), add = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; deer.add(o); return o; };
+    const band = add(new THREE.TorusGeometry(.137, .0075, 6, 24, Math.PI), red); band.scale.z = 1.7; const limb = (p, r0, r1) => { for (let i = 1; i < p.length; i++) { const a = V(...p[i - 1]), b = V(...p[i]), d = b.clone().sub(a), t = i / (p.length - 1), o = add(new THREE.CylinderGeometry(lerp(r0, r1, t), lerp(r0, r1, (i - 1) / (p.length - 1)), d.length() * 1.06, 7), horn); o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(Y, d.normalize()); } };
+    for (const s of [-1, 1]) { limb([[.066, .118, 0], [.088, .17, -.01], [.122, .222, -.022], [.156, .282, -.02], [.158, .345, 0], [.132, .392, .018]].map(([x, y, z]) => [x * s, y, z]), .0135, .005); limb([[.1, .19, -.013], [.078, .235, .03], [.082, .27, .055]].map(([x, y, z]) => [x * s, y, z]), .009, .004); limb([[.14, .254, -.02], [.196, .29, -.012], [.216, .334, .008]].map(([x, y, z]) => [x * s, y, z]), .009, .004); limb([[.158, .318, -.008], [.196, .366, -.01]].map(([x, y, z]) => [x * s, y, z]), .007, .0035);
+      const ear = add(new THREE.SphereGeometry(1, 10, 8), fur); ear.scale.set(.058, .024, .014); ear.position.set(s * .142, .108, .004); ear.rotation.z = s * -.35; const bell = add(new THREE.SphereGeometry(.0125, 10, 8), gold); bell.position.set(s * .098, .092, .024); }
+  }
+  squash(deer); g.userData.holiday = on => { deer.userData.on = on; deer.visible = on && !cloth.u.uFp.value; };
+  g.userData.fp = on => { deer.visible = !on && !!deer.userData.on; for (const n of ['skin', 'eyes', 'brow', 'hat', 'glass', 'gaiter', 'gear']) if (n !== 'gear') { const m = mesh[n].material; m.colorWrite = m.depthWrite = !on; } mesh.brow.material.depthWrite = mesh.glass.material.depthWrite = false; cloth.u.uFp.value = on ? 1 : 0; };
   return g;
 }
 
 
-const cloth = { u: { uBend: { value: new THREE.Vector4() }, uFlap: { value: 0 }, uT: { value: 0 }, uDirt: { value: .6 }, uWinter: { value: 0 }, uNight: { value: 0 }, uFp: { value: 0 } } }; export const clothU = cloth.u;
+const cloth = { u: { uBend: { value: new THREE.Vector4() }, uFlap: { value: 0 }, uT: { value: 0 }, uDirt: { value: .6 }, uWinter: { value: 0 }, uNight: { value: 0 }, uFp: { value: 0 }, uOrg: { value: V(.56, .125, .022) }, uNav: { value: V(.018, .028, .055) }, uNy: { value: 0 } } }; export const clothU = cloth.u;
 const Phys = o => { if (!LITE) return new THREE.MeshPhysicalMaterial(o); const { sheen, sheenColor, sheenRoughness, clearcoat, clearcoatRoughness, ...q } = o; if (clearcoat > .5 && q.roughness === undefined) q.roughness = .38; return new THREE.MeshStandardMaterial(q); }; 
 function materials(m) {
   m.gaiter ??= new THREE.Mesh();
@@ -225,7 +233,7 @@ function materials(m) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP,vNl;uniform float uT,uFlap;').replace('#include <begin_vertex>', `#include <begin_vertex>
       vP=position*2.;vNl=normal;{float k=smoothstep(1.35,.9,vP.y)+smoothstep(.22,.42,abs(vP.x));transformed+=normal*.5*uFlap*k*(sin(uT*5.+vP.y*19.+vP.x*13.)+.6*sin(uT*8.3+vP.z*23.-vP.y*11.));}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vP,vNl;uniform sampler2D tN,tG;uniform vec4 uBend;uniform float uDirt,uWinter,uNight,uSnow,uFp;float gR,gA,gL;
+      varying vec3 vP,vNl;uniform sampler2D tN,tG;uniform vec4 uBend;uniform float uDirt,uWinter,uNight,uSnow,uFp,uNy;uniform vec3 uOrg,uNav;float gR,gA,gL;
       const vec3 SH=vec3(.204,1.484,.019),EL=vec3(.377,1.286,.023),WR=vec3(.511,1.159,.211);
       float band(float x,float a,float b){float w=fwidth(x)+1e-5;return smoothstep(a-w,a+w,x)*smoothstep(b+w,b-w,x);}
       vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}`)
@@ -233,9 +241,9 @@ function materials(m) {
       vec3 ud=normalize(EL-SH),fd=normalize(WR-EL);float ua=dot(q-SH,ud)/distance(EL,SH),fa=dot(q-EL,fd)/distance(WR,EL);
       gA=smoothstep(.185,.215,q.x+max(0.,1.2-q.y)*.35-max(0.,q.y-1.42)*.2)*step(1.02,q.y);float legK=step(q.y,.93);
       float trim=vColor.g,cav=vColor.r;
-      vec3 org=vec3(.56,.125,.022),nav=vec3(.018,.028,.055);
+      vec3 org=uOrg,nav=uNav;
       float yoke=smoothstep(1.418,1.421,q.y+q.x*.10*(1.-gA));float cuff=gA*step(.86,fa);float hem=step(q.y,.15);float knee=legK*band(q.y,.44,.66)*step(.02,vP.z)*step(q.x,.235)*step(.065,q.x);float sideP=legK*step(.0,1.)*band(q.y,.15,.93)*smoothstep(.0,.004,q.x-(.200+(.93-q.y)*.075));
-      float nk=max(max(yoke,cuff),max(hem,max(knee,sideP*.0)));nk=max(nk,step(.5,trim));vec3 col=mix(org,nav,nk);
+      float nk=max(max(yoke,cuff),max(hem,max(knee,sideP*.0)));nk=max(nk,step(.5,trim));vec3 col=mix(org,nav,nk);col=mix(col,vec3(.66,.67,.69),uNy*max(cuff,hem));
       gL=0.;gL=max(gL,(1.-gA)*band(q.y,1.150,1.198)*step(.95,q.y));gL=max(gL,gA*band(ua,.42,.60));gL=max(gL,gA*band(fa,.46,.65));gL=max(gL,legK*band(q.y,.335,.383));gL=max(gL,legK*band(q.y,.235,.283));gL=max(gL,(1.-gA)*band(q.x,.112,.150)*band(q.y,1.198,1.50));gL*=1.-step(.5,trim);
       float ed=(1.-gA)*(band(q.y,1.138,1.150)+band(q.y,1.198,1.210))+gA*(band(ua,.375,.42)+band(ua,.60,.645)+band(fa,.41,.46)+band(fa,.65,.70))+legK*(band(q.y,.323,.335)+band(q.y,.383,.395)+band(q.y,.223,.235)+band(q.y,.283,.295));ed=clamp(ed,0.,1.)*(1.-gL);
       col=mix(col,vec3(.62,.70,.03),ed);col=mix(col,vec3(.52,.54,.55),gL);
