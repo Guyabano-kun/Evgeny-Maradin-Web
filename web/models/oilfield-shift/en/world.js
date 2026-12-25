@@ -29,7 +29,7 @@ export async function loadAssets(onProgress) {
   const list = [...color, ...color.map(k => k + '_n'), 'cloth_n', 'pack', 'pack_n'];
   let n = 0; const tick = () => onProgress(++n / (list.length + 5));
   await Promise.all([...list.map(async k => { const t = await tl.loadAsync(base + k + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = !LITE ? 8 : /steppe|soil|road|mud|snow|^pack$/.test(k) ? 4 : 1; if (color.includes(k)) t.colorSpace = THREE.SRGBColorSpace; T[k] = t; tick(); }),
-    ...['props', 'veg'].map(async f => { const g = await loadModel(LITE && f === 'props' ? 'props_m' : f); for (const o of [...g.scene.children]) P3[o.name] = unpack(o, f === 'props'); tick(); tick(); }), loadSky('summer').then(tick), loadVolume(base + 'light.png').catch(e => console.error('light.png', e))]);
+    ...['props', 'veg'].map(async f => { const g = await loadModel(LITE && f === 'props' ? 'props_m' : f); for (const o of [...g.scene.children]) P3[o.name] = unpack(o, f === 'props'); tick(); tick(); }), loadSky('summer').then(tick), loadVolume(base + 'light.png?v=90b57e6d').catch(e => console.error('light.png', e))]);
 }
 
 function unpack(root, center) {

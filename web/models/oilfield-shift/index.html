@@ -5,15 +5,15 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=d9bbe851">
 <script>
-// язык: ?lang=ru|en, затем прошлый выбор, иначе английский
-(function () { var q = /[?&]lang=(ru|en)\b/.exec(location.search), l = q && q[1]; try { if (l) localStorage.setItem('oillang', l); else l = localStorage.getItem('oillang'); } catch (e) { }
-  window.LANG = l === 'ru' || l === 'en' ? l : 'en'; document.documentElement.lang = LANG; var en = LANG === 'en'; if (en) document.title = 'Oilfield Shift';
+// язык: игра всегда открывается на английском; русский включается в меню и действует, пока открыта вкладка (или ?lang=ru)
+(function () { var q = /[?&]lang=(ru|en)\b/.exec(location.search), l = q && q[1]; try { if (l) sessionStorage.setItem('oillang', l); else l = sessionStorage.getItem('oillang'); localStorage.removeItem('oillang'); } catch (e) { }
+  window.LANG = l === 'ru' ? 'ru' : 'en'; document.documentElement.lang = LANG; var en = LANG === 'en'; if (en) document.title = 'Oilfield Shift';
   document.write('<link rel="manifest" href="manifest' + (en ? '-en' : '') + '.webmanifest"><meta name="apple-mobile-web-app-title" content="' + (en ? 'Oilfield Shift' : 'Нефтепромысел') + '">'); })();
 </script>
 <link rel="icon" href="assets/icon-180.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#14181a">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"./crew.js":"./crew.js?v=44604ee7","./flow.js":"./flow.js?v=44604ee7","./game.js":"./game.js?v=44604ee7","./holiday.js":"./holiday.js?v=44604ee7","./intro.js":"./intro.js?v=44604ee7","./jobs.js":"./jobs.js?v=44604ee7","./light.js":"./light.js?v=44604ee7","./lite.js":"./lite.js?v=44604ee7","./scheme.js":"./scheme.js?v=44604ee7","./weld.js":"./weld.js?v=44604ee7","./worker.js":"./worker.js?v=44604ee7","./world.js":"./world.js?v=44604ee7","./en/crew.js":"./en/crew.js?v=44604ee7","./en/flow.js":"./en/flow.js?v=44604ee7","./en/game.js":"./en/game.js?v=44604ee7","./en/holiday.js":"./en/holiday.js?v=44604ee7","./en/intro.js":"./en/intro.js?v=44604ee7","./en/jobs.js":"./en/jobs.js?v=44604ee7","./en/light.js":"./en/light.js?v=44604ee7","./en/lite.js":"./en/lite.js?v=44604ee7","./en/scheme.js":"./en/scheme.js?v=44604ee7","./en/weld.js":"./en/weld.js?v=44604ee7","./en/worker.js":"./en/worker.js?v=44604ee7","./en/world.js":"./en/world.js?v=44604ee7","./i18n/page.js":"./i18n/page.js?v=44604ee7","three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="view" aria-label="Трёхмерный вид промысла"></canvas><div id="vig"></div><div id="mask" hidden></div><div id="hurt"></div><div id="frost"></div>
 
@@ -55,7 +55,7 @@
   <button id="fsx">Понятно</button></div></div>
 <script type="module">
 const en = LANG === 'en', b = document.getElementById('mlang'); b.textContent = en ? 'Русский' : 'English'; b.lang = en ? 'ru' : 'en';
-b.onclick = () => { const l = en ? 'ru' : 'en'; try { localStorage.setItem('oillang', l); history.replaceState(null, '', location.pathname); location.reload(); } catch { location.search = '?lang=' + l; } };
+b.onclick = () => { const l = en ? 'ru' : 'en'; try { sessionStorage.setItem('oillang', l); history.replaceState(null, '', location.pathname); location.reload(); } catch { location.search = '?lang=' + l; } };
 try { if (en) (await import('./i18n/page.js')).default(); await import(en ? './en/game.js' : './game.js'); } catch (e) { console.error(e); document.getElementById('load').textContent = en ? 'The game failed to load. Check the connection and refresh the page.' : 'Игра не загрузилась. Проверьте связь и обновите страницу.'; }
 </script>
 </body></html>
