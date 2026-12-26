@@ -129,7 +129,7 @@ export const REPLY = [
 const NOVICE = { pack: 'gas', flange: 'gas', rod: 'gas', esd: 'trip', noexp: 'trip', cold: 'trip', start_ny: 'start', demo: 'start' };
 export const line = (k, n = '') => LINES[k].replace('#', n);
 export function makeRadio(c) { 
-  const buf = new Map(), dir = 'assets/voice/' + LANG + '/', now = () => performance.now(); let q = [], src = null, until = 0, wait = null, ack = 0;
+  const buf = new Map(), dir = 'assets/voice2/' + LANG + '/', now = () => performance.now(); let q = [], src = null, until = 0, wait = null, ack = 0;
   const get = f => { const u = dir + f + '.mp3'; if (!buf.has(u)) buf.set(u, fetch(u).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((y, n) => c.ac().decodeAudioData(b, y, n))).catch(() => { buf.delete(u); return null; })); return buf.get(u); };
   const hush = () => { try { src?.stop?.(); } catch { } src = null; until = 0; c.duck(false); }, sound = () => c.ac() && !c.muted();
   const mine = k => { const l = c.level(), m = REPLY[l]; let r = m[k] ? k : l ? k === 'demo' ? 'start' : null : NOVICE[k] ?? (/^(done|permit|demo_done)/.test(k) ? null : 'ack' + (ack++ % 3 + 1)); return r && { f: 'me' + l + '-' + r, t: m[r], who: "One-Seven, you", me: 1 }; };
