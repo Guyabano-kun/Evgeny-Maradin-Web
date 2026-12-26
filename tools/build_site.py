@@ -634,16 +634,27 @@ for m in MODELS:
              f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / 3D demonstrator</p><h1 class="page">{m["t"]}</h1>
 <p class="lead">{m["s"]}</p>
 <div class="actions"><a class="button primary" href="{m["u"]}">Start</a></div>
-<p class="avail">{m["note"]} Runs in the browser on a computer or a phone; the first load is about 10 to 15 MB.</p></div></section>
-<section class="section tight" style="border-top:0;padding-top:0"><div class="container"><a href="{m["u"]}" style="display:block;border:1px solid var(--ink)"><img style="display:block;width:100%;height:auto" src="/img/insights/{m["slug"]}.webp" alt="Isolating separator V-1 in the 3D demonstrator: work card with the next steps on the right" width="1280" height="720"></a>
-<div class="prose" style="margin-top:40px"><h2>What you do in a shift</h2>
+<p class="avail"><b>This is a demonstrator. It contains simplifications, assumptions and inaccuracies</b> and does not replace site procedures or training. Runs in the browser on a computer or a phone; the first load is about 10 to 15 MB.</p></div></section>
+<section class="section tight" style="border-top:0;padding-top:0"><div class="container"><a href="{m["u"]}" style="display:block;border:1px solid var(--ink)"><img style="display:block;width:100%;height:auto" src="/img/insights/{m["slug"]}-2.webp" alt="Isolating separator V-1 in the 3D demonstrator: work card with the next steps on the right" width="1280" height="720"></a>
+<div class="prose" style="margin-top:40px"><h2>Why it is here</h2>
+<p>At concept stage, isolation, standby capacity and trip logic are decisions on paper. Here you can feel what they cost in operation.</p>
+<p>If you are weighing decisions like these on a brownfield or early-phase scope, <a href="/contact/">let’s talk it through</a>.</p>
+<h2>What you do in a shift</h2>
 <ul><li><b>Work order first.</b> Equipment cannot be opened until the order with its hazards, isolations and PPE is accepted.</li>
 <li><b>Isolate in the right sequence.</b> Lock out and tag, close the block valves, bleed down, test the air. For the separator level control valve: open the bypass, isolate both sides, drain.</li>
 <li><b>Keep the oil moving.</b> The separator, the heater and the export pump each have a standby. Switch over and watch rate, pressure, level and temperature respond on the flow diagram.</li>
 <li><b>Hot work permit.</b> With the welding crew, check eight lines of the permit against the site before striking the arc.</li>
 <li><b>Restart.</b> Leak test, guards back on, correct valve line-up, then start.</li></ul>
+<h2>What is simplified</h2>
+<ul><li><b>The site is fictional.</b> Layout, spacing and equipment do not describe any real facility.</li>
+<li><b>Setpoints, rates and durations are typical values chosen for the game,</b> not design data. Water cut is not modelled: all liquid counts as oil.</li>
+<li><b>Time is compressed.</b> A 12-hour shift takes 7 to 12 minutes, and the fire watch after welding takes seconds instead of hours.</li>
+<li><b>Roles are combined.</b> One person accepts the order, isolates, tests the air, repairs and restarts. On a real site these duties are separated.</li>
+<li><b>The sequences follow general engineering practice.</b> They were not verified against a particular regulation, standard or company procedure.</li></ul>
+<p>Found a mistake? <a href="/contact/">Tell me</a> and I will correct it.</p>
 <h2>Full screen</h2>
-<p>On a computer press G. On Android the game goes full screen when you start a shift. On iPhone open it in Safari, tap Share, choose “Add to Home Screen” and start it from the icon.</p></div></div></section>''', "/insights/", og=f"{SITE}/img/insights/{m['slug']}.webp")
+<p>On a computer press G. On Android the game goes full screen when you start a shift. On iPhone open it in Safari, tap Share, choose “Add to Home Screen” and start it from the icon.</p>
+<p>The demonstrator counts anonymous steps, such as shift started or finished. No cookies and no personal data.</p></div></div></section>''', "/insights/", og=f"{SITE}/img/insights/{m['slug']}-2.jpg")
         continue
     page(f"insights/models/{m['slug']}", m["t"], m.get("seo_s", m["s"]),
          f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / Interactive model</p><h1 class="page">{m["t"]}</h1>
