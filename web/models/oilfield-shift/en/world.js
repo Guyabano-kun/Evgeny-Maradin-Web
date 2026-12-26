@@ -46,7 +46,7 @@ export async function loadSky(id) {
 
 
 const cache = {};
-function paintLite(color, { rough = .5, metal = 0, rust = .35, dirt = .5, bump = .25, scale = .35, dyn = false, tex = null, side }) {
+function paintLite(color, { rough = .5, metal = 0, rust = .35, dirt = .5, bump = .25, scale = .35, dyn = false, tex = null, side, seam = 0 }) {
   const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, side: side ?? THREE.FrontSide }); m.userData.paint = 1; const wd = tex === 'wood';
   const u = { tG: { value: T.rust }, tP: { value: T.pack }, tN: { value: tex ? T[tex + '_n'] : T.pack_n }, tT: { value: T[tex ?? 'conc'] }, uSnow: uni.snow, kA: { value: new THREE.Vector4(rust, dirt, bump * (tex ? 1.6 : 2.2), scale * 1.6) }, kB: { value: new THREE.Vector4(dyn ? 0 : 1, wd ? .55 : .42, wd ? .8 : .45, wd ? 6.5 : 9) } };
   m.onBeforeCompile = s => {
@@ -56,8 +56,10 @@ function paintLite(color, { rough = .5, metal = 0, rust = .35, dirt = .5, bump =
       varying vec3 vP,vNl;varying vec2 vU;uniform sampler2D tG,tN,tP,tT;uniform float uSnow;uniform vec4 kA,kB;float gRust,gDirt,gSnow,gR;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float vert=1.-smoothstep(.3,.75,abs(vNl.y)),up=max(vNl.y,0.);vec3 p1=texture2D(tP,vU*kA.w,-.9).rgb,p2=texture2D(tP,vU.yx*kA.w*.29+.37,-.9).rgb;float sk=texture2D(tP,vec2(vP.x*.83+vP.z*.71,vP.y*.05+.3)).b;gRust=0.;
-      ${tex ? 'vec3 b1=texture2D(tT,vU*kB.y).rgb;b1=mix(vec3(dot(b1,vec3(.33))),b1,kB.z)*kB.w;diffuseColor.rgb*=b1;' : 'diffuseColor.rgb*=.70+.60*p1.r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*1.2+.015,.10+.16*p2.r+.10*up);'}
+      ${tex ? 'vec3 b1=texture2D(tT,vU*kB.y).rgb;b1=mix(vec3(dot(b1,vec3(.33))),b1,kB.z)*kB.w;' + (wd ? '' : 'b1=mix(vec3(1.),b1,.52);') + 'diffuseColor.rgb*=b1;' : 'diffuseColor.rgb*=.70+.60*p1.r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*1.2+.015,.10+.16*p2.r+.10*up);'}
       diffuseColor.rgb*=1.-vert*.42*smoothstep(.5,.78,sk)*min(1.,kA.y*1.3);
+      ${seam ? `{vec2 sz=${seam === 1 ? 'vec2(5.6,1.45)' : 'vec2(3.93,2.45)'},sg=${seam === 1 ? 'vec2(vU.x,vP.y-.3)' : 'vU'}/sz;sg.x+=fract(floor(sg.y)*.37);vec2 cf=fract(sg),ce=floor(sg),fw=fwidth(vU)*1.2+.012,dd=min(cf,1.-cf)*sz;float hs=fract(sin(dot(ce,vec2(12.9,78.2)))*43758.5),wl=max(1.-smoothstep(fw.x*.5,fw.x*1.5,dd.x),1.-smoothstep(fw.y*.5,fw.y*1.5,dd.y))*min(1.,.03/max(fw.x,fw.y)+.15);
+      diffuseColor.rgb*=(.90+.17*hs)*(1.-wl*.45);${seam === 1 ? 'diffuseColor.rgb*=1.-.30*smoothstep(.70,.0,(1.-cf.y)*sz.y)*smoothstep(.35,.75,sk);' : ''}}` : '' }
       ${rust > 0 ? `float rx=.50*p1.g+.38*p2.g+.17*smoothstep(.50,.80,sk)*(.4+.6*vert)+.09*smoothstep(.5,.0,vP.y)*kB.x-.05*up,rt=.900-kA.x*.17;gRust=smoothstep(rt-.035,rt+.02,rx);vec3 rc=texture2D(tG,vU*1.35).rgb*vec3(.72,.40,.24);
       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.55,.42),smoothstep(rt-.13,rt-.02,rx)*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.055,.022),vert*kA.x*smoothstep(.56,.82,sk)*.6);diffuseColor.rgb=mix(diffuseColor.rgb,rc,gRust);` : ''}
       gDirt=clamp(kA.y*(mix(.25,smoothstep(.95,.0,vP.y)*.95+.12,kB.x)+up*.42)*(.35+p2.b*.9+p1.b*.5),0.,.86);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.155,.095)*(.65+p1.r*.7),gDirt);
@@ -68,11 +70,11 @@ function paintLite(color, { rough = .5, metal = 0, rust = .35, dirt = .5, bump =
       ${side === 2 ? '{float fw=length(vViewPosition);vec3 a=abs(vNl),dn=a.x>a.y&&a.x>a.z?vec3(sign(vNl.x),0.,0.):a.y>a.z?vec3(0.,sign(vNl.y),0.):vec3(0.,0.,sign(vNl.z)),dv=(viewMatrix*vec4(dn,0.)).xyz;dv*=sign(dot(dv,vViewPosition));normal=normalize(mix(normal*(dot(normal,dv)<0.?-1.:1.),dv,smoothstep(4.,12.,fw)));}' : '' }
       {vec2 a=texture2D(tN,vU*${tex ? 'kB.y' : 'kA.w'}).xy-.5;vec3 q=abs(vNl),d=q.x>q.y&&q.x>q.z?vec3(0.,a.y,a.x):q.y>q.z?vec3(a.x,0.,a.y):vec3(a.x,a.y,0.);normal=normalize(normal+(viewMatrix*vec4(d,0.)).xyz*kA.z*(${tex ? '1.' : '.45+gRust*1.3'})*(1.-gSnow*.7)*faceDirection);}`);
   };
-  m.customProgramCacheKey = () => 'pl' + (tex ? 1 : 0) + (rust > 0 ? 1 : 0) + (side === 2 ? 2 : 0); return m;
+  m.customProgramCacheKey = () => 'pl' + (tex ? 1 : 0) + (rust > 0 ? 1 : 0) + (side === 2 ? 2 : 0) + 's' + seam + (wd ? 'w' : ''); return m;
 }
 export function paint(color, o = {}) {
   const { rough = .5, metal = 0, rust = .35, dirt = .5, bump = .25, scale = .35, dyn = false, tex = null } = o, f = x => (+x).toFixed(3);
-  const key = [color, rough, metal, rust, dirt, bump, scale, dyn, tex, o.side].join(); if (cache[key]) return cache[key]; return cache[key] = paintLite(color, o);
+  const key = [color, rough, metal, rust, dirt, bump, scale, dyn, tex, o.side, o.seam].join(); if (cache[key]) return cache[key]; return cache[key] = paintLite(color, o);
 }
 export const win = new THREE.MeshStandardMaterial({ color: 0x1b262b, roughness: .08, metalness: .2, emissive: 0xffc070, emissiveIntensity: 0 }); 
 export let M;
@@ -84,7 +86,7 @@ function initMats() {
     dark: paint(0x2b2e30, { rough: .6, rust: .3 }), silver: paint(0xb4b8ba, { rough: .38, metal: .75, rust: .3 }),
     steel: paint(0x8d9194, { rough: .42, metal: .8, rust: .42 }), chrome: paint(0xe2e4e6, { rough: .12, metal: 1, rust: 0, dirt: .05, bump: .02 }),
     concrete: paint(0xb9b4aa, { rough: .92, rust: 0, dirt: .55, bump: .7, tex: 'conc' }), rubber: paint(0x141414, { rough: .85, rust: 0, dirt: .4 }),
-    tank: paint(0xb9beBF, { rough: .42, metal: .35, rust: .37, scale: .16 }), roof: paint(0x5b6a72, { rough: .55, metal: .3, rust: .38, side: 2 }),
+    tank: paint(0xb9beBF, { rough: .42, metal: .35, rust: .37, scale: .16, seam: 1 }), shell: paint(0xcfd0c9, { rough: .42, rust: .3, seam: 2 }), roof: paint(0x5b6a72, { rough: .55, metal: .3, rust: .38, side: 2 }),
     clad: paint(0x9aa8ad, { rough: .5, metal: .25, rust: .38, side: 2 }), insul: paint(0xc3c7c9, { rough: .34, metal: .9, rust: 0, dirt: .45, bump: .5, scale: .5 }), hazard: paint(0xe0a810, { rough: .5, rust: .45 }), siding: paint(0xc9cbc4, { rough: .5, rust: .33, side: 2 }), wood: paint(0xb9a68e, { rough: .9, rust: 0, dirt: .35, bump: .6, tex: 'wood' }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x1b262b, roughness: .06, metalness: .1, clearcoat: 1 }),
   };
@@ -318,7 +320,7 @@ function pump(id, x, z) {
 function separator(id, x, z) {
   const main = id === "V-1", m = machine('sep', id, "Oil and gas separator " + id, x, z, 7.5), g = m.g, W = M.white, Gr = M.green, Ye = M.yellow;
   pad(g, 13.6, 8, .4, .05, .2); if (main) pad(g, 7.6, 6, -10.4, 0, .16); else pad(g, 3.2, 2.4, -8, -1.6, .16); for (const s of [-2.6, 2.6]) { box(g, M.concrete, .7, 1.1, 2, s, .7, 0, .03); box(g, M.dark, .35, .7, 1.8, s, 1.45, 0, .02); }
-  cyl(g, W, 1.25, 7.4, 0, 2.65, 0, 'x', undefined, 48); for (const s of [-1, 1]) ball(g, W, 1.25, s * 3.7, 2.65, 0, .5, 1, 1); for (const s of [-3.7, -1.2, 1.2, 3.7]) cyl(g, M.grey, 1.265, .05, s, 2.65, 0, 'x', undefined, 48);
+  cyl(g, M.shell, 1.25, 7.4, 0, 2.65, 0, 'x', undefined, 48); for (const s of [-1, 1]) ball(g, W, 1.25, s * 3.7, 2.65, 0, .5, 1, 1); for (const s of [-3.7, -1.2, 1.2, 3.7]) cyl(g, M.grey, 1.265, .05, s, 2.65, 0, 'x', undefined, 48);
   
   flange(g, V(-3, 3.97, 0), AX.y, .17); let ve, vi; if (main) {
     pipe(g, Gr, [[-13.8, -.2, -1.6], [-13.8, .9, -1.6], [-5.4, .9, -1.6], [-5.4, 4.6, -1.6], [-3, 4.6, -1.6], [-3, 4.6, 0], [-3, 3.7, 0]], .17);
@@ -642,6 +644,18 @@ export function updateVeg(x, z, q = 1) {
 }
 
 
+export let banks = null;
+function snowBanks(scene) {
+  const R = rnd(19), P = [], I = [], n1 = (x, z) => .5 + .22 * Math.sin(x * .9 + z * .7) + .16 * Math.sin(x * 2.3 - z * 1.9 + 1.7) + .12 * Math.sin(x * .31 + z * .43 + 4), road = (x, z, r0) => ROADS.some(r => r !== r0 && segDist(x, z, r) < r[4] / 2 + .9) || PADS.some(p => Math.abs(x - p[0]) < p[2] + .8 && Math.abs(z - p[1]) < p[3] + .8);
+  const strip = (x0, z0, x1, z1, hh, w, skip) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.round(L / .55)), tx = (x1 - x0) / L, tz = (z1 - z0) / L, prof = [[-.5, 0], [-.30, .45], [-.08, .92], [.12, 1], [.32, .5], [.5, 0]], K = prof.length; let e = 0; const b0 = P.length / 3;
+    for (let i = 0; i <= n; i++) { const q = i / n * L, x = x0 + tx * q, z = z0 + tz * q, on = !skip || !skip(x, z), t = on ? Math.min(1, Math.min(q, L - q) / 1.4) : 0; e += (t - e) * .45; const h = hh * e * (.45 + n1(x, z)); for (const [a, b] of prof) { const o = a * w * (.8 + .4 * n1(z, x)) + .18 * Math.sin(q * 1.3); P.push(x - tz * o, h * b * (.86 + R() * .28) - .02, z + tx * o); } } for (let i = 0; i < n; i++) for (let k = 0; k < K - 1; k++) { const a = b0 + i * K + k; I.push(a, a + 1, a + K, a + 1, a + K + 1, a + K); } };
+  for (const r of ROADS) { const L = Math.hypot(r[2] - r[0], r[3] - r[1]), nx = -(r[3] - r[1]) / L, nz = (r[2] - r[0]) / L; for (const s of [-1, 1]) { const o = s * (r[4] / 2 + .75); strip(r[0] + nx * o, r[1] + nz * o, r[2] + nx * o, r[3] + nz * o, .42, 1.5, (x, z) => road(x, z, r)); } }
+  for (const [a, b, c, d, h] of [[-7.6, 2.4, 7.6, 2.4, .7], [18, 21.6, 28, 21.6, .75], [-55, -45.2, 56, -45.2, .55], [57.2, -44, 57.2, 40, .55], [-55.2, 40, -55.2, -44, .55], [-54, 41.3, -6, 41.3, .5], [6, 41.3, 56, 41.3, .5], [31, -13.5, 31, 13, .4]]) strip(a, b, c, d, h, 2.1);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (n.getY(i) < 0) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); }
+  const m = new THREE.MeshLambertMaterial({ side: 2 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { tW: { value: T.snow }, nW: { value: T.snow_n } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=position.xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vG;uniform sampler2D tW,nW;').replace('#include <color_fragment>', 'diffuseColor.rgb=texture2D(tW,vG*.16).rgb*vec3(1.02,.985,.965)*.97;').replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 sn=texture2D(nW,vG*.32).xyz*2.-1.;vec3 normal=normalize(normalize(vNormal)+(viewMatrix*vec4(sn.x,0.,-sn.y,0.)).xyz*.9);vec3 nonPerturbedNormal=normal;'); }; m.customProgramCacheKey = () => 'bank';
+  banks = new THREE.Mesh(g, m); banks.receiveShadow = true; banks.visible = false; scene.add(banks);
+}
+
 function bake(root, scene) {
   root.updateMatrixWorld(true); const by = new Map(), keep = [];
   (function walk(o) { if (o.userData.dyn) { keep.push(o); return; } if (o.isMesh) { if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); } o.children.forEach(walk); })(root);
@@ -656,7 +670,7 @@ export function buildWorld(scene, dense, renderer) {
   initMats(); ground(scene); const S = new THREE.Group(); scene.add(S);
   pumpjack("PU-1", -40, -26); pumpjack("PU-2", -40, 0); pumpjack("PU-3", -40, 26); separator("V-1", 0, -20); separator("V-2", 6, -40); heater("H-1", 20, -26); heater("H-2", 22, -41); pump("P-1", 13, -2); pump("P-2", 21, -2); compressor(-13, -30); substation(-8, 32); tanks(39, 0); flare(46, -39.5);
   for (const k of ['sep', 'heat', 'pump']) { const [a, b] = machines.filter(m => m.kind === k); a.peer = b; b.peer = a; a.pri = 0; b.pri = 1; if (k === 'sep') b.ea = a; } 
-  for (const m of machines) S.add(m.g); buildings(S); yard(S); vegetation(scene, dense, renderer); flushProps(scene);
+  for (const m of machines) S.add(m.g); buildings(S); yard(S); vegetation(scene, dense, renderer); flushProps(scene); snowBanks(scene);
   
   for (const m of machines) { const D = new THREE.Group(); D.position.copy(m.g.position); D.userData.dyn = true; for (const c of [...m.g.children]) if (c.userData.dyn) D.add(c); S.add(D); }
   bake(S, scene); scene.remove(S); return S.userData;

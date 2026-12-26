@@ -17,7 +17,7 @@ export function makeWeld(c) {
       cert: row('Сварщик', 'Удостоверение до: ' + (B('cert') ? d.bad : d.cert), 'Сегодня ' + d.today), blind: row('Отключение', 'Заглушки с двух сторон', B('blind') ? 'Заглушка только с одной стороны' : 'Обе заглушки стоят', 1),
       area: row('Горючее', 'Убрано на 10 м', B('area') ? j.cyl ? 'Газовый баллон в 2 м от шва' : 'Канистра и ветошь у шва' : 'Вокруг шва чисто', 1), ext: row('Огнетушитель', 'Стоит у шва', B('ext') ? 'Огнетушителя нет' : 'На месте, заряжен', 1), gas: row('Воздух', '0 % НКПР', 'Прибор: ' + (B('gas') ? '26' : '0') + ' % НКПР', 1),
     };
-    for (const k of bad) j.rows[k].bad = true; w.vis.bad.visible = true; w.vis.good.visible = false; w.hot.emissiveIntensity = 0; props(); j.w.vis.tape.visible = true; if (c.state.msgT <= 0) c.say('Сварочное звено: есть огневая работа. Наряд-допуск на сварочном посту');
+    for (const k of bad) j.rows[k].bad = true; w.vis.bad.visible = true; w.vis.good.visible = false; w.hot.emissiveIntensity = 0; props(); j.w.vis.tape.visible = true; if (c.state.msgT <= 0) c.call('weld');
   }
   const site = () => Object.values(j.rows).filter(r => r.site), left = () => site().filter(r => !r.seen).length, wrong = () => Object.entries(j.rows).filter(([, r]) => r.bad && r.flag);
   function end(ok) { const w = j.w; show(w, false); if (ok) { c.state.oil += BONUS; c.stats.weld++; c.note('job', 'Сварочное звено: ' + w.line + ', допуск закрыт'); c.good(); c.say(`Наряд-допуск закрыт, линия сдана в эксплуатацию. Плюс ${BONUS} т`, false, 5); w.fixedT = 90; } else { w.vis.bad.visible = true; w.vis.good.visible = false; } j = null; wait = 110; }

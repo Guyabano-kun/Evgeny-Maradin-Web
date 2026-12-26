@@ -6,37 +6,24 @@ import { V, box, colliders, paint } from './world.js';
 const TAU = Math.PI * 2, rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647, WARM = [1, .62, .22], MIX = [[1, .10, .06], [.12, .95, .22], [.16, .38, 1], [1, .50, .05], [1, .62, .22]];
 
 
-function sprig() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'), R = rnd(11); g.lineCap = 'round';
-  const twig = (x0, y0, x1, y1, len, n) => { const a = Math.atan2(y1 - y0, x1 - x0); g.strokeStyle = '#4a3420'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); for (let i = 0; i < n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, l = len * (1 - t * .45) * (.75 + R() * .5); for (const s of [-1, 1]) { const b = a + s * (.75 + R() * .35), k = 34 + R() * 34 | 0; g.strokeStyle = `rgb(${k * .55 | 0},${k + 26},${k * .8 | 0})`; g.lineWidth = 2 + R(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * l, y + Math.sin(b) * l); g.stroke(); } } };
-  twig(4, 64, 250, 64, 26, 90); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const x = 20 + i * 34, l = 58 - i * 7; twig(x, 64, x + l * .8, 64 + s * l * .72, 15, 30); }
-  g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 210; i++) { g.fillStyle = `rgba(236,242,250,${.35 + R() * .5})`; g.beginPath(); g.ellipse(R() * 250, 64 + (R() - .5) * 74, 3 + R() * 8, 1.6 + R() * 2.6, 0, 0, 7); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-
-function fir(levels, per, cards) {
-  const P = [], N = [], U = [], I = [], R = rnd(7), rad = y => .30 * Math.pow(1 - y, .85) + .015;
-  for (let l = 0; l < levels; l++) {
-    const y = .10 + .86 * Math.pow(l / (levels - 1), .92), n = Math.max(4, Math.round(per * (1 - y * .72)));
-    for (let k = 0; k < n; k++) {
-      const a = (k + R() * .6 + l * .5) / n * TAU, L = rad(y) * (.82 + R() * .3), w = L * .52 + .012, ca = Math.cos(a), sa = Math.sin(a), lift = y > .85 ? .5 : .06;
-      for (let c = 0; c < cards; c++) { const tw = cards > 1 ? (c ? .75 : -.55) : 0, i0 = P.length / 3; for (let s = 0; s <= 2; s++) { const q = s / 2, r = L * q, h = y + L * (lift * q - .42 * q * q); for (const e of [-1, 1]) { const o = e * w * (.6 + .4 * Math.sin(q * 2.4)) * .5, up = o * Math.sin(tw), sd = o * Math.cos(tw); P.push(ca * r - sa * sd, h + up, sa * r + ca * sd); const nx = ca * (.35 + q), nz = sa * (.35 + q), m = Math.hypot(nx, .75, nz); N.push(nx / m, .75 / m, nz / m); U.push(q, e > 0 ? 1 : 0); } } for (const s of [0, 2]) I.push(i0 + s, i0 + s + 2, i0 + s + 1, i0 + s + 1, i0 + s + 2, i0 + s + 3); }
-    }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+const SG = LITE ? 3 : 4; function fir(levels, per) {
+  const P = [], N = [], U = [], C = [], I = [], R = rnd(7), rad = y => .285 * Math.pow(1 - y, .80) + .022;
+  const card = (y, a, L, w, lift, droop, tw, dark) => { 
+    const ca = Math.cos(a), sa = Math.sin(a), i0 = P.length / 3, v0 = R() < .5 ? 0 : .5; for (let s = 0; s <= SG; s++) { const q = s / SG, r = L * q, h = y + L * (lift * q - droop * q * q + droop * .55 * q * q * q * q); for (const e of [-1, 1]) { const o = e * w * .5, up = o * Math.sin(tw) - Math.abs(o) * .22, sd = o * Math.cos(tw); P.push(ca * r - sa * sd, h + up, sa * r + ca * sd); const nx = ca * (.15 + q * .9), nz = sa * (.15 + q * .9), m = Math.hypot(nx, .8, nz); N.push(nx / m, .8 / m, nz / m); U.push(q, v0 + (e > 0 ? .5 : 0)); const k = dark * (.42 + .58 * Math.pow(q, .8)); C.push(k, k, k); } } for (let s = 0; s < SG; s++) { const b = i0 + s * 2; I.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+  };
+  for (let l = 0; l < levels; l++) { const y = .055 + .885 * Math.pow(l / (levels - 1), .94), n = Math.max(4, Math.round(per * (1 - y * .66))), L0 = rad(y); for (let k = 0; k < n; k++) { const a = (k + R() * .5 + l * .47) / n * TAU, L = L0 * (.84 + R() * .30); card(y + (R() - .5) * .018, a, L, L * .62 + .010, y > .86 ? .30 : -.16, .42 + R() * .16, (R() - .5) * .8, 1); if (y < .93) card(y + .006, a + .35, L * .80, L * .56 + .008, -.30, .30, k % 2 ? 1.15 : -1.15, .66); } }
+  for (let k = 0; k < 5; k++) card(.90 + k * .012, k * 1.26, .075, .05, 1.1, .2, 0, 1);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); return g;
 }
 
 const TREES = [[-6.6, 21.6, 8.2], [-5.4, 40.6, 3.4], [5.4, 40.6, 3.4], [-8.8, 12.9, 2.9], [8.9, 13, 2.9], [16.9, 28.4, 3.2], [-46.8, 6.6, 3.6], [-46.8, -19.5, 3.6], [-46.8, 32.5, 3.6], [33.6, 21.6, 3.8], [-20.4, 9.6, 3], [11.6, -14.9, 2.6], [32.4, -31.6, 3]];
 
 export function makeHoliday(scene, u) { 
   const G = new THREE.Group(), R = rnd(3), bulbs = [], wire = [], solid = []; G.visible = false; scene.add(G);
-  const tex = sprig(), leaf = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .34, side: THREE.DoubleSide, roughness: .9, color: 0xd6e2d8 }); leaf.shadowSide = THREE.DoubleSide;
-  const core = new THREE.MeshStandardMaterial({ color: 0x0c1a10, roughness: 1 }), bark = new THREE.MeshStandardMaterial({ color: 0x3a2818, roughness: 1 }), O = new THREE.Object3D(), inst = (g, m, l, sh = true) => { const o = new THREE.InstancedMesh(g, m, l.length); l.forEach((f, i) => { O.position.set(f[0], f[3] ?? 0, f[1]); O.scale.setScalar(f[2]); O.rotation.set(0, i * 1.9, 0); O.updateMatrix(); o.setMatrixAt(i, O.matrix); }); o.castShadow = sh; o.receiveShadow = true; o.frustumCulled = false; G.add(o); return o; };
-  const cone = new THREE.ConeGeometry(.15, .8, 9); cone.translate(0, .5, 0); const stem = new THREE.CylinderGeometry(.012, .026, .22, 7); stem.translate(0, .1, 0);
-  inst(fir(LITE ? 13 : 17, LITE ? 13 : 17, 2), leaf, TREES); inst(cone, core, TREES); inst(stem, bark, TREES);
-  
-  const wood = []; for (let i = 0; i < 64; i++) { const s = i % 4, q = -58 + R() * 112, d = 5 + R() * 26, x = s === 0 ? -56 - d : s === 1 ? 58 + d : q, z = s === 0 || s === 1 ? q : s === 2 ? -46 - d : 45 + d; if (Math.abs(x) < 11 && z > 0 || Math.abs(z - 50) < 3 || Math.abs(x + 96) < 16 && z < -50) continue; wood.push([x, z, 5 + R() * 7]); } inst(fir(11, 10, 1), leaf, wood, false); inst(cone, core, wood.map(([x, z, h]) => [x, z, h * .8]), false);
-
+  const tex = new THREE.TextureLoader().load('assets/bough.webp'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = LITE ? 2 : 6; const leaf = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .38, side: THREE.DoubleSide, roughness: .85, vertexColors: true, color: 0xf2f6ff, emissiveMap: tex, emissive: 0x000000 }); leaf.shadowSide = THREE.DoubleSide;
+  const core = new THREE.MeshStandardMaterial({ color: 0x18261a, roughness: 1 }), bark = new THREE.MeshStandardMaterial({ color: 0x3a2818, roughness: 1 }), O = new THREE.Object3D(), inst = (g, m, l, sh = true) => { const o = new THREE.InstancedMesh(g, m, l.length); l.forEach((f, i) => { O.position.set(f[0], f[3] ?? 0, f[1]); O.scale.setScalar(f[2]); O.rotation.set(0, i * 1.9, 0); O.updateMatrix(); o.setMatrixAt(i, O.matrix); }); o.castShadow = sh; o.receiveShadow = true; o.frustumCulled = false; G.add(o); return o; };
+  const cone = new THREE.ConeGeometry(.055, .9, 8); cone.translate(0, .47, 0); const stem = new THREE.CylinderGeometry(.012, .026, .22, 7); stem.translate(0, .1, 0);
+  inst(fir(LITE ? 17 : 21, LITE ? 10 : 13), leaf, TREES); inst(cone, core, TREES); inst(stem, bark, TREES);
   
   const balls = [], star = []; for (const [x, z, H] of TREES) {
     const n = Math.round(9 + H * 5), rad = y => H * (.30 * Math.pow(1 - y, .85) + .015); for (let i = 0; i < n; i++) { const y = .12 + .78 * Math.pow(i / n, 1.15), a = i * 2.4, r = rad(y) * .9; balls.push([x + Math.cos(a) * r, z + Math.sin(a) * r, (.030 + R() * .016) * Math.pow(H, .55), y * H - rad(y) * .34]); }
@@ -61,5 +48,5 @@ export function makeHoliday(scene, u) {
   
   const [tx, tz] = TREES[0], gifts = new THREE.Group(), paper = [[0xb01018, 0xe8c050], [0x14602c, 0xe6e6e2], [0x1c3f8c, 0xe8c050], [0xe2ddd0, 0xb01018]].map(l => l.map(c => paint(c, { rough: .4, rust: 0, dirt: .05, dyn: true }))); for (let i = 0; i < 9; i++) { const a = -.7 + i * .42, r = 2.35 + (i % 3) * .28, s = .3 + R() * .26, q = new THREE.Group(), [m, b] = paper[i % 4]; q.position.set(tx + Math.cos(a) * r, 0, tz + Math.sin(a) * r); q.rotation.y = R() * 3; box(q, m, s, s * .8, s, 0, s * .4, 0, .01); box(q, b, s * 1.02, s * .82, s * .14, 0, s * .4, 0); box(q, b, s * .14, s * .82, s * 1.02, 0, s * .4, 0); for (const e of [-1, 1]) box(q, b, s * .26, s * .12, s * .1, e * s * .13, s * .86, 0).rotation.z = e * .5; gifts.add(q); } G.add(squash(gifts));
   const lamp = LITE ? null : new THREE.PointLight(0xffb060, 0, 26, 1.6); if (lamp) { lamp.position.set(tx + 2.4, 3.4, tz + 1.5); lamp.visible = false; scene.add(lamp); }
-  return { set(on, night) { G.visible = on; for (const c of solid) c.h = on ? c.H * .8 : -1; glow.value = night ? .55 : .2; G.userData.star.emissiveIntensity = night ? 3 : .5; if (lamp) { lamp.visible = on && night; lamp.intensity = on && night ? 90 : 0; } }, count: bulbs.length };
+  return { set(on, night) { G.visible = on; for (const c of solid) c.h = on ? c.H * .8 : -1; glow.value = night ? .55 : .2; leaf.emissive.setRGB(...(night ? [.16, .13, .09] : [0, 0, 0])); G.userData.star.emissiveIntensity = night ? 3 : .5; if (lamp) { lamp.visible = on && night; lamp.intensity = on && night ? 90 : 0; } }, count: bulbs.length };
 }
