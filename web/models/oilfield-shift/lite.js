@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { LAMPS } from './light.js';
 export { LAMPS };
 
-export const LITE = matchMedia('(pointer:coarse)').matches;
+export const LITE = matchMedia('(pointer:coarse)').matches || /[?&]lite=1/.test(location.search) || (() => { try { return localStorage.getItem('oilsafe') === '1'; } catch { return false; } })(); // телефон или видеокарта, которая один раз уже не справилась
 const TAU = Math.PI * 2;
 
 if (LITE) {

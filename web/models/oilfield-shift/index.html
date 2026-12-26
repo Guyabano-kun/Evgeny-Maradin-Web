@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=d2290275">
+<link rel="stylesheet" href="style.css?v=49231c2f">
 <script>
 // язык: игра всегда открывается на английском; русский включается в меню и действует, пока открыта вкладка (или ?lang=ru)
 (function () { var q = /[?&]lang=(ru|en)\b/.exec(location.search), l = q && q[1]; try { if (l) sessionStorage.setItem('oillang', l); else l = sessionStorage.getItem('oillang'); localStorage.removeItem('oillang'); } catch (e) { }
@@ -16,7 +16,7 @@
   document.write('<link rel="manifest" href="manifest' + (en ? '-en' : '') + '.webmanifest"><meta name="apple-mobile-web-app-title" content="' + (en ? 'Oilfield Shift' : 'Нефтепромысел') + '">'); })();
 </script>
 <link rel="icon" href="assets/icon-180.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#14181a">
-<script type="importmap">{"imports":{"./crew.js":"./crew.js?v=ae3c338b","./flow.js":"./flow.js?v=ae3c338b","./forest.js":"./forest.js?v=ae3c338b","./game.js":"./game.js?v=ae3c338b","./holiday.js":"./holiday.js?v=ae3c338b","./intro.js":"./intro.js?v=ae3c338b","./jobs.js":"./jobs.js?v=ae3c338b","./light.js":"./light.js?v=ae3c338b","./lite.js":"./lite.js?v=ae3c338b","./radio.js":"./radio.js?v=ae3c338b","./scheme.js":"./scheme.js?v=ae3c338b","./signs.js":"./signs.js?v=ae3c338b","./weld.js":"./weld.js?v=ae3c338b","./worker.js":"./worker.js?v=ae3c338b","./world.js":"./world.js?v=ae3c338b","./en/crew.js":"./en/crew.js?v=ae3c338b","./en/flow.js":"./en/flow.js?v=ae3c338b","./en/forest.js":"./en/forest.js?v=ae3c338b","./en/game.js":"./en/game.js?v=ae3c338b","./en/holiday.js":"./en/holiday.js?v=ae3c338b","./en/intro.js":"./en/intro.js?v=ae3c338b","./en/jobs.js":"./en/jobs.js?v=ae3c338b","./en/light.js":"./en/light.js?v=ae3c338b","./en/lite.js":"./en/lite.js?v=ae3c338b","./en/radio.js":"./en/radio.js?v=ae3c338b","./en/scheme.js":"./en/scheme.js?v=ae3c338b","./en/signs.js":"./en/signs.js?v=ae3c338b","./en/weld.js":"./en/weld.js?v=ae3c338b","./en/worker.js":"./en/worker.js?v=ae3c338b","./en/world.js":"./en/world.js?v=ae3c338b","./i18n/page.js":"./i18n/page.js?v=ae3c338b","three":"./vendor/three-0.170.0/three.module.min.js","three/addons/":"./vendor/three-0.170.0/jsm/"}}</script>
+<script type="importmap">{"imports":{"./crew.js":"./crew.js?v=96b1b864","./flow.js":"./flow.js?v=96b1b864","./forest.js":"./forest.js?v=96b1b864","./game.js":"./game.js?v=96b1b864","./holiday.js":"./holiday.js?v=96b1b864","./intro.js":"./intro.js?v=96b1b864","./jobs.js":"./jobs.js?v=96b1b864","./light.js":"./light.js?v=96b1b864","./lite.js":"./lite.js?v=96b1b864","./radio.js":"./radio.js?v=96b1b864","./scheme.js":"./scheme.js?v=96b1b864","./signs.js":"./signs.js?v=96b1b864","./weld.js":"./weld.js?v=96b1b864","./worker.js":"./worker.js?v=96b1b864","./world.js":"./world.js?v=96b1b864","./en/crew.js":"./en/crew.js?v=96b1b864","./en/flow.js":"./en/flow.js?v=96b1b864","./en/forest.js":"./en/forest.js?v=96b1b864","./en/game.js":"./en/game.js?v=96b1b864","./en/holiday.js":"./en/holiday.js?v=96b1b864","./en/intro.js":"./en/intro.js?v=96b1b864","./en/jobs.js":"./en/jobs.js?v=96b1b864","./en/light.js":"./en/light.js?v=96b1b864","./en/lite.js":"./en/lite.js?v=96b1b864","./en/radio.js":"./en/radio.js?v=96b1b864","./en/scheme.js":"./en/scheme.js?v=96b1b864","./en/signs.js":"./en/signs.js?v=96b1b864","./en/weld.js":"./en/weld.js?v=96b1b864","./en/worker.js":"./en/worker.js?v=96b1b864","./en/world.js":"./en/world.js?v=96b1b864","./i18n/page.js":"./i18n/page.js?v=96b1b864","three":"./vendor/three-0.170.0/three.module.min.js","three/addons/":"./vendor/three-0.170.0/jsm/"}}</script>
 </head><body>
 <canvas id="view" aria-label="Трёхмерный вид промысла"></canvas><div id="vig"></div><div id="mask" hidden></div><div id="hurt"></div><div id="frost"></div>
 
@@ -31,6 +31,7 @@
   <div id="act"><kbd id="actk">E</kbd><span id="actl"></span><div class="bar"><i id="actp"></i></div><small id="pv"></small></div>
   <div id="mini" hidden><button id="minix" aria-label="Прервать ремонт">×</button><canvas id="dial" width="440" height="330"></canvas><div id="phase"></div><p id="minit"></p></div>
   <div id="msg" role="status"><b id="msgw"></b><span id="msgt"></span></div>
+  <div id="rad" role="status"><b id="radw"></b><span id="radt"></span></div>
   <div id="inv"></div><div id="gas"><b id="gasv">0</b><span>% НКПР, газ</span></div>
   <button id="bpause" aria-label="Пауза">II</button><button id="bfs" aria-label="На весь экран"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 </div>

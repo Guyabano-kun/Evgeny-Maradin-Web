@@ -3,15 +3,10 @@
 import * as THREE from 'three';
 import { M, V, bar, box, cyl, paint, sign } from './world.js';
 import { secondMan } from './crew.js';
-const { clamp, lerp, smoothstep } = THREE.MathUtils, ease = (t, a, b) => smoothstep(t, a, b), LEN = 28.4;
+import { BOSS, REPLY } from './radio.js';
+const { clamp, lerp, smoothstep } = THREE.MathUtils, ease = (t, a, b) => smoothstep(t, a, b), T0 = 8.3;
 
-const LINES = [
-  [11.3, 14.0, "Welcome! You are the fitter on duty today."],
-  [14.1, 17.7, "The routine: find the cause, accept the work order, stop, lock out, bleed off the pressure."],
-  [17.8, 20.6, "Only then pick up a wrench. Approach a gas leak from upwind."],
-  [20.7, 24.2, "V-2, H-2 and P-2 are on standby. Switch the flow to them first, then repair."],
-  [24.3, 28.0, "The flow diagram is under the map. Sign for the briefing and off you go!"],
-];
+const script = ny => [[ny ? 'm0n' : 'm0', BOSS[ny ? 'm0n' : 'm0'], 0], ['m1', BOSS.m1, 0], ['m2', BOSS.m2, 0], ['m3', BOSS.m3, 0], ['me0-half', REPLY[0].half, 1]];
 const BZ = 28.6, STOP = 5.6, DZ = BZ - .1, FL = 1.02, OUT = 6.5; 
 const WP = [[.45, DZ], [2.25, DZ], [2.9, DZ - .9], [4.5, 23.2]], FM = V(4.45, 0, 21.4);
 const stepY = x => x < 1.28 ? FL : x < 1.52 ? .76 : x < 1.76 ? .5 : x < 2 ? .25 : 0; 
@@ -35,45 +30,47 @@ function makeBus() {
 }
 
 export function makeIntro(c) { // c: scene, cam, P, sock, puff, thud, tone, paper, gate, animate, warm
-  let t = 0, on = false, bus, boss, prev = 0, said = -1, ready = null; const I = { get on() { return on; }, engine: 0, focus: V(0, 0, 30) }, el = document.getElementById('intro'), cap = document.getElementById('introt'), v = V(), hp = V();
+  let t = 0, on = false, L = [], LEN = 30, bus, boss, prev = 0, said = -1, signed = false, seen0 = 0; const I = { get on() { return on; }, engine: 0, focus: V(0, 0, 30) }, el = document.getElementById('intro'), cap = document.getElementById('introt'), v = V(), hp = V();
   const load = () => { 
     if (!bus) { bus = makeBus(); boss = secondMan();
       } c.scene.add(bus, boss);
   };
-  I.start = async done => { I.done = done; load(); t = 0; said = -1; prev = 74; bus.position.set(0, 0, 74); boss.position.copy(FM); boss.userData.reset(); boss.userData.dress(); cap.textContent = ''; el.style.setProperty('--f', '1'); el.hidden = false; await c.warm(); on = true; };
-  I.stop = () => { if (!on) return; on = false; el.hidden = true; c.scene.remove(bus, boss); c.gate.rotation.z = 0; I.engine = 0; c.paper(); I.done(); };
+  I.start = async done => { I.done = done; load(); t = 0; said = -1; signed = false; seen0 = 0; prev = 74; bus.position.set(0, 0, 74); boss.position.copy(FM); boss.userData.reset(); boss.userData.dress(); cap.textContent = ''; el.style.setProperty('--f', '1'); el.hidden = false;
+    const S = script(c.ny()), D = Promise.all(S.map(l => c.clip(l[0]))), B = (await Promise.all([Promise.race([D, new Promise(r => setTimeout(r, 6000, []))]), c.warm(), c.ready()]))[0]; let q = T0; L = S.map(([k, x, who], n) => { const d = B?.[n]?.duration ?? x.length * .062 + .6, a = q; q += d + (n === 3 ? .15 : .4); return { k, x, who, a, b: a + d }; }); LEN = q + 1.3; on = true; c.sfx('arrive', 1); };
+  I.stop = () => { if (!on) return; on = false; c.hush(); el.hidden = true; c.scene.remove(bus, boss); c.gate.rotation.z = 0; I.engine = 0; c.paper(); I.done(); };
   document.getElementById('introx').addEventListener('click', I.stop); addEventListener('keydown', e => { if (on && !e.repeat && /^(Escape|Space|Enter|KeyE)$/.test(e.code)) { e.preventDefault(); I.stop(); } });
 
   I.floor = (x, z) => Math.abs(z - DZ) < .55 && x < 2 ? stepY(x) : 0;
   
   const walk = d => { for (let i = 1; i < WP.length; i++) { const [a, b] = WP[i - 1], [x, z] = WP[i], L = Math.hypot(x - a, z - b); if (d <= L || i === WP.length - 1) { const k = clamp(d / L, 0, 1); return [a + (x - a) * k, b + (z - b) * k, Math.atan2(x - a, z - b), d < L]; } d -= L; } };
   I.step = (dt, now) => {
-    t += dt; if (t >= LEN) return I.stop(); const P = c.P, U = bus.userData;
+    dt = clamp(now - (seen0 || now - dt), 0, 1); seen0 = now;  t += dt; if (t >= LEN) return I.stop(); const P = c.P, U = bus.userData;
     
     const k = clamp(t / STOP, 0, 1), z = lerp(74, BZ, 1 - Math.pow(1 - k, 1.7)), sp = (prev - z) / Math.max(dt, 1e-3), hit = Math.max(0, t - STOP); prev = z; bus.position.set(0, k < 1 ? Math.sin(now * 17) * .006 : 0, z); bus.rotation.x = k < 1 ? .012 * ease(k, .55, .95) : .012 * Math.exp(-hit * 4) * Math.cos(hit * 9); for (const w of U.wh) w.rotation.x -= sp * dt / .56; 
-    c.gate.rotation.z = (ease(t, .1, 1.3) - ease(t, 5.2, 7)) * 1.5; { const q = ease(t, 5.75, 6.4); U.door.position.set(1.285 + .06 * Math.min(1, q * 5), 0, .92 * q); } I.engine = t < STOP ? .5 + sp * .03 : .22 * (1 - ease(t, 24, 28)) + .1;
+    c.gate.rotation.z = (ease(t, .1, 1.3) - ease(t, 5.2, 7)) * 1.5; { const q = ease(t, 5.75, 6.4); U.door.position.set(1.285 + .06 * Math.min(1, q * 5), 0, .92 * q); } I.engine = t < 7.6 ? 0 : .30 * ease(t, 7.6, 8.6) * (1 - ease(t, LEN - 4, LEN));
     if (sp > 1) for (const s of [-1, 1]) if (Math.random() < dt * 26) c.puff(v.set(s * 1.05, .15, z + 3.9).clone(), V((Math.random() - .5) * 1.5, .5, 1.2), 1.8, .4, 2.6, c.dust(), .28);
     
     const seen = t > 5.8, w = Math.max(0, t - OUT), d = w < 2 ? w * w * .25 + w * .55 : 2.1 + (w - 2) * 1.55, [x, y, face, go] = walk(d), on_ = go && w > 0, h = I.floor(x, y), vv = on_ ? 1.4 : 0; c.show(seen); P.y = h; P.vis = seen ? lerp(P.vis, h, 1 - Math.exp(-dt * 11)) : FL; P.vel.set(Math.sin(face) * vv, 0, Math.cos(face) * vv); P.pos.set(x, 0, y); P.go = on_; P.ground = true; P.sp = vv; const want = go ? face : Math.PI; P.face += Math.atan2(Math.sin(want - P.face), Math.cos(want - P.face)) * Math.min(1, dt * 7); if (w <= 0) P.face = Math.PI / 2; P.yaw = P.face + Math.PI; P.pitch = 0;
     
-    const show = t > 20.4 && t < 23.9, sign_ = t > 26, tp = show ? V(FM.x + .95, 1.7, FM.z - 1.15) : null, fy = show ? 2.25 : 0;
+    const show = t > L[2].a + .3 && t < L[2].b, sign_ = t > L[3].a + (L[3].b - L[3].a) * .55, tp = show ? V(FM.x + .95, 1.7, FM.z - 1.15) : null, fy = show ? 2.25 : 0;
     boss.position.copy(FM); boss.userData.f = (boss.userData.f ?? 0) + (fy - (boss.userData.f ?? 0)) * Math.min(1, dt * 3.5); boss.rotation.y = boss.userData.f; hp.set(P.pos.x, 1.62 + P.vis, P.pos.z);
-    boss.userData.update(dt, now + 3, { pos: FM, face: boss.userData.f, yaw: boss.userData.f, pitch: 0, ground: true, go: false, vy: 0, fp: false, exert: 0, cold: c.cold(), work: tp ? { type: 'touch', p: tp, k: .4, near: 1 } : null, near: true, look: show && t < 22.8 ? V(FM.x + 7, 1.6, FM.z - 9) : hp, carry: null, aim: false, floor: () => 0, wind: 1 });
+    boss.userData.update(dt, now + 3, { pos: FM, face: boss.userData.f, yaw: boss.userData.f, pitch: 0, ground: true, go: false, vy: 0, fp: false, exert: 0, cold: c.cold(), work: tp ? { type: 'touch', p: tp, k: .4, near: 1 } : null, near: true, look: show && t < L[2].b - .8 ? V(FM.x + 7, 1.6, FM.z - 9) : hp, carry: null, aim: false, floor: () => 0, wind: 1 });
     
     const cam = c.cam; let fov = 46, a, b; const tall = innerHeight > innerWidth;
-    const CUT = [3.7, 8.7, 11.1, 17.75, 20.65, 24.25], n = CUT.findIndex(q => t < q);
+    const CUT = [3.7, 7.9, L[1].a - .1, L[1].b - 1.6, L[2].b, L[4].b + .1], n = CUT.findIndex(q => t < q);
+    const u = n < 0 ? 0 : (t - (n ? CUT[n - 1] : 0)) / (CUT[n] - (n ? CUT[n - 1] : 0));
     if (n === 0) { const q = ease(t, 0, 3.7); a = V(8.2, 1.5, lerp(28.6, 26.6, q)); b = V(lerp(.4, 1.2, q), lerp(3.1, 2.3, q), clamp(z - 1, 33.5, 46)); fov = 44; } 
-    else if (n === 1) { const q = (t - 3.7) / 5; a = V(lerp(7.6, 6.9, q), 1.6, lerp(25.6, 26.0, q)); b = V(1.1, lerp(1.75, 1.45, q), lerp(28.6, 28.2, q)); fov = 47; } 
-    else if (n === 2) { const q = (t - 8.7) / 2.4; a = V(5.9, 1.72, lerp(19.4, 19.7, q)); b = V(lerp(3.6, 4.2, q), 1.35, 25); fov = 40; } 
-    else if (n === 3) { a = V(5.75 - (t - 11.1) * .025, 1.76, 25); b = V(4.25, 1.5, 21.3); fov = 33; }
-    else if (n === 4) { a = V(3.55, 1.72, 19.7 + (t - 17.75) * .05); b = V(4.75, 1.5, 23.4); fov = 33; }
-    else if (n === 5) { const q = ease(t, 21.2, 23.8); a = V(3.1, 1.75 + q * .15, 24.4 + q * .1); b = V(lerp(4.6, 6.2, q), lerp(1.5, 1.75, q), lerp(21.3, 13, q)); fov = lerp(38, 42, q); }
-    else { const q = ease(t, 24.1, 28.6); a = V(lerp(8, 13, q), lerp(3, 14, q), lerp(28, 35, q)); b = V(lerp(4, 2, q), lerp(1.4, 0, q), lerp(22, -14, q)); fov = 50; }
+    else if (n === 1) { a = V(lerp(7.6, 6.9, u), 1.6, lerp(25.6, 26.0, u)); b = V(1.1, lerp(1.75, 1.45, u), lerp(28.6, 28.2, u)); fov = 47; } 
+    else if (n === 2) { a = V(lerp(6.2, 5.7, u), 1.66, lerp(24.6, 24.0, u)); b = V(4.3, 1.55, 21.6); fov = 36; } 
+    else if (n === 3) { a = V(3.45, 1.72, 19.75 + u * .25); b = V(4.7, 1.52, 23.3); fov = 34; } 
+    else if (n === 4) { const q = ease(u, .15, .8); a = V(3.0, 1.72 + q * .2, 24.5 + q * .2); b = V(lerp(4.6, 6.4, q), lerp(1.5, 1.8, q), lerp(21.3, 12.5, q)); fov = lerp(38, 44, q); } 
+    else if (n === 5) { a = V(6.0 - u * .3, 1.7, 22.9 + u * .15); b = V(4.45, 1.5, 22.2); fov = 38; } 
+    else { const q = ease(t, CUT[5], LEN); a = V(lerp(8, 13, q), lerp(3, 14, q), lerp(28, 35, q)); b = V(lerp(4, 2, q), lerp(1.4, 0, q), lerp(22, -14, q)); fov = 50; }
     cam.position.copy(a); cam.position.x += Math.sin(now * 1.1) * .012; cam.position.y += Math.sin(now * 1.7) * .01; cam.lookAt(b); fov = tall ? Math.min(78, fov * 1.42) : fov; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); } I.focus.copy(t < 3.7 ? V(0, 0, clamp(z, 30, 48)) : V(3, 0, 25));
     
-    const i = LINES.findIndex(l => t >= l[0] && t < l[1]); if (i !== said) { said = i; cap.textContent = i < 0 ? '' : i === 0 && c.ny() ? "Happy New Year! You are the fitter on duty today." : LINES[i][2]; if (i >= 0) c.tone(420, .05, 'square', .018, 380); }
-    if (t - dt < 5.75 && t >= 5.75) c.thud(5200, .5, .3); if (t - dt < STOP - .35 && t >= STOP - .35) c.sfx('brake', .5); if (sign_ && t - dt < 26) c.paper();
-    el.style.setProperty('--f', String(Math.max(1 - t / .6, ease(t, LEN - .5, LEN), 0)));
+    const i = L.findIndex(l => t >= l.a && t < l.b + .3); if (i !== said) { said = i; cap.textContent = i < 0 ? '' : (L[i].who ? "One-Seven: " : "Foreman: ") + L[i].x; if (i >= 0) c.speak(L[i].k); }
+    if (sign_ && !signed) { signed = true; c.paper(); }
+    el.style.setProperty('--f', String(Math.max(1 - t / .6, ease(t, LEN - .6, LEN), 0)));
   };
   return I;
 }

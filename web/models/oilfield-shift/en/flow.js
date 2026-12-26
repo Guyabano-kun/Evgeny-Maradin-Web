@@ -19,20 +19,20 @@ export function makeFlow(machines) {
 
   
   F.step = (dt, h) => {
-    F.quiet -= dt; const wells = all('well'), seps = all('sep'), heats = all('heat'), pumps = all('pump'), tank = one('tank'), comp = one('comp'), flare = one('flare'), ea = seps[0].s.v.ea;
+    F.quiet -= dt; const wells = all('well'), seps = all('sep'), heats = all('heat'), pumps = all('pump'), tank = one('tank'), comp = one('comp'), ea = seps[0].s.v.ea;
     const trip = (m, bad, lim, text, k, how) => { m.f.over = powered(m) && bad ? m.f.over + dt : 0; if (m.f.over > lim) { m.f.over = 0; m.s.run = 0; hit(k); F.ev.push([m.id + ' ' + text, true, how, k]); } };
 
     
-    const back = 1 - .3 * clamp((F.pm - .65) / .4, 0, 1), fl = flare.s.flame ? 1 : .9; let qw = 0;
+    const back = 1 - .3 * clamp((F.pm - .65) / .4, 0, 1); let qw = 0;
     for (const m of wells) {
       const v = m.s.v, open = v.v1 && v.v2 && v.bop, k = m.fault?.k; trip(m, !open, SET.line, "tripped: the flowline is closed", 'line', "Stop the pumping unit first, then close the flowline");
-      const q = !powered(m) || !open || F.esd || k === 'belt' ? 0 : WELL * back * fl * (m.s.fixed ? 1 : k === 'hyd' ? .35 : k === 'pack' ? .8 : 1); m.f.q = damp(m.f.q, q, 1.6, dt); qw += m.f.q;
+      const q = !powered(m) || !open || F.esd || k === 'belt' ? 0 : WELL * back * (m.s.fixed ? 1 : k === 'hyd' ? .35 : k === 'pack' ? .8 : 1); m.f.q = damp(m.f.q, q, 1.6, dt); qw += m.f.q;
     }
     F.qw = qw;
 
     
-    const takes = seps.filter(m => m.s.v.vin && m.s.lvl < .95 && !m.esc), toEa = ea && F.ea < 1 ? (takes.length ? .3 : 1) : 0, blocked = !takes.length && !toEa, qs = blocked ? 0 : qw * (1 - toEa);
-    F.ea = clamp(F.ea + (qw * toEa * h - (ea ? 0 : 25 * h)) / EA, 0, 1); if (!ea && F.ea <= .08) F.ea = .08;
+    const takes = seps.filter(m => m.s.v.vin && m.s.lvl < .95 && !m.esc), toEa = ea && F.ea < 1 ? (takes.length ? .3 : 1) : 0, blocked = !takes.length && !toEa, ret = !ea && F.ea > .081 && takes.length ? 25 : 0, qs = blocked ? 0 : qw * (1 - toEa) + ret; 
+    F.ea = clamp(F.ea + (qw * toEa - ret) * h / EA, 0, 1);
     const mean = takes.length ? takes.reduce((a, m) => a + m.s.p * PM, 0) / takes.length : .2;
     const hf = comp.s.v.hf, auto = comp.s.auto; F.pm = blocked ? Math.min(SET.psv, F.pm + dt * (.008 + .036 * qw / 90)) : damp(F.pm, mean + .02 + .02 * qw / 90, 1.1, dt);
     if (F.pm > SET.esd && !F.esd) { F.esd = true; hit('esd'); F.ev.push([(blocked ? "Manifold blocked" : "The gas has nowhere to go") + ", pressure " + r2(F.pm) + " MPa. The trip system stopped the wells", true, blocked ? "Open the standby separator inlet first, then close the duty one" : "Keep the gas outlet open, and open the flare line if the compressor stops", 'esd']); } else if (F.esd && F.pm < SET.back && !blocked) { F.esd = false; tell("Flow accepted, the wells are back on line"); }

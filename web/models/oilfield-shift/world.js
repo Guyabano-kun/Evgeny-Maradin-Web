@@ -59,10 +59,10 @@ function paintLite(color, { rough = .5, metal = 0, rust = .35, dirt = .5, bump =
       ${tex ? 'vec3 b1=texture2D(tT,vU*kB.y).rgb;b1=mix(vec3(dot(b1,vec3(.33))),b1,kB.z)*kB.w;' + (wd ? '' : 'b1=mix(vec3(1.),b1,.52);') + 'diffuseColor.rgb*=b1;' : 'diffuseColor.rgb*=.70+.60*p1.r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*1.2+.015,.10+.16*p2.r+.10*up);'}
       diffuseColor.rgb*=1.-vert*.42*smoothstep(.5,.78,sk)*min(1.,kA.y*1.3);
       ${seam ? `{vec2 sz=${seam === 1 ? 'vec2(5.6,1.45)' : 'vec2(3.93,2.45)'},sg=${seam === 1 ? 'vec2(vU.x,vP.y-.3)' : 'vU'}/sz;sg.x+=fract(floor(sg.y)*.37);vec2 cf=fract(sg),ce=floor(sg),fw=fwidth(vU)*1.2+.012,dd=min(cf,1.-cf)*sz;float hs=fract(sin(dot(ce,vec2(12.9,78.2)))*43758.5),wl=max(1.-smoothstep(fw.x*.5,fw.x*1.5,dd.x),1.-smoothstep(fw.y*.5,fw.y*1.5,dd.y))*min(1.,.03/max(fw.x,fw.y)+.15);
-      diffuseColor.rgb*=(.90+.17*hs)*(1.-wl*.45);${seam === 1 ? 'diffuseColor.rgb*=1.-.30*smoothstep(.70,.0,(1.-cf.y)*sz.y)*smoothstep(.35,.75,sk);' : ''}}` : '' /* листы обшивки: сварные швы, чуть разный тон, потёки из-под шва */}
-      ${rust > 0 ? `float rx=.50*p1.g+.38*p2.g+.17*smoothstep(.50,.80,sk)*(.4+.6*vert)+.09*smoothstep(.5,.0,vP.y)*kB.x-.05*up,rt=.900-kA.x*.17;gRust=smoothstep(rt-.035,rt+.02,rx);vec3 rc=texture2D(tG,vU*1.35).rgb*vec3(.72,.40,.24);
+      diffuseColor.rgb*=(.90+.17*hs)*(1.-wl*.45);${seam === 1 ? 'diffuseColor.rgb*=1.-.30*(1.-smoothstep(.0,.70,(1.-cf.y)*sz.y))*smoothstep(.35,.75,sk);' : ''}}` : '' /* листы обшивки: сварные швы, чуть разный тон, потёки из-под шва */}
+      ${rust > 0 ? `float rx=.50*p1.g+.38*p2.g+.17*smoothstep(.50,.80,sk)*(.4+.6*vert)+.09*(1.-smoothstep(.0,.5,vP.y))*kB.x-.05*up,rt=.900-kA.x*.17;gRust=smoothstep(rt-.035,rt+.02,rx);vec3 rc=texture2D(tG,vU*1.35).rgb*vec3(.72,.40,.24);
       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.55,.42),smoothstep(rt-.13,rt-.02,rx)*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.055,.022),vert*kA.x*smoothstep(.56,.82,sk)*.6);diffuseColor.rgb=mix(diffuseColor.rgb,rc,gRust);` : ''}
-      gDirt=clamp(kA.y*(mix(.25,smoothstep(.95,.0,vP.y)*.95+.12,kB.x)+up*.42)*(.35+p2.b*.9+p1.b*.5),0.,.86);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.155,.095)*(.65+p1.r*.7),gDirt);
+      gDirt=clamp(kA.y*(mix(.25,(1.-smoothstep(.0,.95,vP.y))*.95+.12,kB.x)+up*.42)*(.35+p2.b*.9+p1.b*.5),0.,.86);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.155,.095)*(.65+p1.r*.7),gDirt);
       gR=p1.b*.5+p2.r*.5;gSnow=uSnow*kB.x*smoothstep(.5,.82,vNl.y+(p1.r-.5)*.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.82,.88),gSnow);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(${tex ? '1.' : '.55+gR*.95'}),.06,1.);roughnessFactor=mix(mix(roughnessFactor,.93,max(gRust,gDirt)),.85,gSnow);`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=(1.-max(gRust,gDirt))*(1.-gSnow);')
@@ -601,7 +601,7 @@ function groundLite(m, c) {
       varying vec2 vG;uniform sampler2D tA,tS,nS,tB,nB,tU,tW,nW,tM,tR;uniform float uSnow;vec3 gN;float gWet;float lu(vec3 c){return dot(c,vec3(.33));}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec3 mk=texture2D(tM,vG/160.+.5).rgb;if(max(abs(vG.x),abs(vG.y))>79.)mk=vec3(0.);vec2 r2=vec2(vG.x*.8-vG.y*.6,vG.x*.6+vG.y*.8);
-      vec3 q1=texture2D(tR,vG*.021).rgb,q2=texture2D(tR,r2*.085).rgb;float n1=q1.r*1.9,n2=q1.g*2.3,n3=q2.g*2.3,n4=q2.r*1.9,kb,hb;vec3 al,b=texture2D(tB,vG*.66).rgb*vec3(1.42,1.45,1.50);hb=lu(b)/.2-1.;gN=texture2D(nB,vG*.66).xyz;float ds=smoothstep(26.,6.,length(vViewPosition));
+      vec3 q1=texture2D(tR,vG*.021).rgb,q2=texture2D(tR,r2*.085).rgb;float n1=q1.r*1.9,n2=q1.g*2.3,n3=q2.g*2.3,n4=q2.r*1.9,kb,hb;vec3 al,b=texture2D(tB,vG*.66).rgb*vec3(1.42,1.45,1.50);hb=lu(b)/.2-1.;gN=texture2D(nB,vG*.66).xyz;float ds=(1.-smoothstep(6.,26.,length(vViewPosition)));
       if(uSnow<.5){vec3 a=texture2D(tA,vG*.27).rgb*vec3(.66,.73,.69),so=texture2D(tS,vG*.34).rgb*vec3(1.55,1.85,2.4),u=texture2D(tU,r2*.36).rgb*1.6;
         float hs=lu(so)/.17-1.,ha=lu(a)/.165-1.,ks=smoothstep(.36,.60,n1*.45+n4*.35+(hs-ha)*.10+mk.r*.95-.12);kb=smoothstep(.42,.62,mk.r+(n3-.45)*.42+(hb-hs)*.09);float ku=smoothstep(.30,.62,mk.g*.95+(n4-.45)*.35-hb*.08)*kb;
         a*=.72+n2*.42+n4*.18;so*=.74+n1*.5;b*=.70+n1*.40+n4*.18;b=mix(b,so*1.05,smoothstep(.45,.75,n4)*.45);al=mix(mix(a,so,ks),b,kb);al=mix(al,mix(u,b*.62,.45),ku*.8);

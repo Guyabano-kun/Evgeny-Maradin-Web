@@ -17,7 +17,7 @@ THREE.Material.prototype.customProgramCacheKey = function () { return this._obc 
 const C = THREE.ShaderChunk, sub = (k, a, b) => { if (!C[k].includes(a)) console.error('light: ' + k + ' ' + a.slice(0, 40)); C[k] = C[k].replace(a, () => b); }, f1 = v => v.toFixed(4);
 C.common += `
 uniform highp sampler3D uVol;uniform vec3 uSunW,uSunFog,uLamp,uBounce;uniform float uSunCh,uAo;
-vec4 volAt(vec3 p){vec3 q=(p-vec3(${VOL.x}.,0.,${VOL.z}.))/vec3(${VOL.w}.,${VOL.h}.,${VOL.d}.);vec3 e=smoothstep(vec3(0.),vec3(.02,.0,.02),q)*smoothstep(vec3(0.),vec3(.02,.06,.02),1.-q);return mix(vec4(1.),texture(uVol,q),e.x*e.z*e.y);}
+vec4 volAt(vec3 p){vec3 q=(p-vec3(${VOL.x}.,0.,${VOL.z}.))/vec3(${VOL.w}.,${VOL.h}.,${VOL.d}.);vec3 e=smoothstep(vec3(0.,-.02,0.),vec3(.02,-.01,.02),q)*smoothstep(vec3(0.),vec3(.02,.06,.02),1.-q);return mix(vec4(1.),texture(uVol,q),e.x*e.z*e.y);}
 
 vec4 lampSum(vec3 p){vec4 s=vec4(0.);vec3 l;float r,c,d,a;${LAMPS.map(([x, z]) => `l=vec3(${x}.,9.2,${z}.)-p;r=inversesqrt(dot(l,l));c=l.y*r;d=1./(r*46.);d*=d;d=max(1.-d*d,0.);a=smoothstep(.36,.86,c)*r*sqrt(r)*d*d;s+=vec4(l*r*a,a);`).join('')}return s;}
 vec4 localSum(vec3 p){vec4 s=vec4(0.);vec3 l;float d2,a;${LOCAL.map(([x, y, z, r]) => `l=vec3(${x.toFixed(1)},${y.toFixed(1)},${z.toFixed(1)})-p;d2=dot(l,l);a=max(1.-d2/${(r * r).toFixed(1)},0.);a=a*a*(.30+.70*clamp(l.y*2.,0.,1.))/(1.5+d2)*.16;s+=vec4(l*inversesqrt(d2)*a,a);`).join('')}return s;}
