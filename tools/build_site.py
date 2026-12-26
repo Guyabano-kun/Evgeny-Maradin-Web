@@ -654,7 +654,7 @@ for m in MODELS:
 <p>Found a mistake? <a href="/contact/">Tell me</a> and I will correct it.</p>
 <h2>Full screen</h2>
 <p>On a computer press G. On Android the game goes full screen when you start a shift. On iPhone open it in Safari, tap Share, choose “Add to Home Screen” and start it from the icon.</p>
-<p>The demonstrator counts anonymous steps, such as shift started or finished. No cookies and no personal data.</p></div></div></section>''', "/insights/", og=f"{SITE}/img/insights/{m['slug']}-2.jpg")
+<p>The demonstrator counts anonymous steps, such as shift started or finished. No cookies and no personal data.</p></div></div></section>''', "/insights/", og=f"{SITE}/img/insights/{m['slug']}-preview.jpg")
         continue
     page(f"insights/models/{m['slug']}", m["t"], m.get("seo_s", m["s"]),
          f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / Interactive model</p><h1 class="page">{m["t"]}</h1>
