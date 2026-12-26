@@ -445,7 +445,7 @@ MODELS = [
  dict(slug="kuwait-constraint-map", t="Kuwait 4 MMbpd: system constraint map", u="/models/kuwait-constraint-map/",
       s="Four system layers from reservoir to export. Click each layer to see where the binding constraint sits and how it migrates as capacity is added.", related="kuwait", note="Built on public data from KPC's 2025/26 annual reporting. An analytical view, not an official forecast."),
  # demo=True: a 3D demonstrator, too heavy for an iframe; its page shows a screenshot and a start button; the language switch is in the game menu
- dict(slug="oilfield-shift", t="Oilfield Shift: isolation and permits in 3D", u="/models/oilfield-shift/", demo=True, kind="3D DEMONSTRATOR", more="Open the demonstrator →",
+ dict(slug="oilfield-shift", pic="oilfield-shift-2", t="Oilfield Shift: isolation and permits in 3D", u="/models/oilfield-shift/", demo=True, kind="3D DEMONSTRATOR", more="Open the demonstrator →",
       s="A 3D maintenance shift on an oilfield: find the fault, accept the work order, isolate, bleed down, repair and restart. Skip a step and see what it costs.",
       seo_s="A 3D maintenance shift on an oilfield in your browser: find the fault, isolate, bleed down, repair, restart, and check a hot work permit.", related=None,
       note="A simplified demonstrator on a fictional site. It does not replace site procedures or training."),
@@ -617,7 +617,7 @@ def art_grid(keys, cls="agrid"):
 
 
 def model_card(m):
-    return (f'<a class="acard dark" href="{m.get("page", f"/insights/models/{m['slug']}/")}"><div class="pic"><img src="/img/insights/model-{m["slug"]}.webp" alt="" loading="lazy" width="800" height="450"></div>'
+    return (f'<a class="acard dark" href="{m.get("page", f"/insights/models/{m['slug']}/")}"><div class="pic"><img src="/img/insights/model-{m.get("pic", m["slug"])}.webp" alt="" loading="lazy" width="800" height="450"></div>'
             f'<div class="abody"><small>{m.get("kind", "INTERACTIVE MODEL")}</small><b>{m["t"]}</b><p>{m["s"]}</p><span class="more">{m.get("more", "Open the model →")}</span></div></a>')
 
 
