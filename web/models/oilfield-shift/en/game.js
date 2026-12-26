@@ -192,8 +192,8 @@ function finish(why, txt) {
 }
 
 function debrief() {
-  const l = state.log.filter(e => e.k !== 'job' || e.t), bad_n = l.filter(e => e.k !== 'job').length, lost = Math.round(l.reduce((a, e) => a + e.loss, 0)), add = (p, n, t, c) => { const x = document.createElement(n); x.textContent = t; if (c) x.className = c; p.append(x); return x; }, box = $('olog'); box.replaceChildren(); box.hidden = !l.length; if (!l.length) return;
-  add(box, 'h3', "Shift debrief"); add(box, 'p', (bad_n ? "Findings: " + bad_n : "No findings") + (lost > 0 ? ". Oil lost: " + lost + " t" : ". No oil lost")); const ol = add(box, 'ol', '');
+  const l = state.log.filter(e => e.k !== 'job' || e.t), bad_n = l.filter(e => e.k !== 'job').length, lost = Math.round(l.reduce((a, e) => a + e.loss, 0)), add = (p, n, t, c) => { const x = document.createElement(n); x.textContent = t; if (c) x.className = c; p.append(x); return x; }, box = $('olog'); box.replaceChildren(); box.hidden = false; const sign = () => add(box, 'p', "One-Seven is my real call sign: it is what I answered to on the radio as an oilfield mechanic. Evgeny Maradin", 'sig'); if (!l.length) return sign();
+  add(box, 'h3', "Shift debrief"); add(box, 'p', (bad_n ? "Findings: " + bad_n : "No findings") + (lost > 0 ? ". Oil lost: " + lost + " t" : ". No oil lost")); sign(); const ol = add(box, 'ol', '');
   for (const e of l) { const li = add(ol, 'li', '', e.k); add(li, 'time', hhmm(e.s)); const d = add(li, 'div', ''); add(d, 'b', e.t); if (e.fix) add(d, 'span', "Right way: " + e.fix[0].toLowerCase() + e.fix.slice(1)); if (e.loss > .5) add(li, 'em', '−' + Math.round(e.loss) + " t"); }
 }
 function btns(...l) { $('ob').replaceChildren(...l.map(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; return b; })); $('ob').firstChild.focus({ preventScroll: true }); }

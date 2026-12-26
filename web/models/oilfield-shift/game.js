@@ -191,8 +191,8 @@ function finish(why, txt) {
 }
 /* разбор смены: что случилось, во сколько это обошлось и как было правильно */
 function debrief() {
-  const l = state.log.filter(e => e.k !== 'job' || e.t), bad_n = l.filter(e => e.k !== 'job').length, lost = Math.round(l.reduce((a, e) => a + e.loss, 0)), add = (p, n, t, c) => { const x = document.createElement(n); x.textContent = t; if (c) x.className = c; p.append(x); return x; }, box = $('olog'); box.replaceChildren(); box.hidden = !l.length; if (!l.length) return;
-  add(box, 'h3', 'Разбор смены'); add(box, 'p', (bad_n ? 'Замечаний: ' + bad_n : 'Замечаний нет') + (lost > 0 ? '. Недобор ' + lost + ' т' : '. Недобора нет')); const ol = add(box, 'ol', '');
+  const l = state.log.filter(e => e.k !== 'job' || e.t), bad_n = l.filter(e => e.k !== 'job').length, lost = Math.round(l.reduce((a, e) => a + e.loss, 0)), add = (p, n, t, c) => { const x = document.createElement(n); x.textContent = t; if (c) x.className = c; p.append(x); return x; }, box = $('olog'); box.replaceChildren(); box.hidden = false; const sign = () => add(box, 'p', 'Семнадцатый — мой настоящий позывной: так меня вызывали по рации, когда я был механиком на промысле. Евгений Марадин', 'sig'); if (!l.length) return sign();
+  add(box, 'h3', 'Разбор смены'); add(box, 'p', (bad_n ? 'Замечаний: ' + bad_n : 'Замечаний нет') + (lost > 0 ? '. Недобор ' + lost + ' т' : '. Недобора нет')); sign(); const ol = add(box, 'ol', '');
   for (const e of l) { const li = add(ol, 'li', '', e.k); add(li, 'time', hhmm(e.s)); const d = add(li, 'div', ''); add(d, 'b', e.t); if (e.fix) add(d, 'span', 'Как правильно: ' + e.fix[0].toLowerCase() + e.fix.slice(1)); if (e.loss > .5) add(li, 'em', '−' + Math.round(e.loss) + ' т'); }
 }
 function btns(...l) { $('ob').replaceChildren(...l.map(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; return b; })); $('ob').firstChild.focus({ preventScroll: true }); }
