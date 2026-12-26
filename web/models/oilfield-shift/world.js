@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { loadModel } from './worker.js';
 import { loadVolume, LOCAL } from './light.js';
+import { makeSigns } from './signs.js';
 import { LITE, LAMPS, skyProbe, tubeUV, merge, squash } from './lite.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -194,7 +195,7 @@ export function sign(p, text, x, y, z, w = 1.1, h = .42, bg = '#e9e7df', fg = '#
     L.forEach((l, i) => g.fillText(l, W / 2, H / 2 + (i - (L.length - 1) / 2) * fs * 1.08));
     g.globalAlpha = .13; g.fillStyle = '#5a3a1c'; for (let i = 0; i < 40; i++) g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 4, 20 + Math.random() * 90);
   });
-  const o = dyn(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .5, side: THREE.DoubleSide }))); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = !LITE; p.add(o); return o;
+  const o = dyn(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .5 }))); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = !LITE; p.add(o); const k = add(p, new THREE.PlaneGeometry(w, h), M.grey, x - Math.sin(ry) * .004, y, z - Math.cos(ry) * .004); k.rotation.y = ry + Math.PI; k.castShadow = false; /* обратная сторона щита: чистый металл, а не зеркальная надпись */ return o;
 }
 export function gauge(p, x, y, z, ry = 0, r = .14) { // манометр со стрелкой
   const G = dyn(new THREE.Group()); G.position.set(x, y, z); G.rotation.y = ry; p.add(G);
@@ -532,7 +533,7 @@ function yard(S) {
   // забор
   const mesh = canvasTex(64, 64, g => { g.clearRect(0, 0, 64, 64); g.strokeStyle = '#8d9294'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 64); g.moveTo(64, 0); g.lineTo(0, 64); g.stroke(); }); mesh.wrapS = mesh.wrapT = THREE.RepeatWrapping;
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3), t = mesh.clone(); t.repeat.set(L * 7, 15); const f = dyn(new THREE.Mesh(new THREE.PlaneGeometry(L, 2.1), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, metalness: .3, roughness: .55 }))); f.position.set((x0 + x1) / 2, 1.1, (z0 + z1) / 2); f.rotation.y = -Math.atan2(z1 - z0, x1 - x0); S.add(f); for (let i = 0; i <= n; i++) cyl(S, M.steel, .035, 2.4, x0 + (x1 - x0) * i / n, 1.2, z0 + (z1 - z0) * i / n, 'y', undefined, 8); bar(S, M.steel, V(x0, 2.15, z0), V(x1, 2.15, z1), .02, 6); };
-  fence(-56, -46, 58, -46); fence(-56, 42, -4, 42); fence(4, 42, 58, 42); fence(-56, -46, -56, 42); fence(58, -46, 58, 42); for (const s of [-4, 4]) { box(S, M.concrete, .5, 5.2, .5, s, 2.6, 42); box(S, M.hazard, .54, .9, .54, s, .6, 42); colliders.push({ x0: s - .25, x1: s + .25, z0: 41.75, z1: 42.25, h: 5.2 }); } /* габарит проезда 5 м: вахтовка высотой 3,5 м */ { const p = dyn(new THREE.Group()); p.position.set(-3.6, 1.05, 41.2); S.add(p); box(S, M.grey, .3, 1.15, .34, -3.75, .575, 41.2, .02); for (let i = 0; i < 6; i++) box(p, i % 2 ? M.dy.white : M.dy.red, 1.27, .12, .12, .64 + i * 1.27, 0, 0); S.userData.gate = p; } sign(S, 'НЕФТЕПРОМЫСЕЛ № 3', 0, 5.5, 42, 6, .8, '#27548a', '#f3f1ea', Math.PI); box(S, M.steel, 8.2, .1, .1, 0, 5.05, 42); for (const s of [-2.8, 0, 2.8]) box(S, M.steel, .07, .9, .07, s, 5.5, 42.06);
+  fence(-56, -46, 58, -46); fence(-56, 42, -4, 42); fence(4, 42, 58, 42); fence(-56, -46, -56, 42); fence(58, -46, 58, 42); for (const s of [-4, 4]) { box(S, M.concrete, .5, 5.2, .5, s, 2.6, 42); box(S, M.hazard, .54, .9, .54, s, .6, 42); colliders.push({ x0: s - .25, x1: s + .25, z0: 41.75, z1: 42.25, h: 5.2 }); } /* габарит проезда 5 м: вахтовка высотой 3,5 м */ { const p = dyn(new THREE.Group()); p.position.set(-3.6, 1.05, 41.2); S.add(p); box(S, M.grey, .3, 1.15, .34, -3.75, .575, 41.2, .02); for (let i = 0; i < 6; i++) box(p, i % 2 ? M.dy.white : M.dy.red, 1.27, .12, .12, .64 + i * 1.27, 0, 0); S.userData.gate = p; } for (const q of [0, 1]) sign(S, 'НЕФТЕПРОМЫСЕЛ № 3', 0, 5.5, q ? 41.95 : 42.11, 6, .8, '#27548a', '#f3f1ea', q * Math.PI); box(S, M.steel, 8.2, .1, .1, 0, 5.05, 42); for (const s of [-2.8, 0, 2.8]) box(S, M.steel, .07, .9, .07, s, 5.5, 42.06);
   // прожекторные мачты и ЛЭП
   const l = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2b0, emissiveIntensity: 0 }); S.userData.lamps = []; for (const [x, y, z] of LOCAL) { box(S, M.dark, 1.3, .07, .16, x, y + .12, z, .02); const o = still(new THREE.Mesh(new THREE.BoxGeometry(1.2, .035, .10), l)); o.position.set(x, y + .07, z); S.add(o); } for (const [x, z] of LAMPS) { cyl(S, M.concrete, .2, 9, x, 4.5, z, 'y', .12); for (const s of [-.35, .35]) box(S, M.dark, .5, .4, .2, x + s, 9, z, .03); for (const s of [-.35, .35]) for (const q of [-.11, .11]) { const o = still(new THREE.Mesh(new THREE.PlaneGeometry(.42, .32), l)); o.position.set(x + s, 9, z + q); o.rotation.y = q < 0 ? Math.PI : 0; S.add(o); } S.userData.lamps.push({ x, z, l }); colliders.push({ x, z, r: .28, h: 9 }); }
   const poles = []; for (let i = 0; i < 9; i++) { const x = -70 + i * 26, z = 50; cyl(S, M.wood, .16, 10, x, 5, z, 'y', .11, 10); box(S, M.wood, 2.4, .14, .14, x, 9.4, z).rotation.y = Math.PI / 2; poles.push(x); } for (let i = 0; i < 8; i++) for (const s of [-1.1, 0, 1.1]) add(S, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(poles[i], 9.6, 50 + s), V(poles[i] + 13, 8.1, 50 + s), V(poles[i + 1], 9.6, 50 + s)), 14, .015, 4), M.dark).castShadow = false;
@@ -672,7 +673,7 @@ export function buildWorld(scene, dense, renderer) {
   initMats(); ground(scene); const S = new THREE.Group(); scene.add(S);
   pumpjack('СК-1', -40, -26); pumpjack('СК-2', -40, 0); pumpjack('СК-3', -40, 26); separator('С-1', 0, -20); separator('С-2', 6, -40); heater('П-1', 20, -26); heater('П-2', 22, -41); pump('Н-1', 13, -2); pump('Н-2', 21, -2); compressor(-13, -30); substation(-8, 32); tanks(39, 0); flare(46, -39.5);
   for (const k of ['sep', 'heat', 'pump']) { const [a, b] = machines.filter(m => m.kind === k); a.peer = b; b.peer = a; a.pri = 0; b.pri = 1; if (k === 'sep') b.ea = a; } // пары: рабочий и резервный
-  for (const m of machines) S.add(m.g); buildings(S); yard(S); vegetation(scene, dense, renderer); flushProps(scene); snowBanks(scene);
+  for (const m of machines) S.add(m.g); buildings(S); yard(S); makeSigns(S, { box, cyl, M, colliders }); vegetation(scene, dense, renderer); flushProps(scene); snowBanks(scene);
   // подвижные узлы остаются в своих группах: переносим их в отдельную группу станка
   for (const m of machines) { const D = new THREE.Group(); D.position.copy(m.g.position); D.userData.dyn = true; for (const c of [...m.g.children]) if (c.userData.dyn) D.add(c); S.add(D); }
   bake(S, scene); scene.remove(S); return S.userData;

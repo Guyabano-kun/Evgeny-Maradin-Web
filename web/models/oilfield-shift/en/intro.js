@@ -72,7 +72,7 @@ export function makeIntro(c) { // c: scene, cam, P, sock, puff, thud, tone, pape
     cam.position.copy(a); cam.position.x += Math.sin(now * 1.1) * .012; cam.position.y += Math.sin(now * 1.7) * .01; cam.lookAt(b); fov = tall ? Math.min(78, fov * 1.42) : fov; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); } I.focus.copy(t < 3.7 ? V(0, 0, clamp(z, 30, 48)) : V(3, 0, 25));
     
     const i = LINES.findIndex(l => t >= l[0] && t < l[1]); if (i !== said) { said = i; cap.textContent = i < 0 ? '' : i === 0 && c.ny() ? "Happy New Year! You are the fitter on duty today." : LINES[i][2]; if (i >= 0) c.tone(420, .05, 'square', .018, 380); }
-    if (t - dt < 5.75 && t >= 5.75) c.thud(5200, .5, .3); if (t - dt < STOP && t >= STOP) c.thud(2600, .5, .14); if (sign_ && t - dt < 26) c.paper();
+    if (t - dt < 5.75 && t >= 5.75) c.thud(5200, .5, .3); if (t - dt < STOP - .35 && t >= STOP - .35) c.sfx('brake', .5); if (sign_ && t - dt < 26) c.paper();
     el.style.setProperty('--f', String(Math.max(1 - t / .6, ease(t, LEN - .5, LEN), 0)));
   };
   return I;
