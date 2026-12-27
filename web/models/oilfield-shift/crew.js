@@ -1,4 +1,4 @@
-// Наблюдающий: выходит на опасные работы, стоит с наветренной стороны, при ошибке подаёт голос, в спокойное время уходит на перекур к шлагбауму
+// Наблюдающий есть только у стажёра: выходит на опасные работы, стоит с наветренной стороны, при ошибке подаёт голос, в спокойное время уходит на перекур к шлагбауму
 import * as THREE from 'three';
 import { makeWorker } from './worker.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -36,17 +36,17 @@ export function makeCrew(c) {
   const api = {
     route, get active() { return on && mode === 'watch'; }, get pos() { return pos; }, get warned() { return warned > 0; }, get mode() { return mode; },
     assign(mm) { // наряд принят
-      if (!DANGER(mm.fault)) return false; m = mm; f = mm.fault; const p = m.points[c.fixPoint(f)].p, b = place(p); if (!b) { m = null; return false; } const g = secondMan(); stand.set(b.x, 0, b.z); from.copy(b.src ?? stand); warned = 0;
+      if (c.level() > 0 || !DANGER(mm.fault)) return false; /* только у стажёра и в показе */ m = mm; f = mm.fault; const p = m.points[c.fixPoint(f)].p, b = place(p); if (!b) { m = null; return false; } const g = secondMan(); stand.set(b.x, 0, b.z); from.copy(b.src ?? stand); warned = 0;
       if (!on || pos.distanceTo(c.P.pos) > 16) { pos.copy(from); g.userData.reset(); g.userData.dress(); face = Math.atan2(stand.x - from.x, stand.z - from.z); c.scene.add(g); on = true; way = []; goal.copy(stand); } else send(stand); mode = 'watch'; talk = 0; return true;
     },
-    /* грубая ошибка: стажёра останавливает дважды за наряд и подсказывает, слесаря один раз и без подсказки, мастеру только фраза под руку */
+    /* грубая ошибка: останавливает дважды за наряд и подсказывает, дальше только фраза под руку */
     stop(why, fix) {
-      if (!api.active) return false; const l = c.level(); if (warned >= [2, 1, 0][l]) { api.oops(); return false; } warned++; sig = 2.4; cool = 12; c.say(l ? 'Стой! Проверь порядок работ в наряде' : 'Стой! ' + fix, true, 6); c.note('stop', 'Наблюдающий остановил: ' + why[0].toLowerCase() + why.slice(1), fix); c.whistle(); phrase(); return true;
+      if (!api.active) return false; if (warned >= 2) { api.oops(); return false; } warned++; sig = 2.4; cool = 12; c.say('Стой! ' + fix, true, 6); c.note('stop', 'Наблюдающий остановил: ' + why[0].toLowerCase() + why.slice(1), fix); c.whistle(); phrase(); return true;
     },
     /* любая ошибка на глазах у наблюдающего */
     oops() { if (!api.active || cool > 0 || pos.distanceTo(c.P.pos) > 14) return; cool = 12; phrase(); },
     /* обед: наблюдающий идёт в бытовку от своего места или от курилки */
-    lunch() { const g = secondMan(); if (!on) { pos.copy(c.spot.p); g.userData.reset(); g.userData.dress(); face = c.spot.a; c.scene.add(g); on = true; } mode = 'lunch'; send(c.door); },
+    lunch() { if (c.level() > 0) return; const g = secondMan(); if (!on) { pos.copy(c.spot.p); g.userData.reset(); g.userData.dress(); face = c.spot.a; c.scene.add(g); on = true; } mode = 'lunch'; send(c.door); },
     back() { if (on && mode !== 'watch') { mode = 'gone'; } },
     reset() { if (on) { c.scene.remove(man); man.userData.cig.visible = false; } on = false; mode = ''; m = f = null; way = []; breaks = 0; cool = 0; },
     step(dt, t) {

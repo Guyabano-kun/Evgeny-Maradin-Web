@@ -717,7 +717,7 @@ for i, n in enumerate(NOTES):
 NOTES_SECTION = (f'<section class="section" id="notes"><div class="container"><div class="section-head"><div><p class="eyebrow">Notes</p><h2>Short notes to keep.</h2></div>'
                  f'<p>Checklists and field notes for concept and Pre-FEED work. Short, practical, not tied to the news.</p></div>'
                  f'<div class="agrid">{"".join(note_card(n) for n in NOTES)}</div></div></section>') if NOTES else ""
-TOPICS = [("latest", "Latest")] + ([("notes", "Notes")] if NOTES else []) + [
+TOPICS = [("demo", "3D demonstrator"), ("latest", "Latest")] + ([("notes", "Notes")] if NOTES else []) + [
     ("production", "Production data"), ("models", "Interactive models"), ("frameworks", "Frameworks"), ("regional", "Regional analysis")]
 TOPIC_NAV = ('<nav class="topics" aria-label="Insights sections">'
              + "".join(f'<a href="#{a}">{t}</a>' for a, t in TOPICS) + "</nav>")
@@ -733,7 +733,8 @@ if os.path.exists(_pn):
 page("insights", "Insights", "Frameworks, interactive models and regional analysis on FEL, brownfield and upstream development.",
      f'''<section class="hero small"><div class="container"><p class="eyebrow">Insights</p><h1 class="page">From project experience<br>to reusable engineering logic.</h1>
 <p class="lead">Frameworks, interactive models and regional analysis. Mostly MENA, always through the lens of early-phase decisions.</p>{TOPIC_NAV}</div></section>
-<section class="section" id="latest" style="border-top:0;padding-top:20px"><div class="container"><div class="section-head"><div><p class="eyebrow">Latest</p><h2>Most recent analysis.</h2></div></div><div class="agrid two">{art_card(ORDER[0])}{art_card(ORDER[1])}</div></div></section>
+<section class="section" id="demo" style="border-top:0;padding-top:20px"><div class="container"><div class="section-head"><div><p class="eyebrow">3D demonstrator</p><h2>Run a shift on the field.</h2></div><p>Accept the work order, isolate, repair, restart, and watch the process respond. Runs in the browser on a computer or a phone.</p></div><div class="agrid one">{"".join(model_card(m) for m in MODELS if m.get("demo"))}</div></div></section>
+<section class="section" id="latest"><div class="container"><div class="section-head"><div><p class="eyebrow">Latest</p><h2>Most recent analysis.</h2></div></div><div class="agrid two">{art_card(ORDER[0])}{art_card(ORDER[1])}</div></div></section>
 {NOTES_SECTION}
 <section class="section" id="production"><div class="container"><div class="section-head"><div><p class="eyebrow">Production data</p><h2>Who is producing, month by month.</h2></div><p>Crude oil production by country, refreshed monthly. Top producers shown, the rest summed. Filter by period and region; click countries in the table to compare your own selection.</p></div>
 <div class="prod" id="prod"><div class="prod-bar"><div class="prod-period" role="group" aria-label="Period"></div>
@@ -743,7 +744,7 @@ page("insights", "Insights", "Frameworks, interactive models and regional analys
 <div class="prod-scroll"><table class="prod-table"><thead><tr><th>#</th><th>Country</th><th>Region</th><th>Latest month</th><th>Last 12 m avg</th><th>vs prior 12 m</th></tr></thead><tbody></tbody></table></div></details>
 <p class="prod-src"></p></div></div></section>
 <script src="/production.js?v={PJ_V}" defer></script>
-<section class="section" id="models"><div class="container"><div class="section-head"><div><p class="eyebrow">Interactive models</p><h2>Move the levers.</h2></div><p>Move the inputs and watch the binding constraint migrate. Open any model to use it full screen.</p></div><div class="agrid two">{"".join(model_card(m) for m in MODELS)}</div></div></section>
+<section class="section" id="models"><div class="container"><div class="section-head"><div><p class="eyebrow">Interactive models</p><h2>Move the levers.</h2></div><p>Move the inputs and watch the binding constraint migrate. Open any model to use it full screen.</p></div><div class="agrid two">{"".join(model_card(m) for m in sorted(MODELS, key=lambda m: not m.get("demo")))}</div></div></section>
 <section class="section" id="frameworks"><div class="container"><div class="section-head"><div><p class="eyebrow">Frameworks</p><h2>How I approach front-end decisions.</h2></div></div>{art_grid([k for k in FRAMEWORK_KEYS])}</div></section>
 <section class="section" id="regional"><div class="container"><div class="section-head"><div><p class="eyebrow">Regional analysis</p><h2>Reading the news as an early-phase engineer.</h2></div><p>Public deals and announcements, and the front-end questions behind them.</p></div>{art_grid([k for k in regional if k not in ORDER[:2]])}</div></section>''',
      "/insights/")
@@ -904,7 +905,7 @@ page("", "", "Lead Project Engineer for FEL1–FEL2, Pre-FEED and brownfield dev
 <p class="lead">Lead Project Engineer for FEL1–FEL2, Pre-FEED, FEED and brownfield development, through FID to construction start. Also hands-on commissioning, operations and maintenance.</p>
 <div class="roles"><span>Roles I take on</span><ul>{"".join(f"<li>{r}</li>" for r in ROLES)}</ul></div>
 <p class="avail"><b>Seeking a full-time role:</b> permanent, contract or rotational · ready to relocate (Middle East, Africa, Southeast Asia, Central Asia) or work remotely · available immediately · based in the Philippines</p>
-<div class="actions"><a class="button primary" href="/cases/">View cases</a><a class="button secondary" href="/docs/evgeny-maradin-cv.pdf" target="_blank" rel="noopener">Download CV (PDF)</a><a class="button secondary hide-sm" href="/advisory/">Advisory</a><a class="button secondary hide-sm" href="{LI}" target="_blank" rel="noopener">LinkedIn ↗</a></div></div>
+<div class="actions"><a class="button primary" href="/cases/">View cases</a><a class="button secondary" href="/docs/evgeny-maradin-cv.pdf" target="_blank" rel="noopener">Download CV (PDF)</a><a class="button secondary" href="/insights/models/oilfield-shift/">3D demo</a><a class="button secondary hide-sm" href="/advisory/">Advisory</a><a class="button secondary hide-sm" href="{LI}" target="_blank" rel="noopener">LinkedIn ↗</a></div></div>
 <aside class="hero-side"><img class="portrait" src="/img/evgeny-maradin.webp" alt="Evgeny Maradin" width="640" height="800"><div class="metrics"><div><b>2</b><span>sides: operator &amp; contractor</span></div><div><b>50+</b><span>projects &amp; studies</span></div><div><b>$300M+</b><span>project scale</span></div><div><b>57%</b><span>portfolio CAPEX reduction</span></div></div></aside></div></section>
 <section class="trust"><div class="container trust-row"><div><span>Both sides of the table · mostly operator</span><b>Salym Petroleum · Gazprom Neft · Rosneft</b></div><div><span>Contractors overseen</span><b>KBR (Granherne) · design institutes</b></div><div><span>Expert network</span><b>GLG</b></div></div></section>
 <section class="statement"><div class="container narrow"><p>Project value is often determined long before detailed engineering starts. The critical work is making assumptions visible, integrating disciplines, testing options and creating a decision that can survive the transition into execution.</p></div></section>

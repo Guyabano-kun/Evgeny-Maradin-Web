@@ -5,7 +5,7 @@ h1,h2,h3,button,.row b,#act,#inv,.mk b{font-family:"Sofia Sans Condensed","Arial
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #vig,#hurt,#frost{position:fixed;inset:0;pointer-events:none}#vig{background:radial-gradient(ellipse at center,transparent 60%,rgba(8,10,14,.26))}
 #hurt{background:radial-gradient(ellipse at center,transparent 35%,rgba(190,20,10,.75));opacity:0}#frost{background:radial-gradient(ellipse at center,transparent 48%,rgba(225,238,250,.85));opacity:0}
-#hud,#touch{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+#hud,#touch{position:fixed;inset:env(safe-area-inset-top) calc(env(safe-area-inset-right)*var(--sa,1)) env(safe-area-inset-bottom) calc(env(safe-area-inset-left)*var(--sa,1));pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .bar{height:7px;background:rgba(0,0,0,.45);border-radius:2px;position:relative;overflow:hidden;flex:1}.bar i{display:block;height:100%;width:100%;background:var(--w);transform-origin:0 0}
 .bar u{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
 #stat{position:absolute;left:16px;top:14px;width:212px}.row{display:flex;justify-content:space-between;align-items:baseline}.row b{font-size:32px;line-height:1.1}.row.s{font-size:14px;margin-top:3px}
@@ -77,3 +77,8 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;p
 #note{margin:12px 0 0;max-width:68ch;font-size:15px;line-height:1.4}#olog .note{border-top:1px solid #c9c4b4;padding-top:8px;margin:10px 0 0;font-size:14px;line-height:1.4;color:#4a4a44;max-width:70ch}
 #rad{border-left:4px solid #f0b43a;text-align:left;font-weight:500}#gpu{position:fixed;inset:0;z-index:50;display:grid;place-content:center;padding:24px;text-align:center;background:#14181b;color:#fff;font-size:22px;font-weight:600}
 .mk.up b{font-size:14px;padding:2px 7px;white-space:nowrap}
+/* телефон: наряд в две строки, рация одной плотной полосой, центр кадра свободен */
+@media(max-width:900px),(max-height:520px){#permit h3{font-size:14px!important;font-weight:700;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:74px}#permit li.n{font-size:16px;line-height:1.15}#permit small{position:absolute;right:10px;top:7px;margin:0;font-size:12px}
+ #rad,#msg{font-size:13.5px;line-height:1.22;padding:5px 9px;font-weight:600}#rad{background:rgba(14,17,19,.84);border-left-width:3px}#rad.bad{background:rgba(140,24,15,.92)}#radw{display:inline;opacity:1;color:#f7c45c}#radw::after{content:": "}#act{font-size:18px;gap:5px 9px}#pv{font-size:13px}.mk b{font-size:15px;padding:2px 7px}.mk>div{font-size:12px}.mk.go b{font-size:14px;max-width:150px}}
+@media(max-height:520px) and (min-width:600px){#rad,#msg{width:max-content;max-width:calc(100% - 400px)}#act{bottom:10px;max-width:calc(100% - 420px);padding:5px 10px;background:rgba(14,17,19,.5);border-radius:3px}#inv{bottom:auto;top:154px;left:12px;transform:none;font-size:13px}#temps{top:calc(var(--st,138px) + 34px)}}
+@media(max-width:600px) and (orientation:portrait){#act{padding:5px 10px;background:rgba(14,17,19,.5);border-radius:3px;max-width:62vw;left:36%;bottom:36%}}
