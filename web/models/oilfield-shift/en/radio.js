@@ -57,6 +57,7 @@ export const LINES = {
   acc: "Well, that's done it. We've got an incident. Fix it now, you can write the report later.",
   late: "Are you asleep out there? It won't hold much longer. Get moving!",
   hurt: "Still alive? Get to first aid, and don't do that again.",
+  spark_ok: "One-Eight is done, the unit is pumping again. At least somebody around here is authorised.",
   lunch: "Lunch! Get over to the crew cabin before the soup gets cold.",
   half: "Three hours to go. Don't get comfortable.",
   weld: "The welding crew needs a hand. The permit's at the welding station. Check it against the site, don't take their word for it.",
@@ -154,13 +155,13 @@ export const WATCH = {
   w1: "Did you think that through?", w2: "Are you sure? That's not how we taught you.", w3: "Want to think about it once more?", w4: "Will I have to redo your work again?",
   smoke: "I'm off for a smoke. Don't blow the place up while I'm gone.",
 };
-const NOVICE = { pack: 'gas', flange: 'gas', rod: 'gas', esd: 'trip', noexp: 'trip', cold: 'trip', start_ny: 'start', demo: 'start' };
+const NOVICE = { pack: 'gas', flange: 'gas', rod: 'gas', esd: 'trip', noexp: 'trip', cold: 'trip', start_ny: 'start', demo: 'start', spark_ok: '' };
 const DISP = "Two-Three, dispatcher", ME = "One-Seven, you", MAN = "Safety watch", NOW = { fire: 1, acc: 1 }; 
 export const line = (k, n = '') => LINES[k].replace('#', n);
 export function makeRadio(c) { 
   let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0; const buf = new Map();
   
-  const load = () => pack ??= fetch('assets/voice4/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
+  const load = () => pack ??= fetch('assets/voice5/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
   const get = f => {
     if (!buf.has(f)) { buf.set(f, load().then(p => p ?? load()).then(p => { const e = p.i[f]; return new Promise((y, n) => c.ac().decodeAudioData(p.b.slice(p.o + e[0], p.o + e[0] + e[1]), y, n)); }).catch(() => { buf.delete(f); return null; })); if (buf.size > 16) buf.delete(buf.keys().next().value); }
     return buf.get(f);
@@ -192,6 +193,8 @@ export function makeRadio(c) {
     call(k, { n = '', bad = false, pr = bad ? 2 : 1, ok, ans, life = ok ? 1e9 : bad ? 60 : 25 } = {}) { const l = c.level(), t = { ...he(k + (n ? '-' + n : ''), line(k, n)), bad }; R.talk(NOW[k] ? [t, ...mine(k)] : [{ ...calling(ans ? 3 : 1), bad }, ans ? me(ans, PROTO[ans]) : me('a' + l, PROTO['a' + l]), t, ...mine(k)], NOW[k] ? 3 : pr, ok, life); },
     
     refuse(k, cb) { const l = c.level(); R.talk([{ ...calling(1), bad: true }, me('a' + l, PROTO['a' + l]), { ...he(k, LINES[k]), bad: true }, me('me18', PROTO.me18), { ...he('b18', PROTO.b18), cb }], 2, undefined, 1e9); },
+    
+    askSpark(cb) { const b = 'b' + nb++ % 3; R.talk([me('mecall', PROTO.mecall), he(b, PROTO[b]), me('me18', PROTO.me18), { ...he('b18', PROTO.b18), cb }], 2, undefined, 1e9); },
     
     report(r, k, { pr = 2, ok, life = ok ? 60 : 30 } = {}) { const l = c.level(), b = 'b' + nb++ % 3; R.talk([me('mecall', PROTO.mecall), he(b, PROTO[b]), me('me' + l + '-' + r, REPLY[l][r]), he(k, LINES[k])], pr, ok, life); },
     tick(dt) {

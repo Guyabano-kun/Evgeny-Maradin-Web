@@ -72,24 +72,26 @@ export function makeCrew(c) {
 }
 
 export function makeSpark(c) {
-  const SEQ = [['panel', 4, s => { s.lock = 1; s.run = 0; }], ['bus', 4, s => { s.verified = 1; }], ['gnd', 4, s => { s.gnd = 1; }], ['fuse', 7, s => { s.fixed = 1; }], ['gnd', 3, s => { s.gnd = 0; }], ['panel', 3, s => { s.lock = s.verified = 0; s.run = 1; }]], GATE = V(1.6, 0, 47);
+  const off = ['panel', 4, s => { s.lock = 1; s.run = 0; }], start = ['panel', 3, s => { s.lock = s.verified = 0; s.run = 1; }], JOB = {
+    fuse: [off, ['bus', 4, s => { s.verified = 1; }], ['gnd', 4, s => { s.gnd = 1; }], ['fuse', 7, s => { s.fixed = 1; }], ['gnd', 3, s => { s.gnd = 0; }], start],
+    phase: [off, ['motor', 4, s => { s.verified = 1; }], ['motor', 8, s => { s.fixed = 1; }], start] }, GATE = V(1.6, 0, 47); let SEQ = JOB.fuse;
   let m = null, g = null, mode = '', wait = 0, i = 0, busy = 0, way = [], face = Math.PI, vel = 0, y = 0; const pos = V(), goal = V();
-  const send = p => { way = c.route(pos, p); goal.copy(way.shift()); }, at = k => { const p = m.points[k].p; return V(p.x, 0, p.z + .74); };
+  const send = p => { way = c.route(pos, p); goal.copy(way.shift()); }, at = k => { const p = m.points[k].p; if (m.kind === 'ktp') return V(p.x, 0, p.z + .74); let b = null; for (const r of [.78, .95, 1.15]) for (let q = 0; q < 16; q++) { const x = p.x + Math.sin(q * .3927) * r, z = p.z + Math.cos(q * .3927) * r, n = V(x, 0, z); c.collide(n, 0); if (Math.hypot(n.x - x, n.z - z) > .03) continue; const s = Math.hypot(x - m.x, z - m.z) - r * 2; if (!b || s > b.s) b = { s, x, z }; } return b ? V(b.x, 0, b.z) : V(p.x, 0, p.z + .8); };
   const api = {
     get active() { return !!mode && mode !== 'way'; }, get mode() { return mode; }, get pos() { return pos; },
-    call(mm) { m = mm; mode = 'way'; wait = 9; i = 0; }, reset() { if (g) c.scene.remove(g); mode = ''; m = null; way = []; },
+    call(mm) { m = mm; SEQ = JOB[mm.fault.k]; i = 0; if (mode === 'leave' || mode === 'lunch') { mode = 'walk'; send(at(SEQ[0][0])); } else { mode = 'way'; wait = 9; } }, reset() { if (g) c.scene.remove(g); mode = ''; m = null; way = []; },
     
     lunch() { if (mode) return; third ??= helmet(.05, .19, .62); g = third; pos.copy(GATE); y = 0; g.userData.reset(); g.userData.dress(); c.scene.add(g); mode = 'lunch'; send(c.door); },
     step(dt, t) {
-      if (!mode) return; if (mode === 'lunch') { if (Math.hypot(pos.x - c.door.x, pos.z - c.door.z) < .3) return api.reset(); } else if (mode !== 'leave' && m.fault?.k !== 'fuse') return api.reset();
+      if (!mode) return; if (mode === 'lunch') { if (Math.hypot(pos.x - c.door.x, pos.z - c.door.z) < .3) return api.reset(); } else if (mode !== 'leave' && !m.fault?.crew) return api.reset();
       if (mode === 'way') { if ((wait -= dt) > 0) return; third ??= helmet(.05, .19, .62); g = third; pos.copy(GATE); g.userData.reset(); g.userData.dress(); c.scene.add(g); face = Math.PI; mode = 'walk'; send(at(SEQ[0][0])); }
       const d = V(goal.x - pos.x, 0, goal.z - pos.z); let L = d.length(); if (L < .25 && way.length) { goal.copy(way.shift()); d.set(goal.x - pos.x, 0, goal.z - pos.z); L = d.length(); }
       if (mode === 'walk' && !way.length && L < .07) { mode = 'work'; busy = SEQ[i][1]; }
       if (mode === 'work' && (busy -= dt) <= 0) { SEQ[i][2](m.s); c.clank(); if (++i < SEQ.length) { mode = 'walk'; send(at(SEQ[i][0])); } else { mode = 'leave'; send(GATE); } }
       if (mode === 'leave' && pos.z > 45.5) return api.reset();
-      const go = mode !== 'work' && L > .06, last = !way.length; vel += ((go ? Math.min(1.75, last ? .3 + L * 2 : 9) : 0) - vel) * Math.min(1, dt * 6); if (go) pos.addScaledVector(d.normalize(), Math.min(L, vel * dt)); y += (c.floor(pos.x, pos.z) - y) * Math.min(1, dt * 10);
-      const want = go ? Math.atan2(d.x, d.z) : Math.PI, df = wrap(want - face); face += Math.max(-dt * 5, Math.min(dt * 5, df * Math.min(1, dt * 7))); const far = pos.distanceTo(c.cam.position) > 55; g.visible = !far; if (far) return;
-      const p = mode === 'work' ? m.points[SEQ[i][0]].p : null; g.position.set(pos.x, y, pos.z); g.rotation.y = face; g.userData.dress(); g.userData.update(dt, t + 8.1, { pos: g.position, face, yaw: face, pitch: 0, ground: true, go, vy: 0, fp: false, exert: 0, cold: c.cold(), work: p ? { type: SEQ[i][0] === 'fuse' ? 'both' : SEQ[i][0] === 'bus' ? 'probe' : 'touch', p, k: .5 + Math.sin(t * 2) * .3, near: 1 } : null, near: !!p, look: p, carry: null, aim: false, talk: 0, floor: (x, z) => c.floor(x, z), wind: 1 });
+      const go = mode !== 'work' && L > .06, last = !way.length; vel += ((go ? Math.min(way.length > 1 || L > 8 ? 2.5 : 1.75, last ? .3 + L * 2 : 9) : 0) - vel) * Math.min(1, dt * 6); if (go) pos.addScaledVector(d.normalize(), Math.min(L, vel * dt)); y += (c.floor(pos.x, pos.z) - y) * Math.min(1, dt * 10);
+      const wp_ = mode === 'work' ? m.points[SEQ[i][0]].p : null, want = go ? Math.atan2(d.x, d.z) : wp_ ? Math.atan2(wp_.x - pos.x, wp_.z - pos.z) : Math.PI, df = wrap(want - face); face += Math.max(-dt * 5, Math.min(dt * 5, df * Math.min(1, dt * 7))); const far = pos.distanceTo(c.cam.position) > 55; g.visible = !far; if (far) return;
+      const p = mode === 'work' ? m.points[SEQ[i][0]].p : null; g.position.set(pos.x, y, pos.z); g.rotation.y = face; g.userData.dress(); g.userData.update(dt, t + 8.1, { pos: g.position, face, yaw: face, pitch: 0, ground: true, go, vy: 0, fp: false, exert: 0, cold: c.cold(), work: p ? { type: SEQ[i][1] > 6 ? 'both' : /bus|motor/.test(SEQ[i][0]) ? 'probe' : 'touch', p, k: .5 + Math.sin(t * 2) * .3, near: 1 } : null, near: !!p, look: p, carry: null, aim: false, talk: 0, floor: (x, z) => c.floor(x, z), wind: 1 });
     },
   }; return api;
 }
