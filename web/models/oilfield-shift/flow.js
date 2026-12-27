@@ -5,13 +5,13 @@ export const PM = .8; // показанию манометра 1 соответ�
 const WELL = 30, SEP = 130, TANK = 860, EA = 60; // т/ч куста (на схеме один станок) и сепаратора, тонн в полном РВС и в ЕА-1
 /* Уставки, МПа, °C, доли уровня, секунды. Порядок слоёв: регулятор 0,62 → автосброс 0,74 → останов скважин 0,90 → предохранительный клапан 1,00.
    Останов обязан сработать раньше клапана. Те же числа показывает таблица защит, см. F.table */
-export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 6, comp: 3, low: .11, hot: 100 };
+export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, seat: .9, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 6, comp: 3, low: .11, hot: 100 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), r0 = v => String(Math.round(v)), r1 = v => v.toFixed(1).replace('.', ','), r2 = v => v.toFixed(2).replace('.', ',');
 
 export function makeFlow(machines) {
   const all = k => machines.filter(m => m.kind === k), one = k => all(k)[0], F = { ev: [] };
   F.reset = winter => {
-    Object.assign(F, { way: undefined, winter, qw: 90, qo: 90, qe: 95, pm: .65, esd: false, ea: .08, L: [.45, .72], Tt: winter ? 48 : 54, To: 60, gas: 1, flared: 0, recv: 0, del: 1, dry: false, quiet: 2, pd: 2.4, sold: 0, route: null, ev: [], hits: {} });
+    Object.assign(F, { way: undefined, winter, qw: 90, qo: 90, qe: 95, pm: .65, esd: false, ea: .08, L: [.45, .72], Tt: winter ? 48 : 54, To: 60, gas: 1, relief: 0, flared: 0, recv: 0, del: 1, dry: false, quiet: 2, pd: 2.4, sold: 0, route: null, ev: [], hits: {} });
     for (const m of machines) m.f = { q: 0, T: m.kind === 'heat' ? (inService(m) ? 60 : winter ? 5 : 32) : 0, over: 0, p: 0 };
   };
   const tell = (t, bad = false, how, k) => { if (F.quiet <= 0) F.ev.push([t, bad, how, k]); }, hit = k => { F.hits[k] = (F.hits[k] ?? 0) + 1; };
@@ -35,7 +35,7 @@ export function makeFlow(machines) {
     F.ea = clamp(F.ea + (qw * toEa - ret) * h / EA, 0, 1);
     const mean = takes.length ? takes.reduce((a, m) => a + m.s.p * PM, 0) / takes.length : .2;
     const hf = comp.s.v.hf, auto = comp.s.auto; F.pm = blocked ? Math.min(SET.psv, F.pm + dt * (.008 + .036 * qw / 90)) : damp(F.pm, mean + .02 + .02 * qw / 90, 1.1, dt);
-    if (F.pm > SET.esd && !F.esd) { F.esd = true; hit('esd'); F.ev.push([(blocked ? 'Гребёнка закрыта' : 'Газу некуда идти') + ', давление ' + r2(F.pm) + ' МПа. Защита остановила скважины', true, blocked ? 'Сначала открыть вход резервного сепаратора, потом закрывать рабочий' : 'Держать открытым выход газа, а при остановке компрессора открыть сброс на факел', 'esd']); } else if (F.esd && F.pm < SET.back && !blocked) { F.esd = false; tell('Поток принят, скважины снова в работе'); }
+    if (F.pm > SET.esd && !F.esd) { F.esd = true; hit('esd'); for (const m of wells) if (m.s.run && !m.s.lock) { m.s.run = 0; m.s.esd = 1; } /* станки встают по-настоящему и сами обратно не пускаются */ F.ev.push([(blocked ? 'Гребёнка закрыта' : 'Газу некуда идти') + ', давление ' + r2(F.pm) + ' МПа. Защита остановила скважины', true, blocked ? 'Сначала открыть вход резервного сепаратора, потом закрывать рабочий' : 'Держать открытым выход газа, а при остановке компрессора открыть сброс на факел', 'esd']); } else if (F.esd && F.pm < SET.back && !blocked) { F.esd = false; if (wells.some(m => m.s.esd)) tell('Давление упало до ' + r2(F.pm) + ' МПа, защита снята. Осмотрите станки и пустите каждый со щита'); } for (const m of wells) { m.s.hold = F.esd ? F.pm : 0; if (m.s.run) m.s.esd = 0; }
 
     /* сепараторы: давление держит регулятор газа, уровень — регулятор уровня */
     const kRun = powered(comp) && comp.s.v.vin && comp.s.v.vout, kOn = kRun && !hf, out_ = hf ? SET.hand : kOn ? SET.gas : auto ? SET.auto : 0; /* куда уходит газ: ручной сброс, компрессор, автоматический сброс; 0 — некуда, давление растёт, пока идёт поток */
@@ -43,12 +43,14 @@ export function makeFlow(machines) {
     const openT = [tank.s.v.t1, tank.s.v.t2], drain = openT[0] || openT[1]; let qo = 0;
     for (const m of seps) {
       const s = m.s, v = s.v, i = takes.includes(m) ? qs / takes.length : 0, stuck = m.fault?.k === 'lcv' && !s.fixed; m.f.q = damp(m.f.q, i, 2.2, dt);
-      const p = v.gas && out_ ? out_ + (i ? 0 : -.02) : v.vin || v.gas ? Math.min(SET.psv + .02, s.p * PM + (i > 1 ? .045 * i / 90 : 0)) : v.vout ? .3 : s.p * PM; m.f.pt = p / PM; if (i > 1 && s.p * PM > SET.psv - .02 && !m.f.psv) { m.f.psv = 1; hit('psv'); F.ev.push([m.id + ': газу некуда идти, сработал предохранительный клапан', true, 'Не закрывать выход газа у работающего сепаратора', 'psv']); } if (s.p * PM < SET.auto + .04) m.f.psv = 0;
+      const p = v.gas && out_ ? out_ + (i ? 0 : -.02) : v.vin || v.gas ? s.p * PM + (i > 1 ? .045 * i / 90 : 0) : v.vout ? .3 : s.p * PM; m.f.pt = (m.f.psv ? SET.seat - .05 : Math.min(SET.psv + .04, p)) / PM; m.f.psvT = (m.f.psvT ?? 99) + dt;
+      /* клапан открывается на уставке, сбрасывает газ на факел и садится на 0,90; пока газу некуда идти, он будет открываться снова */
+      if (s.p * PM >= SET.psv && !m.f.psv) { m.f.psv = 1; hit('psv'); if (m.f.psvT > 25) { m.f.psvT = 0; F.ev.push([m.id + ': ' + r2(s.p * PM) + ' МПа, открылся предохранительный клапан, газ идёт на факел', true, 'Не закрывать выход газа у работающего сепаратора', 'psv']); } } else if (m.f.psv && s.p * PM < SET.seat) m.f.psv = 0;
       const path = v.vout && drain && (v.byp || v.lb1 && v.lb2 && !stuck), auto = v.lb1 && v.lb2 && !stuck; let out = 0;
       if (path) out = clamp(auto && v.byp ? m.f.q + 60 * (s.lvl - .1) : auto ? m.f.q + 160 * (s.lvl - .5) : m.f.q + 120 * (s.lvl - .35), 0, SEP); if (s.lvl < .03) out = Math.min(out, m.f.q);
       if (!(stuck && !v.byp && v.vin)) s.lvl = clamp(s.lvl + (m.f.q - out) / 90 * dt * .035, 0, 1); // при заклиненном регуляторе уровень ведёт сама неисправность
       m.f.out = path ? out : stuck && v.vout ? m.f.q * .5 : 0; qo += m.f.out;
-      if (s.lvl > SET.hi && !m.f.hi && v.vin && !stuck) { m.f.hi = 1; hit('hi'); F.ev.push([m.id + ': уровень 93 %, вход закрывается защитой', true, 'Не закрывать выход нефти у работающего сепаратора', 'hi']); } else if (s.lvl < .8) m.f.hi = 0; if (auto && v.byp && s.lvl < .2 && m.f.q > 5 && !m.f.lo) { m.f.lo = 1; tell(m.id + ': байпас открыт при исправном регуляторе, уровень падает', true); } else if (s.lvl > .3) m.f.lo = 0;
+      if (s.lvl > SET.hi && v.vin && !stuck) { v.vin = 0; m.f.hi = 1; hit('hi'); F.ev.push([m.id + ': уровень 93 %, защита закрыла вход. Дайте уровню упасть, потом открывайте', true, 'Не закрывать выход нефти у работающего сепаратора', 'hi']); } else if (s.lvl < .8) m.f.hi = 0; if (auto && v.byp && s.lvl < .2 && m.f.q > 5 && !m.f.lo) { m.f.lo = 1; tell(m.id + ': байпас открыт при исправном регуляторе, уровень падает', true); } else if (s.lvl > .3) m.f.lo = 0;
     }
     F.qo = qo;
 
@@ -70,6 +72,7 @@ export function makeFlow(machines) {
     F.qe = damp(F.qe, cap, 1.8, dt); /* сеть: 2,0 МПа подпора и трение; один насос 2,4 МПа, два вместе 2,7, на закрытую задвижку каждый даёт 2,9 */ F.pd = damp(F.pd, work.length ? 2 + .4 * (F.qe / 95) ** 2 + (1 - visc) * .25 : 2, 1.2, dt); F.L[F.del] = Math.max(.02, F.L[F.del] - F.qe * h / TANK); F.sold += F.qe * h;
 
     /* газ */
+    const rel = seps.some(m => m.f.psv); F.relief = damp(F.relief, rel ? 1 : 0, rel ? 4 : 1.2, dt); F.flared += F.relief * 90 * .12 * h;
     F.gas = damp(F.gas, kOn ? 1 : 0, 1, dt); F.flared += (1 - F.gas) * qw * .12 * h; comp.f.q = kOn ? qw * .12 : 0; comp.f.p = kOn ? 3.6 : comp.s.p * PM;
     const way = hf ? 'hf' : kOn ? 'k' : auto ? 'auto' : 'psv'; if (way !== F.way && F.way !== undefined) { if (way === 'auto') hit('auto'); tell({ hf: 'Весь газ сброшен на факел вручную, компрессор на рециркуляции', k: 'Компрессор принял газ, давление в сепараторах 0,62 МПа', auto: 'Компрессор стоит: автоматика сбросила газ на факел, давление в сепараторах 0,74 МПа', psv: 'Компрессор стоит, автосброс выключен: давление растёт, при 0,90 МПа защита остановит скважины' }[way], way !== 'k' && way !== 'hf', way === 'psv' ? 'Держать автосброс включённым или сразу открыть сброс на факел' : undefined, way); } F.way = way;
 
@@ -91,7 +94,7 @@ export function makeFlow(machines) {
     return [
       ['Давление газа в сепараторах', r2(p.s.p * PM) + ' МПа', r2(SET.auto) + ' МПа', comp.s.auto ? 'Газ автоматически уходит на факел' : 'Автосброс выключен, открыть сброс вручную', st(p.s.p * PM, SET.auto - .03, SET.psv), n('auto')],
       ['Давление в гребёнке', r2(F.pm) + ' МПа', r2(SET.esd) + ' МПа', 'Останов всех скважин', F.esd ? 'trip' : st(F.pm, SET.back, SET.esd), n('esd')],
-      ['Давление в сепараторе, клапан', p.id + ' ' + r2(p.s.p * PM) + ' МПа', r2(SET.psv) + ' МПа', 'Предохранительный клапан открывается на факел', st(p.s.p * PM, SET.esd, SET.psv - .02), n('psv')],
+      ['Давление в сепараторе, клапан', p.id + ' ' + r2(p.s.p * PM) + ' МПа', r2(SET.psv) + ' МПа', 'Предохранительный клапан открывается на факел', st(p.s.p * PM, SET.esd, SET.psv), n('psv')],
       ['Уровень в сепараторе', l.id + ' ' + r0(l.s.lvl * 100) + ' %', r0(SET.hi * 100) + ' %', 'Закрывается вход в сепаратор', st(l.s.lvl, .8, SET.hi), n('hi')],
       ['Температура змеевика печи', h.id + ' ' + r0(h.f.T) + ' °C', SET.coil + ' °C', 'Печь гаснет, топливный газ отсечён', st(h.f.T, SET.coil - 15, SET.coil), n('coil')],
       ['Выкидная линия скважины закрыта', run(wells), SET.line + ' с', 'Останов станка-качалки', off(wells, m => !(m.s.v.v1 && m.s.v.v2 && m.s.v.bop)), n('line')],

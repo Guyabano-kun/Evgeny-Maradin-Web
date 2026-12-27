@@ -93,6 +93,7 @@ export function startCheck(m) {
   if (f && !s.fixed && (f.trip || f.k === 'fuse')) return { t: 'Защита снова сработала: неисправность не устранена' };
   if (f?.k === 'hot' && s.temp >= 70) return { t: `Ещё ${Math.round(s.temp)} °C. Дайте остыть ниже 70 °C` };
   if (s.brk) return { t: 'Тормоз затянут: сгорит ремень. Отпустите тормоз' };
+  if (s.hold) return { t: 'Защита не снята: в гребёнке ' + s.hold.toFixed(2).replace('.', ',') + ' МПа. Сначала откройте путь потоку' };
   if (m.kind === 'well') { if (!v.bop) return { t: 'Превентор закрыт: шток порвёт плашки. Откройте его' }; if (!v.v1 || !v.v2) return { t: 'Выкидная линия закрыта: давление сорвёт сальник. Откройте задвижки до пуска' }; }
   if (m.kind === 'pump' && !v.vin) return { t: 'Приём закрыт: насос сорвёт подачу и пойдёт всухую. Сначала откройте приём' };
   if (m.kind === 'pump' && v.vout) return { t: 'Выкид открыт: двигатель уйдёт в перегрузку, насос не наберёт давление и встанет. Закройте выкид, потом пускайте' };
@@ -119,7 +120,7 @@ export function idle(m) {
   if (m.fault || m.fire > 0) return null; const s = m.s, v = s.v, L = k => m.points[k].label.toLowerCase(), o = (k, t = 'Открыть: ' + L(k)) => ({ k, t }), c = k => o(k, 'Закрыть: ' + L(k)), st = s.lock || !s.run ? o('panel', s.lock ? START : 'Пустить') : null, g = !s.grd ? o('guard', 'Вернуть ограждение на место') : null;
   const p = m.peer; if (p) { if (m.kind === 'sep' && v.ea && (inService(m) || inService(p))) return c('ea'); if (inService(p) && !inService(m)) return g ?? (m.kind === 'heat' && v.fuel && !s.flame ? o('fuel', 'Закрыть топливный газ') : null); if (!inService(m) && can(p) && p.pri < m.pri) return null; }
   switch (m.kind) {
-    case 'well': return g ?? (v.eq ? c('eq') : !v.bop ? o('bop') : !v.v2 ? o('v2') : !v.v1 ? o('v1') : s.brk && st ? o('brake', 'Отпустить тормоз') : st);
+    case 'well': return s.hold ? null : g ?? (v.eq ? c('eq') : !v.bop ? o('bop') : !v.v2 ? o('v2') : !v.v1 ? o('v1') : s.brk && st ? o('brake', 'Отпустить тормоз') : st);
     case 'pump': { const k = nextStart(m); return g ?? (k ? { k, t: k === 'panel' && s.lock ? START : startT(m) } : null); }
     case 'comp': return !v.vin ? o('vin') : !v.vout ? o('vout') : st;
     case 'sep': return !v.gas ? o('gas') : !v.vout ? o('vout') : !v.lb2 ? o('lb2') : !v.lb1 ? o('lb1') : !v.vin ? o('vin') : v.byp ? c('byp') : v.ea ? c('ea') : null;

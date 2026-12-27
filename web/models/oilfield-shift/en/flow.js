@@ -5,13 +5,13 @@ import { PUMP, can, inService, sepOpen } from './jobs.js';
 export const PM = .8; 
 const WELL = 30, SEP = 130, TANK = 860, EA = 60; 
 
-export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 6, comp: 3, low: .11, hot: 100 };
+export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, seat: .9, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 6, comp: 3, low: .11, hot: 100 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), r0 = v => String(Math.round(v)), r1 = v => v.toFixed(1), r2 = v => v.toFixed(2);
 
 export function makeFlow(machines) {
   const all = k => machines.filter(m => m.kind === k), one = k => all(k)[0], F = { ev: [] };
   F.reset = winter => {
-    Object.assign(F, { way: undefined, winter, qw: 90, qo: 90, qe: 95, pm: .65, esd: false, ea: .08, L: [.45, .72], Tt: winter ? 48 : 54, To: 60, gas: 1, flared: 0, recv: 0, del: 1, dry: false, quiet: 2, pd: 2.4, sold: 0, route: null, ev: [], hits: {} });
+    Object.assign(F, { way: undefined, winter, qw: 90, qo: 90, qe: 95, pm: .65, esd: false, ea: .08, L: [.45, .72], Tt: winter ? 48 : 54, To: 60, gas: 1, relief: 0, flared: 0, recv: 0, del: 1, dry: false, quiet: 2, pd: 2.4, sold: 0, route: null, ev: [], hits: {} });
     for (const m of machines) m.f = { q: 0, T: m.kind === 'heat' ? (inService(m) ? 60 : winter ? 5 : 32) : 0, over: 0, p: 0 };
   };
   const tell = (t, bad = false, how, k) => { if (F.quiet <= 0) F.ev.push([t, bad, how, k]); }, hit = k => { F.hits[k] = (F.hits[k] ?? 0) + 1; };
@@ -35,7 +35,7 @@ export function makeFlow(machines) {
     F.ea = clamp(F.ea + (qw * toEa - ret) * h / EA, 0, 1);
     const mean = takes.length ? takes.reduce((a, m) => a + m.s.p * PM, 0) / takes.length : .2;
     const hf = comp.s.v.hf, auto = comp.s.auto; F.pm = blocked ? Math.min(SET.psv, F.pm + dt * (.008 + .036 * qw / 90)) : damp(F.pm, mean + .02 + .02 * qw / 90, 1.1, dt);
-    if (F.pm > SET.esd && !F.esd) { F.esd = true; hit('esd'); F.ev.push([(blocked ? "Manifold blocked" : "The gas has nowhere to go") + ", pressure " + r2(F.pm) + " MPa. The trip system stopped the wells", true, blocked ? "Open the standby separator inlet first, then close the duty one" : "Keep the gas outlet open, and open the flare line if the compressor stops", 'esd']); } else if (F.esd && F.pm < SET.back && !blocked) { F.esd = false; tell("Flow accepted, the wells are back on line"); }
+    if (F.pm > SET.esd && !F.esd) { F.esd = true; hit('esd'); for (const m of wells) if (m.s.run && !m.s.lock) { m.s.run = 0; m.s.esd = 1; }  F.ev.push([(blocked ? "Manifold blocked" : "The gas has nowhere to go") + ", pressure " + r2(F.pm) + " MPa. The trip system stopped the wells", true, blocked ? "Open the standby separator inlet first, then close the duty one" : "Keep the gas outlet open, and open the flare line if the compressor stops", 'esd']); } else if (F.esd && F.pm < SET.back && !blocked) { F.esd = false; if (wells.some(m => m.s.esd)) tell("Pressure is down to " + r2(F.pm) + " MPa, trip cleared. Check the pumping units and start each one from its panel"); } for (const m of wells) { m.s.hold = F.esd ? F.pm : 0; if (m.s.run) m.s.esd = 0; }
 
     
     const kRun = powered(comp) && comp.s.v.vin && comp.s.v.vout, kOn = kRun && !hf, out_ = hf ? SET.hand : kOn ? SET.gas : auto ? SET.auto : 0; 
@@ -43,12 +43,14 @@ export function makeFlow(machines) {
     const openT = [tank.s.v.t1, tank.s.v.t2], drain = openT[0] || openT[1]; let qo = 0;
     for (const m of seps) {
       const s = m.s, v = s.v, i = takes.includes(m) ? qs / takes.length : 0, stuck = m.fault?.k === 'lcv' && !s.fixed; m.f.q = damp(m.f.q, i, 2.2, dt);
-      const p = v.gas && out_ ? out_ + (i ? 0 : -.02) : v.vin || v.gas ? Math.min(SET.psv + .02, s.p * PM + (i > 1 ? .045 * i / 90 : 0)) : v.vout ? .3 : s.p * PM; m.f.pt = p / PM; if (i > 1 && s.p * PM > SET.psv - .02 && !m.f.psv) { m.f.psv = 1; hit('psv'); F.ev.push([m.id + ": the gas has nowhere to go, the relief valve lifted", true, "Do not close the gas outlet of a separator in service", 'psv']); } if (s.p * PM < SET.auto + .04) m.f.psv = 0;
+      const p = v.gas && out_ ? out_ + (i ? 0 : -.02) : v.vin || v.gas ? s.p * PM + (i > 1 ? .045 * i / 90 : 0) : v.vout ? .3 : s.p * PM; m.f.pt = (m.f.psv ? SET.seat - .05 : Math.min(SET.psv + .04, p)) / PM; m.f.psvT = (m.f.psvT ?? 99) + dt;
+      
+      if (s.p * PM >= SET.psv && !m.f.psv) { m.f.psv = 1; hit('psv'); if (m.f.psvT > 25) { m.f.psvT = 0; F.ev.push([m.id + ': ' + r2(s.p * PM) + " MPa, relief valve open, gas to flare", true, "Do not close the gas outlet of a separator in service", 'psv']); } } else if (m.f.psv && s.p * PM < SET.seat) m.f.psv = 0;
       const path = v.vout && drain && (v.byp || v.lb1 && v.lb2 && !stuck), auto = v.lb1 && v.lb2 && !stuck; let out = 0;
       if (path) out = clamp(auto && v.byp ? m.f.q + 60 * (s.lvl - .1) : auto ? m.f.q + 160 * (s.lvl - .5) : m.f.q + 120 * (s.lvl - .35), 0, SEP); if (s.lvl < .03) out = Math.min(out, m.f.q);
       if (!(stuck && !v.byp && v.vin)) s.lvl = clamp(s.lvl + (m.f.q - out) / 90 * dt * .035, 0, 1); 
       m.f.out = path ? out : stuck && v.vout ? m.f.q * .5 : 0; qo += m.f.out;
-      if (s.lvl > SET.hi && !m.f.hi && v.vin && !stuck) { m.f.hi = 1; hit('hi'); F.ev.push([m.id + ": level 93 %, the trip system closes the inlet", true, "Do not close the oil outlet of a separator in service", 'hi']); } else if (s.lvl < .8) m.f.hi = 0; if (auto && v.byp && s.lvl < .2 && m.f.q > 5 && !m.f.lo) { m.f.lo = 1; tell(m.id + ": bypass open with a working LCV, level is falling", true); } else if (s.lvl > .3) m.f.lo = 0;
+      if (s.lvl > SET.hi && v.vin && !stuck) { v.vin = 0; m.f.hi = 1; hit('hi'); F.ev.push([m.id + ": level 93 %, trip closed the inlet. Let the level fall, then open it", true, "Do not close the oil outlet of a separator in service", 'hi']); } else if (s.lvl < .8) m.f.hi = 0; if (auto && v.byp && s.lvl < .2 && m.f.q > 5 && !m.f.lo) { m.f.lo = 1; tell(m.id + ": bypass open with a working LCV, level is falling", true); } else if (s.lvl > .3) m.f.lo = 0;
     }
     F.qo = qo;
 
@@ -70,6 +72,7 @@ export function makeFlow(machines) {
     F.qe = damp(F.qe, cap, 1.8, dt);  F.pd = damp(F.pd, work.length ? 2 + .4 * (F.qe / 95) ** 2 + (1 - visc) * .25 : 2, 1.2, dt); F.L[F.del] = Math.max(.02, F.L[F.del] - F.qe * h / TANK); F.sold += F.qe * h;
 
     
+    const rel = seps.some(m => m.f.psv); F.relief = damp(F.relief, rel ? 1 : 0, rel ? 4 : 1.2, dt); F.flared += F.relief * 90 * .12 * h;
     F.gas = damp(F.gas, kOn ? 1 : 0, 1, dt); F.flared += (1 - F.gas) * qw * .12 * h; comp.f.q = kOn ? qw * .12 : 0; comp.f.p = kOn ? 3.6 : comp.s.p * PM;
     const way = hf ? 'hf' : kOn ? 'k' : auto ? 'auto' : 'psv'; if (way !== F.way && F.way !== undefined) { if (way === 'auto') hit('auto'); tell({ hf: "All gas diverted to flare by hand, the compressor is on recycle", k: "Compressor back on line, separator pressure 0.62 MPa", auto: "Compressor down: gas diverted to flare automatically, separator pressure 0.74 MPa", psv: "Compressor down, auto flaring is off: pressure is rising, the wells will trip at 0.90 MPa" }[way], way !== 'k' && way !== 'hf', way === 'psv' ? "Keep auto flaring on, or open the flare line at once" : undefined, way); } F.way = way;
 
@@ -91,7 +94,7 @@ export function makeFlow(machines) {
     return [
       ["Separator gas pressure", r2(p.s.p * PM) + " MPa", r2(SET.auto) + " MPa", comp.s.auto ? "Gas diverts to flare automatically" : "Auto flaring is off, open the flare line by hand", st(p.s.p * PM, SET.auto - .03, SET.psv), n('auto')],
       ["Manifold pressure", r2(F.pm) + " MPa", r2(SET.esd) + " MPa", "All wells shut down", F.esd ? 'trip' : st(F.pm, SET.back, SET.esd), n('esd')],
-      ["Separator pressure, relief valve", p.id + ' ' + r2(p.s.p * PM) + " MPa", r2(SET.psv) + " MPa", "The relief valve opens to flare", st(p.s.p * PM, SET.esd, SET.psv - .02), n('psv')],
+      ["Separator pressure, relief valve", p.id + ' ' + r2(p.s.p * PM) + " MPa", r2(SET.psv) + " MPa", "The relief valve opens to flare", st(p.s.p * PM, SET.esd, SET.psv), n('psv')],
       ["Separator level", l.id + ' ' + r0(l.s.lvl * 100) + ' %', r0(SET.hi * 100) + ' %', "The separator inlet closes", st(l.s.lvl, .8, SET.hi), n('hi')],
       ["Heater coil temperature", h.id + ' ' + r0(h.f.T) + ' °C', SET.coil + ' °C', "The heater shuts down, fuel gas is cut", st(h.f.T, SET.coil - 15, SET.coil), n('coil')],
       ["Well flowline closed", run(wells), SET.line + " s", "The pumping unit stops", off(wells, m => !(m.s.v.v1 && m.s.v.v2 && m.s.v.bop)), n('line')],
