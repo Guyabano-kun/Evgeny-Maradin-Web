@@ -128,6 +128,11 @@ let snowPts; function makeSnow() { const n = isTouch ? 1500 : 4500, a = new Floa
 
 /* ================= звук ================= */
 let AC, bus, loops = {}, noiseB, muted = false;
+/* iPhone: без этого беззвучный режим глушит всю игру */
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
+/* звонок, Siri или другая вкладка останавливают звук; вернуть его браузер разрешает только по касанию */
+const wakeAudio = () => { if (AC && AC.state !== 'running' && ['play', 'intro', 'doc'].includes(state.mode)) AC.resume?.(); };
+for (const e of ['touchend', 'pointerup', 'keydown']) addEventListener(e, wakeAudio, { capture: true, passive: true });
 function audio() { if (AC) { AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } bus = AC.createGain(); bus.gain.value = .55; bus.connect(AC.destination); noiseB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const L = (k, f, q, type, osc) => { const g = AC.createGain(), fl = AC.createBiquadFilter(), src = []; g.gain.value = 0; fl.type = type; fl.frequency.value = f; fl.Q.value = q; for (const o of osc ?? [0]) { let s; if (o) { s = AC.createOscillator(); s.type = 'sawtooth'; s.frequency.value = o; } else { s = AC.createBufferSource(); s.buffer = noiseB; s.loop = true; } s.connect(fl); s.start(); src.push(s); } fl.connect(g).connect(bus); loops[k] = { g, fl, src }; }; L('wind', 380, .6, 'lowpass'); L('hiss', 4200, .8, 'bandpass'); L('fire', 520, .5, 'lowpass'); L('pump', 260, 1, 'lowpass', [49, 98.6, 0]); L('well', 190, 1, 'lowpass', [36, 72.7]); L('comp', 340, 1.2, 'lowpass', [30, 61, 91]); L('hum', 300, 2, 'bandpass', [100, 200, 300]); L('drill', 1500, 2, 'bandpass', [118, 236]); L('roar', 110, .7, 'lowpass'); L('jet', 620, .5, 'bandpass'); L('engine', 210, 1, 'lowpass', [27, 54.5, 81.3]); sfxLoop('engine'); sfxLoop('flare'); for (const k of ['brake', 'arrive', 'snow']) sfxBuf(k).catch(() => { }); }
 /* записанные звуки, CC0: дизель вахтовки, тормоза, рёв факела. Пока не загрузились, звучит синтез */
