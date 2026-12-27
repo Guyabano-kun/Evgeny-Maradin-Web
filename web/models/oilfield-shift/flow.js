@@ -2,10 +2,11 @@
 // Цепочка: скважины → гребёнка → С-1 | С-2 (или ЕА-1) → П-1 | П-2 → РВС → Н-1 | Н-2 → нефтепровод. Газ: С → К-1, иначе факел.
 import { PUMP, can, inService, sepOpen } from './jobs.js';
 export const PM = .8; // показанию манометра 1 соответствует 0,8 МПа
+const UNIT = 1.1; // т/ч одного станка: насос 44 мм, ход 3 м, 6 качаний в минуту, подача 0,7 — около 26 т/сут. На площадке нарисован один станок, расход куста общий
 const WELL = 30, SEP = 130, TANK = 860, EA = 60; // т/ч куста (на схеме один станок) и сепаратора, тонн в полном РВС и в ЕА-1
 /* Уставки, МПа, °C, доли уровня, секунды. Порядок слоёв: регулятор 0,62 → автосброс 0,74 → останов скважин 0,90 → предохранительный клапан 1,00.
    Останов обязан сработать раньше клапана. Те же числа показывает таблица защит, см. F.table */
-export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, seat: .9, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 6, comp: 3, low: .11, hot: 100 };
+export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, seat: .9, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 2.5, head: .34, comp: 3, low: .11, hot: 100 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), r0 = v => String(Math.round(v)), r1 = v => v.toFixed(1).replace('.', ','), r2 = v => v.toFixed(2).replace('.', ',');
 
 export function makeFlow(machines) {
@@ -25,7 +26,9 @@ export function makeFlow(machines) {
     /* скважины: станок-качалка качает почти постоянно, противодавление гребёнки чуть снижает подачу */
     const back = 1 - .3 * clamp((F.pm - .65) / .4, 0, 1); let qw = 0;
     for (const m of wells) {
-      const v = m.s.v, open = v.v1 && v.v2 && v.bop, k = m.fault?.k; trip(m, !open, SET.line, 'остановлен защитой: выкидная линия закрыта', 'line', 'Сначала остановить станок, потом закрывать выкидную линию');
+      const v = m.s.v, open = v.v1 && v.v2 && v.bop, k = m.fault?.k; const plug = k === 'hyd' && !m.s.fixed;
+      /* штанговый насос объёмный: на закрытую линию давление растёт с каждым ходом, пока электроконтактный манометр не остановит станок */
+      if (powered(m) && (!open || plug) && m.s.p * PM >= SET.line) { m.s.run = 0; hit('line'); F.ev.push([m.id + ' остановлен защитой: на выкиде ' + r2(m.s.p * PM) + ' МПа' + (plug ? ', линию закупорило' : ', линия закрыта'), true, plug ? 'При росте давления на выкиде сразу остановить станок и отсечь линию' : 'Сначала остановить станок, потом закрывать выкидную линию', 'line']); }
       const q = !powered(m) || !open || F.esd || k === 'belt' ? 0 : WELL * back * (m.s.fixed ? 1 : k === 'hyd' ? .35 : k === 'pack' ? .8 : 1); m.f.q = damp(m.f.q, q, 1.6, dt); qw += m.f.q;
     }
     F.qw = qw;
@@ -90,14 +93,14 @@ export function makeFlow(machines) {
   /* причинно-следственная таблица защит: [параметр, сейчас, уставка, действие, '' | near | trip, сколько раз сработала] */
   F.table = summer => {
     const seps = all('sep'), heats = all('heat'), pumps = all('pump'), wells = all('well'), comp = one('comp'), n = k => F.hits[k] ?? 0, top = (l, f) => l.reduce((a, b) => f(b) > f(a) ? b : a), st = (v, near, trip) => v >= trip ? 'trip' : v >= near ? 'near' : '';
-    const p = top(seps, m => m.s.p), l = top(seps, m => m.s.lvl), h = top(heats, m => m.f.T), run = l => l.filter(powered).map(m => m.id).join(', ') || 'стоят', off = (l, bad) => l.some(m => powered(m) && bad(m)) ? 'near' : '', t = wells.concat(pumps, comp).filter(m => m.s.run).reduce((a, m) => Math.max(a, m.s.temp), 0);
+    const w = top(wells, m => m.s.p), p = top(seps, m => m.s.p), l = top(seps, m => m.s.lvl), h = top(heats, m => m.f.T), run = l => l.filter(powered).map(m => m.id).join(', ') || 'стоят', off = (l, bad) => l.some(m => powered(m) && bad(m)) ? 'near' : '', t = wells.concat(pumps, comp).filter(m => m.s.run).reduce((a, m) => Math.max(a, m.s.temp), 0);
     return [
       ['Давление газа в сепараторах', r2(p.s.p * PM) + ' МПа', r2(SET.auto) + ' МПа', comp.s.auto ? 'Газ автоматически уходит на факел' : 'Автосброс выключен, открыть сброс вручную', st(p.s.p * PM, SET.auto - .03, SET.psv), n('auto')],
       ['Давление в гребёнке', r2(F.pm) + ' МПа', r2(SET.esd) + ' МПа', 'Останов всех скважин', F.esd ? 'trip' : st(F.pm, SET.back, SET.esd), n('esd')],
       ['Давление в сепараторе, клапан', p.id + ' ' + r2(p.s.p * PM) + ' МПа', r2(SET.psv) + ' МПа', 'Предохранительный клапан открывается на факел', st(p.s.p * PM, SET.esd, SET.psv), n('psv')],
       ['Уровень в сепараторе', l.id + ' ' + r0(l.s.lvl * 100) + ' %', r0(SET.hi * 100) + ' %', 'Закрывается вход в сепаратор', st(l.s.lvl, .8, SET.hi), n('hi')],
       ['Температура змеевика печи', h.id + ' ' + r0(h.f.T) + ' °C', SET.coil + ' °C', 'Печь гаснет, топливный газ отсечён', st(h.f.T, SET.coil - 15, SET.coil), n('coil')],
-      ['Выкидная линия скважины закрыта', run(wells), SET.line + ' с', 'Останов станка-качалки', off(wells, m => !(m.s.v.v1 && m.s.v.v2 && m.s.v.bop)), n('line')],
+['Давление на выкиде скважины', w.id + ' ' + r2(w.s.p * PM) + ' МПа', r2(SET.line) + ' МПа', 'Останов станка-качалки', st(w.s.p * PM, 1.5, SET.line), n('line')],
       ['Приём насоса закрыт', run(pumps), SET.dry + ' с', 'Останов насоса по сухому ходу', off(pumps, m => !m.s.v.vin), n('dry')],
       ['Выкид насоса закрыт', run(pumps), SET.shut + ' с', 'Останов насоса', off(pumps, m => !m.s.v.vout), n('shut')],
       ['Приём или нагнетание К-1 закрыты', run([comp]), SET.comp + ' с', 'Останов компрессора, газ на факел', off([comp], m => !(m.s.v.vin && m.s.v.vout)), n('comp')],
@@ -105,13 +108,20 @@ export function makeFlow(machines) {
       ...(summer ? [['Температура привода', r0(t) + ' °C', SET.hot + ' °C', 'Останов по перегреву', st(t, 85, SET.hot), n('hot')]] : []),
     ];
   };
+  /* давление на устье: рабочее = гребёнка + трение в линии; без пути растёт; станок стоит и линия закрыта — остаётся запертым до стравливания */
+  F.headP = (m, dt) => {
+    const s = m.s, v = s.v, plug = m.fault?.k === 'hyd' && !s.fixed, open = v.v1 && v.v2 && !plug, on = powered(m) && m.fault?.k !== 'belt';
+    if (on && (!open || !v.bop)) return Math.min((SET.line + .02) / PM, s.p + dt * (plug && v.v1 && v.v2 ? 1.5 / (.6 * (m.fault.T || 120)) : .3) / PM);
+    if (open) return damp(s.p, (F.pm + SET.head * (m.f.q / WELL) ** 2) / PM, 1.4, dt);
+    return plug && (v.v1 || v.v2) ? Math.max(s.p, F.pm / PM) : s.p;
+  };
   // пора переключать резервуары
   F.tankDue = k => { const v = one('tank').s.v; return v.t1 + v.t2 === 1 && (F.L[F.recv] > k || F.L[F.del] < 1.07 - k); };
   // строка приборов у ближайшего аппарата
   F.pv = m => {
     const s = m.s, f = m.f; if (!f) return '';
     switch (m.kind) {
-      case 'well': return r0(f.q) + ' т/ч с куста · ' + r2(f.q > 1 || !s.v.v1 ? s.p * PM : F.pm) + ' МПа';
+      case 'well': return r1(f.q / WELL * UNIT) + ' т/ч (' + r0(f.q / WELL * UNIT * 24) + ' т/сут) · куст ' + r0(f.q) + ' т/ч · ' + r2(s.p * PM) + ' МПа';
       case 'sep': return r0(f.q) + ' т/ч · ' + r2(s.p * PM) + ' МПа · уровень ' + r0(s.lvl * 100) + ' %' + (f.q < 1 && sepOpen(m) === false && can(m) ? ' · резерв' : '');
       case 'heat': return r0(f.q) + ' т/ч · ' + r0(f.T) + ' °C' + (s.flame ? '' : ' · пламени нет');
       case 'pump': return r0(f.q) + ' т/ч · ' + r2(s.p * (f.kp ?? .5)) + ' МПа' + (s.run && !s.lock && !s.v.vout ? s.built ? ' · давление набрано' : ' · набирает давление' : '') + (!s.run && !s.lock ? ' · резерв' : '');

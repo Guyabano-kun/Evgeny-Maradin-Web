@@ -3,9 +3,10 @@
 
 import { PUMP, can, inService, sepOpen } from './jobs.js';
 export const PM = .8; 
+const UNIT = 1.1; 
 const WELL = 30, SEP = 130, TANK = 860, EA = 60; 
 
-export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, seat: .9, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 6, comp: 3, low: .11, hot: 100 };
+export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, seat: .9, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 2.5, head: .34, comp: 3, low: .11, hot: 100 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), r0 = v => String(Math.round(v)), r1 = v => v.toFixed(1), r2 = v => v.toFixed(2);
 
 export function makeFlow(machines) {
@@ -25,7 +26,9 @@ export function makeFlow(machines) {
     
     const back = 1 - .3 * clamp((F.pm - .65) / .4, 0, 1); let qw = 0;
     for (const m of wells) {
-      const v = m.s.v, open = v.v1 && v.v2 && v.bop, k = m.fault?.k; trip(m, !open, SET.line, "tripped: the flowline is closed", 'line', "Stop the pumping unit first, then close the flowline");
+      const v = m.s.v, open = v.v1 && v.v2 && v.bop, k = m.fault?.k; const plug = k === 'hyd' && !m.s.fixed;
+      
+      if (powered(m) && (!open || plug) && m.s.p * PM >= SET.line) { m.s.run = 0; hit('line'); F.ev.push([m.id + " tripped: flowline pressure " + r2(m.s.p * PM) + " MPa" + (plug ? ", line plugged" : ", line closed"), true, plug ? "When flowline pressure climbs, stop the unit at once and isolate the line" : "Stop the pumping unit first, then close the flowline", 'line']); }
       const q = !powered(m) || !open || F.esd || k === 'belt' ? 0 : WELL * back * (m.s.fixed ? 1 : k === 'hyd' ? .35 : k === 'pack' ? .8 : 1); m.f.q = damp(m.f.q, q, 1.6, dt); qw += m.f.q;
     }
     F.qw = qw;
@@ -90,14 +93,14 @@ export function makeFlow(machines) {
   
   F.table = summer => {
     const seps = all('sep'), heats = all('heat'), pumps = all('pump'), wells = all('well'), comp = one('comp'), n = k => F.hits[k] ?? 0, top = (l, f) => l.reduce((a, b) => f(b) > f(a) ? b : a), st = (v, near, trip) => v >= trip ? 'trip' : v >= near ? 'near' : '';
-    const p = top(seps, m => m.s.p), l = top(seps, m => m.s.lvl), h = top(heats, m => m.f.T), run = l => l.filter(powered).map(m => m.id).join(', ') || "stopped", off = (l, bad) => l.some(m => powered(m) && bad(m)) ? 'near' : '', t = wells.concat(pumps, comp).filter(m => m.s.run).reduce((a, m) => Math.max(a, m.s.temp), 0);
+    const w = top(wells, m => m.s.p), p = top(seps, m => m.s.p), l = top(seps, m => m.s.lvl), h = top(heats, m => m.f.T), run = l => l.filter(powered).map(m => m.id).join(', ') || "stopped", off = (l, bad) => l.some(m => powered(m) && bad(m)) ? 'near' : '', t = wells.concat(pumps, comp).filter(m => m.s.run).reduce((a, m) => Math.max(a, m.s.temp), 0);
     return [
       ["Separator gas pressure", r2(p.s.p * PM) + " MPa", r2(SET.auto) + " MPa", comp.s.auto ? "Gas diverts to flare automatically" : "Auto flaring is off, open the flare line by hand", st(p.s.p * PM, SET.auto - .03, SET.psv), n('auto')],
       ["Manifold pressure", r2(F.pm) + " MPa", r2(SET.esd) + " MPa", "All wells shut down", F.esd ? 'trip' : st(F.pm, SET.back, SET.esd), n('esd')],
       ["Separator pressure, relief valve", p.id + ' ' + r2(p.s.p * PM) + " MPa", r2(SET.psv) + " MPa", "The relief valve opens to flare", st(p.s.p * PM, SET.esd, SET.psv), n('psv')],
       ["Separator level", l.id + ' ' + r0(l.s.lvl * 100) + ' %', r0(SET.hi * 100) + ' %', "The separator inlet closes", st(l.s.lvl, .8, SET.hi), n('hi')],
       ["Heater coil temperature", h.id + ' ' + r0(h.f.T) + ' °C', SET.coil + ' °C', "The heater shuts down, fuel gas is cut", st(h.f.T, SET.coil - 15, SET.coil), n('coil')],
-      ["Well flowline closed", run(wells), SET.line + " s", "The pumping unit stops", off(wells, m => !(m.s.v.v1 && m.s.v.v2 && m.s.v.bop)), n('line')],
+["Well flowline pressure", w.id + ' ' + r2(w.s.p * PM) + " MPa", r2(SET.line) + " MPa", "The pumping unit stops", st(w.s.p * PM, 1.5, SET.line), n('line')],
       ["Pump suction closed", run(pumps), SET.dry + " s", "The pump trips on dry running", off(pumps, m => !m.s.v.vin), n('dry')],
       ["Pump discharge closed", run(pumps), SET.shut + " s", "The pump stops", off(pumps, m => !m.s.v.vout), n('shut')],
       ["C-1 suction or discharge closed", run([comp]), SET.comp + " s", "The compressor stops, gas goes to flare", off([comp], m => !(m.s.v.vin && m.s.v.vout)), n('comp')],
@@ -106,12 +109,19 @@ export function makeFlow(machines) {
     ];
   };
   
+  F.headP = (m, dt) => {
+    const s = m.s, v = s.v, plug = m.fault?.k === 'hyd' && !s.fixed, open = v.v1 && v.v2 && !plug, on = powered(m) && m.fault?.k !== 'belt';
+    if (on && (!open || !v.bop)) return Math.min((SET.line + .02) / PM, s.p + dt * (plug && v.v1 && v.v2 ? 1.5 / (.6 * (m.fault.T || 120)) : .3) / PM);
+    if (open) return damp(s.p, (F.pm + SET.head * (m.f.q / WELL) ** 2) / PM, 1.4, dt);
+    return plug && (v.v1 || v.v2) ? Math.max(s.p, F.pm / PM) : s.p;
+  };
+  
   F.tankDue = k => { const v = one('tank').s.v; return v.t1 + v.t2 === 1 && (F.L[F.recv] > k || F.L[F.del] < 1.07 - k); };
   
   F.pv = m => {
     const s = m.s, f = m.f; if (!f) return '';
     switch (m.kind) {
-      case 'well': return r0(f.q) + " t/h from the pad · " + r2(f.q > 1 || !s.v.v1 ? s.p * PM : F.pm) + " MPa";
+      case 'well': return r1(f.q / WELL * UNIT) + " t/h (" + r0(f.q / WELL * UNIT * 24) + " t/d) · pad " + r0(f.q) + " t/h · " + r2(s.p * PM) + " MPa";
       case 'sep': return r0(f.q) + " t/h · " + r2(s.p * PM) + " MPa · level " + r0(s.lvl * 100) + ' %' + (f.q < 1 && sepOpen(m) === false && can(m) ? " · standby" : '');
       case 'heat': return r0(f.q) + " t/h · " + r0(f.T) + ' °C' + (s.flame ? '' : " · no flame");
       case 'pump': return r0(f.q) + " t/h · " + r2(s.p * (f.kp ?? .5)) + " MPa" + (s.run && !s.lock && !s.v.vout ? s.built ? " · pressure is up" : " · building pressure" : '') + (!s.run && !s.lock ? " · standby" : '');
