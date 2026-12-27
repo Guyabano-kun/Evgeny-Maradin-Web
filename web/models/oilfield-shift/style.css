@@ -76,3 +76,4 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;p
 #ded{margin:14px 0 4px;max-width:68ch;font-size:16px;line-height:1.4;border-left:3px solid #e0483a;padding-left:12px}#olog .ded{border-left-color:#c8161d;font-weight:500}
 #note{margin:12px 0 0;max-width:68ch;font-size:15px;line-height:1.4}#olog .note{border-top:1px solid #c9c4b4;padding-top:8px;margin:10px 0 0;font-size:14px;line-height:1.4;color:#4a4a44;max-width:70ch}
 #rad{border-left:4px solid #f0b43a;text-align:left;font-weight:500}#gpu{position:fixed;inset:0;z-index:50;display:grid;place-content:center;padding:24px;text-align:center;background:#14181b;color:#fff;font-size:22px;font-weight:600}
+.mk.up b{font-size:14px;padding:2px 7px;white-space:nowrap}

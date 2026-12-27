@@ -10,6 +10,7 @@ export const PROTO = {
   mecall: "Two-Three, this is One-Seven.",
   a0: "One-Seven, go ahead.", a1: "Go ahead.", a2: "Go ahead. Not like I'm going anywhere.", a_mih: "One-Seven here, go ahead.",
   b0: "Two-Three, go ahead.", b1: "Two-Three here. What do you need, One-Seven?", b2: "What have you got, One-Seven?",
+  me18: "Get One-Eight, I'm not authorised for that!", b18: "Agreed, One-Seven. I'll chase the electricians.", 
 };
 
 export const BOSS = {
@@ -33,7 +34,8 @@ export const LINES = {
   filt: "C-# is complaining about its oil. Go feed it before it seizes up.",
   rod: "I'm smelling gas at C-#. Get over there fast, and no sparks!",
   hot_comp: "C-# has overheated. Go blow out its radiator.",
-  fuse: "It's pitch black in here. Get to the substation and bring back the lights. And hands off until you've tested it dead.",
+  fuse: "It's pitch black in here. Get to the substation and bring back the lights.",
+  light: "Power's back. Thanks to One-Eight, and you get back to your ironwork.",
   full: "Time to switch tanks. Open the free one first, then close the full one. Not the other way around!",
   pilot: "The flare's gone out and we're giving gas away for free. Go light it, you old romantic.",
   start: "Are you on shift? Stay on the radio. If something breaks, I'll call. And something will.",
@@ -41,6 +43,8 @@ export const LINES = {
   demo: "Are you on shift? Follow the green marker, you've already got the gasket. This is going to be fun.",
   permit: "Work order seen, you're cleared to start. Isolate first, then stick your hands in. Don't mix them up.",
   permit_w: "Work order seen, you're cleared. I've sent you a safety watch. Listen to them, they bite.",
+  permit_w2: "Work order seen, you're cleared. The safety watch is on the way to you.",
+  permit_r: "Work order seen, you're cleared. Start the standby first, then shut down. Don't mix them up.",
   done1: "Copy, it's running. See, you can do it when you want to!",
   done2: "Beautiful. Keep it up.",
   done3: "I see it, it's flowing. You can breathe now. For about two minutes.",
@@ -53,6 +57,7 @@ export const LINES = {
   acc: "Well, that's done it. We've got an incident. Fix it now, you can write the report later.",
   late: "Are you asleep out there? It won't hold much longer. Get moving!",
   hurt: "Still alive? Get to first aid, and don't do that again.",
+  lunch: "Lunch! Get over to the crew cabin before the soup gets cold.",
   half: "Three hours to go. Don't get comfortable.",
   weld: "The welding crew needs a hand. The permit's at the welding station. Check it against the site, don't take their word for it.",
 };
@@ -63,7 +68,6 @@ export const REPLY = [
     ack2: "Copy that, moving now.",
     ack3: "Copy. I'll take a look.",
     gas: "Copy. Coming in from upwind, no sparks.",
-    fuse: "Copy. I'll test it dead first.",
     full: "Copy. Open the free one first, then close the full one.",
     trip: "Copy, fixing it.",
     start: "On shift and standing by.",
@@ -73,7 +77,9 @@ export const REPLY = [
     late: "Copy, speeding up.",
     hurt: "I'm okay. Going to first aid.",
     half: "Copy, carrying on.",
+    lunch: "Copy, going to lunch.",
     rep: "Work order accepted. Requesting permission to isolate.",
+    rep_r: "Work order accepted. Requesting permission to switch to standby.",
     fin: "Job finished, the unit is good.",
   },
   {
@@ -91,7 +97,6 @@ export const REPLY = [
     filt: "Copy. Lunch is on its way.",
     rod: "Copy. I left my sparks at home.",
     hot_comp: "Copy. I'll blow it out, it'll be good as new.",
-    fuse: "Copy. Voltage tester first, hands second.",
     full: "Copy. Open, then close. I wrote it on my glove.",
     pilot: "Copy. The romantic is on his way.",
     start: "On shift. I hope you're in a good mood today.",
@@ -102,10 +107,12 @@ export const REPLY = [
     late: "Not asleep, just a long blink. Speeding up.",
     hurt: "Alive. The hard hat looks worse. Going to first aid.",
     half: "Copy. I'll relax on the bus.",
+    lunch: "Copy. Nobody touch the soup, I'm nearly there.",
     esd: "Copy. Opening a path.",
     noexp: "Copy. Starting the standby.",
     cold: "Copy. Porridge is off the menu.",
     rep: "Work order accepted. Isolate first, hands second. Am I clear?",
+    rep_r: "Work order accepted. Standby first, then stop. Am I clear?",
     fin: "All done. Come and admire it.",
   },
   {
@@ -123,7 +130,6 @@ export const REPLY = [
     filt: "Copy. It gets fed more often than I do.",
     rod: "Copy. The only sparks here are your jokes. Rare ones.",
     hot_comp: "Copy. I'll blow it out. And find out who promised to do it yesterday.",
-    fuse: "Copy. Dark, is it? At least you can't see the boss.",
     full: "Copy. Open, then close. Shall I say it again or draw you a picture?",
     pilot: "Copy, lighting it. Candles and dinner are on you.",
     start: "On shift. Go on, break whatever you've got planned.",
@@ -134,43 +140,65 @@ export const REPLY = [
     late: "Wide awake. I have legs, not a helicopter.",
     hurt: "Still alive, sorry to disappoint. Going to first aid.",
     half: "Copy. Only three hours? You make it sound like three years.",
+    lunch: "Copy. Best job you've given me all shift.",
     esd: "I see it. Opening up. You just keep breathing.",
     noexp: "Copy, starting the standby. The oil takes after you, it never moves on its own.",
     cold: "Copy, warming it up. Leave the porridge to the canteen.",
     rep: "Work order accepted. Isolate first, hands second. Yes, I can read. Am I clear?",
+    rep_r: "Work order accepted. Standby first, then stop. Yes, I can read. Am I clear?",
     fin: "Done. It runs better than your control room.",
   },
 ];
+
+export const WATCH = {
+  w1: "Did you think that through?", w2: "Are you sure? That's not how we taught you.", w3: "Want to think about it once more?", w4: "Will I have to redo your work again?",
+  smoke: "I'm off for a smoke. Don't blow the place up while I'm gone.",
+};
 const NOVICE = { pack: 'gas', flange: 'gas', rod: 'gas', esd: 'trip', noexp: 'trip', cold: 'trip', start_ny: 'start', demo: 'start' };
-const DISP = "Two-Three, dispatcher", ME = "One-Seven, you", NOW = { fire: 1, acc: 1 }; 
+const DISP = "Two-Three, dispatcher", ME = "One-Seven, you", MAN = "Safety watch", NOW = { fire: 1, acc: 1 }; 
 export const line = (k, n = '') => LINES[k].replace('#', n);
 export function makeRadio(c) { 
-  const buf = new Map(), dir = 'assets/voice3/' + LANG + '/'; let q = [], cur = null, wait = [], left = 0, hold = 0, ack = 0, nb = 0, calls = 0, lastC = 0;
-  const get = f => { const u = dir + f + '.mp3'; if (!buf.has(u)) buf.set(u, fetch(u).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((y, n) => c.ac().decodeAudioData(b, y, n))).catch(() => { buf.delete(u); return null; })); return buf.get(u); };
+  let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0; const buf = new Map();
+  
+  const load = () => pack ??= fetch('assets/voice4/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
+  const get = f => {
+    if (!buf.has(f)) { buf.set(f, load().then(p => p ?? load()).then(p => { const e = p.i[f]; return new Promise((y, n) => c.ac().decodeAudioData(p.b.slice(p.o + e[0], p.o + e[0] + e[1]), y, n)); }).catch(() => { buf.delete(f); return null; })); if (buf.size > 16) buf.delete(buf.keys().next().value); }
+    return buf.get(f);
+  };
   const sound = () => c.ac() && !c.muted(), me = (f, t) => ({ f, t, who: ME }), he = (f, t) => ({ f, t, who: DISP });
   const calling = pr => { let i = 0; if (calls++ && pr < 3 && Math.random() < .4) { do i = 1 + (Math.random() * 3 | 0); while (i === lastC); lastC = i; } const k = 'call' + (i || ''); return he(k, PROTO[k]); }; 
   const mine = k => { const l = c.level(), m = REPLY[l], r = m[k] ? k : l ? k === 'demo' ? 'start' : null : NOVICE[k] ?? 'ack' + (ack++ % 3 + 1); return r ? [me('me' + l + '-' + r, m[r])] : []; };
+  const source = (b, v) => { const A = c.ac(), s = A.createBufferSource(), g = A.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(A.destination); return { s, g }; };
+  
+  const text = p => { p.shown = 1; c.show(p.who, p.t, !!p.bad); left = Math.max(1.2, p.t.length * .062 + .4); };
   function play(p) {
-    cur = p; p.on = 1; left = Math.max(1.1, p.t.length * .062 + .35); c.show(p.who, p.t + (p.tail ?? ''), !!p.bad); R.played.push(p.f); if (!sound()) return; c.duck(true); left = 25; 
-    get(p.f).then(b => { if (cur !== p) return; if (!b || !sound()) { left = Math.max(1.1, p.t.length * .062 + .35); return; } const A = c.ac(), s = A.createBufferSource(), g = A.createGain(); g.gain.value = .85; s.buffer = b; s.connect(g).connect(A.destination); s.onended = () => { if (cur === p) left = Math.min(left, p.gap ?? .12); }; p.src = s; left = b.duration * 3 + 3; s.start(); });
+    cur = p; R.played.push(p.f); if (!sound()) return text(p); c.duck(true); left = 6; if (c.ac().state !== 'running') c.ac().resume?.();
+    get(p.f).then(b => { if (cur !== p || p.shown) return; if (!b || !sound()) return text(p); const { s, g } = source(b, .85); text(p); p.src = s; p.g = g; p.voiced = 1; s.onended = () => { p.over = 1; if (cur === p) left = Math.min(left, .28); }; left = b.duration * 3 + 3; s.start(); });
   }
-  function begin(v) { q = v.l.slice(); if (sound()) for (const p of q) get(p.f); play(q.shift()); }
-  let solo = null;
+  function begin(v) { rest = 0; q = v.l.slice(); if (sound()) for (const p of q) get(p.f); play(q.shift()); }
   const R = {
+    load, played: [], done: [], get talking() { return !!cur; }, get onAir() { return !!cur && cur.who !== MAN; }, get waiting() { return wait.length; }, get cur() { return cur; },
+    stop() { const p = cur; cur = null; q = []; wait = []; left = hold = rest = 0; try { p?.src?.stop(); } catch { } c.duck(false); c.show(null); },
     
-    clip: f => sound() ? get(f) : Promise.resolve(null), hush() { try { solo?.stop(); } catch { } solo = null; },
-    speak(f, v = .95) { if (sound()) get(f).then(b => { if (!b || !sound()) return; R.hush(); const A = c.ac(), s = A.createBufferSource(), g = A.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(A.destination); s.start(); solo = s; }); },
-    played: [], done: [], get talking() { return !!cur; }, get waiting() { return wait.length; },
-    stop() { const p = cur; cur = null; q = []; wait = []; left = hold = 0; try { p?.src?.stop(); } catch { } c.duck(false); c.show(null); },
+    clip: f => sound() ? get(f) : Promise.resolve(null), hush() { turn++; try { solo?.stop(); } catch { } solo = null; },
+    speak(f, v = .95) { if (!sound()) return; const n = turn; get(f).then(b => { if (!b || !sound() || n !== turn) return; R.hush(); const { s } = source(b, v); s.start(); solo = s; }); },
     
-    talk(l, pr = 1, ok = () => true) { if (!cur) return begin({ l }); if (pr < 1 && wait.length) return; wait.push({ l, pr, ok, n: wait.length }); wait.sort((a, b) => b.pr - a.pr || a.n - b.n); },
+    aside(k, bad = false) { if (k === 'w') { do k = 1 + (Math.random() * 4 | 0); while (k === lastW); lastW = k; k = 'w' + k; } if (q[0]?.who === MAN || cur?.who === MAN) return; const p = { f: k, t: WATCH[k], who: MAN, bad }; if (cur) q.unshift(p); else begin({ l: [p] }); },
     
-    call(k, { n = '', bad = false, tail = '', pr = bad ? 2 : 1, ok, ans } = {}) { const l = c.level(), t = { ...he(k + (n ? '-' + n : ''), line(k, n)), tail, bad }; R.talk(NOW[k] ? [t, ...mine(k)] : [{ ...calling(ans ? 3 : 1), bad }, ans ? me(ans, PROTO[ans]) : me('a' + l, PROTO['a' + l]), t, ...mine(k)], NOW[k] ? 3 : pr, ok); },
+    watch(k, ok, life = 30) { R.talk([{ f: k, t: WATCH[k], who: MAN }], 1, ok, life); },
     
-    report(r, k, { pr = 2, tail = '' } = {}) { const l = c.level(), b = 'b' + nb++ % 3; R.talk([me('mecall', PROTO.mecall), he(b, PROTO[b]), { ...me('me' + l + '-' + r, REPLY[l][r]), tail }, he(k, LINES[k])], pr); },
+    talk(l, pr = 1, ok = () => true, life = 25) { if (!cur && rest <= 0) return begin({ l }); if (pr < 1 && wait.length) return; wait.push({ l, pr, ok, life, n: calls++ }); wait.sort((a, b) => b.pr - a.pr || a.n - b.n); },
+    
+    call(k, { n = '', bad = false, pr = bad ? 2 : 1, ok, ans, life = ok ? 1e9 : bad ? 60 : 25 } = {}) { const l = c.level(), t = { ...he(k + (n ? '-' + n : ''), line(k, n)), bad }; R.talk(NOW[k] ? [t, ...mine(k)] : [{ ...calling(ans ? 3 : 1), bad }, ans ? me(ans, PROTO[ans]) : me('a' + l, PROTO['a' + l]), t, ...mine(k)], NOW[k] ? 3 : pr, ok, life); },
+    
+    refuse(k, cb) { const l = c.level(); R.talk([{ ...calling(1), bad: true }, me('a' + l, PROTO['a' + l]), { ...he(k, LINES[k]), bad: true }, me('me18', PROTO.me18), { ...he('b18', PROTO.b18), cb }], 2, undefined, 1e9); },
+    
+    report(r, k, { pr = 2, ok, life = ok ? 60 : 30 } = {}) { const l = c.level(), b = 'b' + nb++ % 3; R.talk([me('mecall', PROTO.mecall), he(b, PROTO[b]), me('me' + l + '-' + r, REPLY[l][r]), he(k, LINES[k])], pr, ok, life); },
     tick(dt) {
-      if (!cur) { if (hold > 0 && (hold -= dt) <= 0) c.show(null); return; } if ((left -= dt) > 0) return; R.done.push(cur.f); if (q.length) return play(q.shift());
-      cur = null; hold = 1.6; while (wait.length) { const v = wait.shift(); if (v.ok()) { hold = 0; return begin(v); } } c.duck(false);
+      for (const v of wait) v.life -= dt; if (cur?.g) cur.g.gain.value = c.muted() ? 0 : .85;
+      if (!cur) { if (hold > 0 && (hold -= dt) <= 0) c.show(null); if (rest > 0 && (rest -= dt) > 0) return; while (wait.length) { const v = wait.shift(); if (v.life > 0 && v.ok()) { hold = 0; return begin(v); } } return; }
+      if ((left -= dt) > 0) return; if (!cur.shown) return text(cur); R.done.push(cur.f); cur.cb?.(); if (q.length) return play(q.shift());
+      cur = null; hold = 1.2; rest = 1.6; c.duck(false); 
     },
   }; return R;
 }

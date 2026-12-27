@@ -2,13 +2,14 @@
 //   «Семнадцатый двадцать третьему» — 23-й просит 17-го выйти на связь → «На связи» → задача → «Понял…»
 //   «Двадцать третий семнадцатому» — 17-й вызывает 23-го → «Двадцать третий на связи, что у тебя?» → доклад → ответ
 // Реплика никогда не обрывается: разговоры ждут в очереди, важные первыми. Пауза игры ставит голос на паузу.
-// Записи: assets/voice3/<язык>/: call, call1–3, b0–b2 и <ключ>[-номер] говорит 23-й; mecall, a<уровень>, a_mih и me<уровень>-<ключ> — 17-й. Собираются в tools/voice.py.
+// Записи: assets/voice4/<язык>.bin: call, call1–3, b0–b2 и <ключ>[-номер] говорит 23-й; mecall, a<уровень>, a_mih и me<уровень>-<ключ> — 17-й; w1–4 и smoke — наблюдающий; m0–m3 — мастер (тот же человек). Собираются в tools/voice.py.
 /* номер аппарата подставляется вместо #; ключ неисправности такой же, как в FAULTS, перегрев — hot_<вид> */
 export const PROTO = {
   call: 'Семнадцатый двадцать третьему.', call1: 'Семнадцатый двадцать третьему. Ты куда пропал?', call2: 'Семнадцатый двадцать третьему. Ты где потерялся?', call3: 'Семнадцатый двадцать третьему. Где ты ходишь?',
   mecall: 'Двадцать третий семнадцатому.',
   a0: 'Семнадцатый на связи.', a1: 'На связи.', a2: 'На связи. Куда ж я денусь.', a_mih: 'На связи. О... Михалыч... Это ты на смене?',
   b0: 'Двадцать третий на связи.', b1: 'Двадцать третий на связи. Что хотел, семнадцатый?', b2: 'Что у тебя, семнадцатый?',
+  me18: 'Зови восемнадцатого, у меня допуска нет!', b18: 'Согласен, семнадцатый. Поторкаю электриков.', // подстанция — не работа слесаря
 };
 /* мастер в заставке; m0 — обычная встреча, m0n — новогодняя */
 export const BOSS = {
@@ -32,7 +33,8 @@ export const LINES = {
   filt: 'К-# жалуется на масло. Сходи покорми его, пока не заклинило.',
   rod: 'У К-# пахнет газом. Ноги в руки, и чтобы никаких искр!',
   hot_comp: 'К-# перегрелся. Сходи продуй ему радиатор.',
-  fuse: 'У нас темно, как в сапоге. Дуй на КТП, верни людям свет. И руками не лезь, пока не проверил напряжение.',
+  fuse: 'У нас темно, как в сапоге. Дуй на КТП, верни людям свет.',
+  light: 'Свет дали. Восемнадцатому спасибо, а ты возвращайся к своим железкам.',
   full: 'Пора переключать резервуары. Сначала открой свободный, потом закрой полный. Не наоборот!',
   pilot: 'Факел погас, газ летит в небо бесплатно. Иди зажигай, романтик.',
   start: 'Я, кто же ещё. Смену принял? Сиди на связи. Сломается, позову. А сломается обязательно.',
@@ -40,6 +42,8 @@ export const LINES = {
   demo: 'Я, кто же ещё. Смену принял? Держись зелёной метки, прокладка уже у тебя. Сейчас будет весело.',
   permit: 'Наряд вижу, работы разрешаю. Сначала отключи, потом лезь. Не перепутай.',
   permit_w: 'Наряд вижу, разрешаю. Наблюдающего к тебе отправил. Слушай его, он вредный.',
+  permit_w2: 'Наряд вижу, разрешаю. Наблюдающий уже идёт к тебе.',
+  permit_r: 'Наряд вижу, разрешаю. Сначала пусти резерв, потом останавливай. Не перепутай.',
   done1: 'Принял, работает. Можешь ведь, когда захочешь!',
   done2: 'Красота. Так держать.',
   done3: 'Вижу, пошло. Можешь выдохнуть. Минуты на две.',
@@ -52,6 +56,7 @@ export const LINES = {
   acc: 'Ну всё, доигрались. Авария. Чини давай, объяснительную потом напишешь.',
   late: 'Ты там уснул? Долго оно не протянет. Шевелись!',
   hurt: 'Живой? Дуй в медпункт и больше так не делай.',
+  lunch: 'Обед! Двигай в бытовку, пока борщ не остыл.',
   half: 'До конца смены три часа. Не расслабляйся.',
   weld: 'Сварщикам нужна помощь. Допуск на посту. Сверь его с местом, на слово не верь.',
 };
@@ -62,7 +67,6 @@ export const REPLY = [
     ack2: 'Принял, выдвигаюсь.',
     ack3: 'Понял. Сейчас посмотрю.',
     gas: 'Понял. Захожу с наветренной стороны, без искр.',
-    fuse: 'Понял. Сначала проверю напряжение.',
     full: 'Понял. Сначала открою свободный, потом закрою полный.',
     trip: 'Понял, исправляю.',
     start: 'Смену принял, на связи.',
@@ -72,7 +76,9 @@ export const REPLY = [
     late: 'Понял, ускоряюсь.',
     hurt: 'Я цел. Иду в медпункт.',
     half: 'Понял, работаем.',
+    lunch: 'Понял, иду на обед.',
     rep: 'Наряд принял. Прошу разрешения на отключения.',
+    rep_r: 'Наряд принял. Прошу разрешения перейти на резерв.',
     fin: 'Работа закончена, узел исправен.',
   },
   {
@@ -90,7 +96,6 @@ export const REPLY = [
     filt: 'Понял. Столовая уже едет.',
     rod: 'Понял. Искры оставил дома.',
     hot_comp: 'Понял. Продую, будет как новенький.',
-    fuse: 'Понял. Сначала указатель напряжения, потом руки.',
     full: 'Понял. Открыть, потом закрыть. Записал на перчатке.',
     pilot: 'Понял. Романтик выехал.',
     start: 'Смену принял. Надеюсь, ты сегодня добрый.',
@@ -101,10 +106,12 @@ export const REPLY = [
     late: 'Не сплю, моргаю долго. Ускоряюсь.',
     hurt: 'Живой. Каске хуже. Иду в медпункт.',
     half: 'Принял. Расслаблюсь в автобусе.',
+    lunch: 'Понял. Борщ не трогать, я уже рядом.',
     esd: 'Понял. Открываю дорогу.',
     noexp: 'Понял. Пускаю резерв.',
     cold: 'Понял. Кисель отменяется.',
     rep: 'Наряд принял. Сначала отключу, потом полезу. Разрешаешь?',
+    rep_r: 'Наряд принял. Сначала пущу резерв, потом остановлю. Разрешаешь?',
     fin: 'Готово. Принимай работу.',
   },
   {
@@ -122,7 +129,6 @@ export const REPLY = [
     filt: 'Понял. Его кормят чаще, чем меня.',
     rod: 'Понял. Искры тут только от твоих шуток.',
     hot_comp: 'Понял. Продую. И узнаю, кто обещал сделать это вчера.',
-    fuse: 'Понял. Темно? Зато начальства не видно.',
     full: 'Понял. Открыть, потом закрыть. Мне вслух повторить или нарисовать?',
     pilot: 'Понял, зажгу. Свечи и ужин за твой счёт.',
     start: 'Смену принял. Давай, ломай, что приготовил.',
@@ -133,43 +139,65 @@ export const REPLY = [
     late: 'Не сплю. У меня ноги, а не вертолёт.',
     hurt: 'Живой, не дождёшься. Иду в медпункт.',
     half: 'Принял. Всего три часа? По твоему голосу думал, три года.',
+    lunch: 'Понял. Это лучшее задание за всю смену.',
     esd: 'Вижу. Открываю. А ты пока дыши глубже.',
     noexp: 'Понял, пускаю резерв. Нефть вся в тебя, сама не ходит.',
     cold: 'Понял, подогрею. Кисель оставь столовой.',
     rep: 'Наряд принял. Сначала отключу, потом полезу. Читать умею. Разрешаешь?',
+    rep_r: 'Наряд принял. Сначала резерв, потом останов. Читать умею. Разрешаешь?',
     fin: 'Готово. Работает лучше, чем диспетчерская.',
   },
 ];
+/* наблюдающий рядом, без рации: четыре фразы под руку при ошибке и перекур */
+export const WATCH = {
+  w1: 'Ты хорошо подумал?', w2: 'Ты уверен? Не этому тебя мы учили.', w3: 'Может, ещё разок подумаешь?', w4: 'Опять за тебя переделывать придётся?',
+  smoke: 'Я на перекур, а ты не взорви здесь всё.',
+};
 const NOVICE = { pack: 'gas', flange: 'gas', rod: 'gas', esd: 'trip', noexp: 'trip', cold: 'trip', start_ny: 'start', demo: 'start' };
-const DISP = '23-й, диспетчер', ME = '17-й, вы', NOW = { fire: 1, acc: 1 }; // при пожаре и аварии 23-й говорит сразу, без вызова
+const DISP = '23-й, диспетчер', ME = '17-й, вы', MAN = 'Наблюдающий', NOW = { fire: 1, acc: 1 }; // при пожаре и аварии 23-й говорит сразу, без вызова
 export const line = (k, n = '') => LINES[k].replace('#', n);
 export function makeRadio(c) { // c: ac() — звук игры, duck(тише?), muted(), level() 0–2, show(кто, текст, тревога) — строка рации, null — убрать
-  const buf = new Map(), dir = 'assets/voice3/' + LANG + '/'; let q = [], cur = null, wait = [], left = 0, hold = 0, ack = 0, nb = 0, calls = 0, lastC = 0;
-  const get = f => { const u = dir + f + '.mp3'; if (!buf.has(u)) buf.set(u, fetch(u).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((y, n) => c.ac().decodeAudioData(b, y, n))).catch(() => { buf.delete(u); return null; })); return buf.get(u); };
+  let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0; const buf = new Map();
+  /* все записи языка лежат в одном файле и скачиваются заранее: голос не может отстать от текста или потеряться */
+  const load = () => pack ??= fetch('assets/voice4/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
+  const get = f => {
+    if (!buf.has(f)) { buf.set(f, load().then(p => p ?? load()).then(p => { const e = p.i[f]; return new Promise((y, n) => c.ac().decodeAudioData(p.b.slice(p.o + e[0], p.o + e[0] + e[1]), y, n)); }).catch(() => { buf.delete(f); return null; })); if (buf.size > 16) buf.delete(buf.keys().next().value); }
+    return buf.get(f);
+  };
   const sound = () => c.ac() && !c.muted(), me = (f, t) => ({ f, t, who: ME }), he = (f, t) => ({ f, t, who: DISP });
   const calling = pr => { let i = 0; if (calls++ && pr < 3 && Math.random() < .4) { do i = 1 + (Math.random() * 3 | 0); while (i === lastC); lastC = i; } const k = 'call' + (i || ''); return he(k, PROTO[k]); }; // иногда 23-й интересуется, где носит 17-го
   const mine = k => { const l = c.level(), m = REPLY[l], r = m[k] ? k : l ? k === 'demo' ? 'start' : null : NOVICE[k] ?? 'ack' + (ack++ % 3 + 1); return r ? [me('me' + l + '-' + r, m[r])] : []; };
+  const source = (b, v) => { const A = c.ac(), s = A.createBufferSource(), g = A.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(A.destination); return { s, g }; };
+  /* текст появляется вместе с голосом; без звука держится столько, сколько его читают */
+  const text = p => { p.shown = 1; c.show(p.who, p.t, !!p.bad); left = Math.max(1.2, p.t.length * .062 + .4); };
   function play(p) {
-    cur = p; p.on = 1; left = Math.max(1.1, p.t.length * .062 + .35); c.show(p.who, p.t + (p.tail ?? ''), !!p.bad); R.played.push(p.f); if (!sound()) return; c.duck(true); left = 25; /* с голосом следующую реплику запускает конец записи, это только страховка */
-    get(p.f).then(b => { if (cur !== p) return; if (!b || !sound()) { left = Math.max(1.1, p.t.length * .062 + .35); return; } const A = c.ac(), s = A.createBufferSource(), g = A.createGain(); g.gain.value = .85; s.buffer = b; s.connect(g).connect(A.destination); s.onended = () => { if (cur === p) left = Math.min(left, p.gap ?? .12); }; p.src = s; left = b.duration * 3 + 3; s.start(); });
+    cur = p; R.played.push(p.f); if (!sound()) return text(p); c.duck(true); left = 6; if (c.ac().state !== 'running') c.ac().resume?.();
+    get(p.f).then(b => { if (cur !== p || p.shown) return; if (!b || !sound()) return text(p); const { s, g } = source(b, .85); text(p); p.src = s; p.g = g; p.voiced = 1; s.onended = () => { p.over = 1; if (cur === p) left = Math.min(left, .28); }; left = b.duration * 3 + 3; s.start(); });
   }
-  function begin(v) { q = v.l.slice(); if (sound()) for (const p of q) get(p.f); play(q.shift()); }
-  let solo = null;
+  function begin(v) { rest = 0; q = v.l.slice(); if (sound()) for (const p of q) get(p.f); play(q.shift()); }
   const R = {
+    load, played: [], done: [], get talking() { return !!cur; }, get onAir() { return !!cur && cur.who !== MAN; }, get waiting() { return wait.length; }, get cur() { return cur; },
+    stop() { const p = cur; cur = null; q = []; wait = []; left = hold = rest = 0; try { p?.src?.stop(); } catch { } c.duck(false); c.show(null); },
     /* одиночная фраза вне рации: мастер в заставке */
-    clip: f => sound() ? get(f) : Promise.resolve(null), hush() { try { solo?.stop(); } catch { } solo = null; },
-    speak(f, v = .95) { if (sound()) get(f).then(b => { if (!b || !sound()) return; R.hush(); const A = c.ac(), s = A.createBufferSource(), g = A.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(A.destination); s.start(); solo = s; }); },
-    played: [], done: [], get talking() { return !!cur; }, get waiting() { return wait.length; },
-    stop() { const p = cur; cur = null; q = []; wait = []; left = hold = 0; try { p?.src?.stop(); } catch { } c.duck(false); c.show(null); },
-    /* разговор целиком: l — реплики, pr — важность, ok — ещё актуально? */
-    talk(l, pr = 1, ok = () => true) { if (!cur) return begin({ l }); if (pr < 1 && wait.length) return; wait.push({ l, pr, ok, n: wait.length }); wait.sort((a, b) => b.pr - a.pr || a.n - b.n); },
+    clip: f => sound() ? get(f) : Promise.resolve(null), hush() { turn++; try { solo?.stop(); } catch { } solo = null; },
+    speak(f, v = .95) { if (!sound()) return; const n = turn; get(f).then(b => { if (!b || !sound() || n !== turn) return; R.hush(); const { s } = source(b, v); s.start(); solo = s; }); },
+    /* наблюдающий: вступает сразу после звучащей реплики, остальной разговор продолжится за ним */
+    aside(k, bad = false) { if (k === 'w') { do k = 1 + (Math.random() * 4 | 0); while (k === lastW); lastW = k; k = 'w' + k; } if (q[0]?.who === MAN || cur?.who === MAN) return; const p = { f: k, t: WATCH[k], who: MAN, bad }; if (cur) q.unshift(p); else begin({ l: [p] }); },
+    /* спокойная фраза наблюдающего: после разговоров в эфире */
+    watch(k, ok, life = 30) { R.talk([{ f: k, t: WATCH[k], who: MAN }], 1, ok, life); },
+    /* разговор целиком: l — реплики, pr — важность, ok — ещё актуально? life — сколько секунд может ждать очереди */
+    talk(l, pr = 1, ok = () => true, life = 25) { if (!cur && rest <= 0) return begin({ l }); if (pr < 1 && wait.length) return; wait.push({ l, pr, ok, life, n: calls++ }); wait.sort((a, b) => b.pr - a.pr || a.n - b.n); },
     /* 23-й вызывает 17-го */
-    call(k, { n = '', bad = false, tail = '', pr = bad ? 2 : 1, ok, ans } = {}) { const l = c.level(), t = { ...he(k + (n ? '-' + n : ''), line(k, n)), tail, bad }; R.talk(NOW[k] ? [t, ...mine(k)] : [{ ...calling(ans ? 3 : 1), bad }, ans ? me(ans, PROTO[ans]) : me('a' + l, PROTO['a' + l]), t, ...mine(k)], NOW[k] ? 3 : pr, ok); },
+    call(k, { n = '', bad = false, pr = bad ? 2 : 1, ok, ans, life = ok ? 1e9 : bad ? 60 : 25 } = {}) { const l = c.level(), t = { ...he(k + (n ? '-' + n : ''), line(k, n)), bad }; R.talk(NOW[k] ? [t, ...mine(k)] : [{ ...calling(ans ? 3 : 1), bad }, ans ? me(ans, PROTO[ans]) : me('a' + l, PROTO['a' + l]), t, ...mine(k)], NOW[k] ? 3 : pr, ok, life); },
+    /* работа не по допуску: 17-й отказывается, 23-й вызывает электрика; cb — когда договорились */
+    refuse(k, cb) { const l = c.level(); R.talk([{ ...calling(1), bad: true }, me('a' + l, PROTO['a' + l]), { ...he(k, LINES[k]), bad: true }, me('me18', PROTO.me18), { ...he('b18', PROTO.b18), cb }], 2, undefined, 1e9); },
     /* 17-й вызывает 23-го с докладом */
-    report(r, k, { pr = 2, tail = '' } = {}) { const l = c.level(), b = 'b' + nb++ % 3; R.talk([me('mecall', PROTO.mecall), he(b, PROTO[b]), { ...me('me' + l + '-' + r, REPLY[l][r]), tail }, he(k, LINES[k])], pr); },
+    report(r, k, { pr = 2, ok, life = ok ? 60 : 30 } = {}) { const l = c.level(), b = 'b' + nb++ % 3; R.talk([me('mecall', PROTO.mecall), he(b, PROTO[b]), me('me' + l + '-' + r, REPLY[l][r]), he(k, LINES[k])], pr, ok, life); },
     tick(dt) {
-      if (!cur) { if (hold > 0 && (hold -= dt) <= 0) c.show(null); return; } if ((left -= dt) > 0) return; R.done.push(cur.f); if (q.length) return play(q.shift());
-      cur = null; hold = 1.6; while (wait.length) { const v = wait.shift(); if (v.ok()) { hold = 0; return begin(v); } } c.duck(false);
+      for (const v of wait) v.life -= dt; if (cur?.g) cur.g.gain.value = c.muted() ? 0 : .85;
+      if (!cur) { if (hold > 0 && (hold -= dt) <= 0) c.show(null); if (rest > 0 && (rest -= dt) > 0) return; while (wait.length) { const v = wait.shift(); if (v.life > 0 && v.ok()) { hold = 0; return begin(v); } } return; }
+      if ((left -= dt) > 0) return; if (!cur.shown) return text(cur); R.done.push(cur.f); cur.cb?.(); if (q.length) return play(q.shift());
+      cur = null; hold = 1.2; rest = 1.6; c.duck(false); // пауза между разговорами, чтобы они не слипались
     },
   }; return R;
 }

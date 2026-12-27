@@ -17,10 +17,10 @@ export function makeWeld(c) {
       cert: row('Сварщик', 'Удостоверение до: ' + (B('cert') ? d.bad : d.cert), 'Сегодня ' + d.today), blind: row('Отключение', 'Заглушки с двух сторон', B('blind') ? 'Заглушка только с одной стороны' : 'Обе заглушки стоят', 1),
       area: row('Горючее', 'Убрано на 10 м', B('area') ? j.cyl ? 'Газовый баллон в 2 м от шва' : 'Канистра и ветошь у шва' : 'Вокруг шва чисто', 1), ext: row('Огнетушитель', 'Стоит у шва', B('ext') ? 'Огнетушителя нет' : 'На месте, заряжен', 1), gas: row('Воздух', '0 % НКПР', 'Прибор: ' + (B('gas') ? '26' : '0') + ' % НКПР', 1),
     };
-    for (const k of bad) j.rows[k].bad = true; w.vis.bad.visible = true; w.vis.good.visible = false; w.hot.emissiveIntensity = 0; props(); j.w.vis.tape.visible = true; if (c.state.msgT <= 0) c.call('weld');
+    for (const k of bad) j.rows[k].bad = true; w.vis.bad.visible = true; w.vis.good.visible = false; w.hot.emissiveIntensity = 0; props(); j.w.vis.tape.visible = true; c.call('weld', { pr: 1, life: 40 });
   }
   const site = () => Object.values(j.rows).filter(r => r.site), left = () => site().filter(r => !r.seen).length, wrong = () => Object.entries(j.rows).filter(([, r]) => r.bad && r.flag);
-  function end(ok) { const w = j.w; show(w, false); if (ok) { c.state.oil += BONUS; c.stats.weld++; c.note('job', 'Сварочное звено: ' + w.line + ', допуск закрыт'); c.good(); c.say(`Наряд-допуск закрыт, линия сдана в эксплуатацию. Плюс ${BONUS} т`, false, 5); w.fixedT = 90; } else { w.vis.bad.visible = true; w.vis.good.visible = false; } j = null; wait = 110; }
+  function end(ok) { const w = j.w; show(w, false); if (ok) { c.state.oil += BONUS; c.stats.weld++; c.note('job', 'Сварочное звено: ' + w.line + ', допуск закрыт'); c.good(); c.say(`Наряд-допуск закрыт, линия сдана в эксплуатацию. Плюс ${BONUS} т`, false, 5); w.fixedT = 90; } else { w.vis.bad.visible = true; w.vis.good.visible = false; } j = null; wait = 100; }
   function sheet(msg = '') {
     const seen = !left(), flags = Object.values(j.rows).filter(r => r.flag).length;
     c.doc({
@@ -53,7 +53,7 @@ export function makeWeld(c) {
   function strike() { const miss = Object.keys(j.rows).filter(k => j.rows[k].bad); if (!miss.length || j.q < .5 || j.pass) return false; const k = miss.find(q => FLASH[q]) ?? miss[0]; c.closeMini(); c.stats.viol++; const how = 'До сварки сверить строку допуска с местом: ' + j.rows[k].t.toLowerCase(); if (FLASH[k]) { for (let i = 0; i < 30; i++) c.fire(j.w.src, 1.2); c.hurt(45, FLASH[k], how); } else { c.bad(); c.note('bad', 'Инспектор остановил сварку: ' + PAPER[k], how); c.say('Инспектор остановил работу: ' + PAPER[k], true, 6); } if (c.state.mode === 'play') end(false); else j = null; return true; }
   function passed() { j.pass++; j.q = j.err = 0; j.w.vis.good.visible = true; j.w.vis.bad.visible = false; if (j.pass >= 3) { j.stage = 'vt'; c.closeMini(); c.good(); c.say('Стык заварен. Отбейте шлак и осмотрите шов'); return true; } c.clank(); return false; }
   function tick(dt) {
-    if (!j) { if (c.D().demo) return; wait -= dt; if (wait <= 0) offer(); return; } const w = j.w, d = Math.hypot(c.P.pos.x - w.x, c.P.pos.z - w.z); w.hot.emissiveIntensity = Math.max(0, w.hot.emissiveIntensity - dt * .5);
+    if (!j) { if (c.D().demo) return; wait -= dt; if (wait <= 0 && (!c.D().guide || c.quiet())) offer(); return; } const w = j.w, d = Math.hypot(c.P.pos.x - w.x, c.P.pos.z - w.z); w.hot.emissiveIntensity = Math.max(0, w.hot.emissiveIntensity - dt * .5);
     if (j.stage === 'watch') { if (d < 8) j.t += dt; else if (c.state.msgT <= 0) c.say('Вернитесь: за местом огневых работ нужно наблюдать', true, 2); if (j.smAt && j.t > j.smAt) { j.smAt = 0; j.smoke = 12; c.say('Тлеет трава у шва! Огнетушитель под рукой', true); c.bad(); } if (j.smoke > 0) { j.t = Math.min(j.t, WATCH - 1); if (Math.random() < dt * 16) c.puff(w.pts.area.p, V(c.R(.3), .8, c.R(.3)), 2, .2, 1.4, [.3, .3, .3], .4); j.smoke -= dt; if (j.smoke <= 0) { j.smoke = 0; c.stats.viol++; for (let i = 0; i < 14; i++) c.fire(w.pts.area.p, 1); c.hurt(d < 5 ? 20 : 0, 'Трава у шва вспыхнула: очаг не потушили вовремя', 'Не уходить от шва и держать огнетушитель рядом'); } } else if (j.t >= WATCH) { j.stage = 'close'; c.say('Всё спокойно. Закройте наряд-допуск у шва'); } }
   }
   function next() { // куда идти и что делать
@@ -65,7 +65,7 @@ export function makeWeld(c) {
   const ST = ['take', 'check', 'fix', 'weld', 'vt', 'watch', 'close'];
   function card() { const i = ST.indexOf(j.stage), l = [['take', 'Взять наряд-допуск на сварочном посту'], ['check', left() ? `Осмотреть место: ${5 - left()} из 5` : 'Сверить наряд-допуск у шва'], ...(j.stage === 'fix' ? [['fix', 'Устранить: ' + wrong().map(([, r]) => r.t.toLowerCase()).join(', ')]] : []), ['weld', 'Сварить стык, 3 прохода'], ['vt', 'Осмотреть шов'], ['watch', 'Наблюдать за местом' + (j.stage === 'watch' ? `, ${Math.ceil(WATCH - j.t)} с` : '')], ['close', 'Закрыть наряд-допуск']]; return { title: 'Сварочное звено', sub: j.w.line + '. По желанию, плюс ' + BONUS + ' т', list: l.map(([k, t]) => [t, ST.indexOf(k) < i ? 'd' : k === j.stage ? 'n' : '']) }; }
   return {
-    get job() { return j; }, offer, action, tick, next, card, sheet, strike, passed, end, busy: () => j && j.stage !== 'take' && c.P.pos.distanceTo(V(j.w.x, c.P.pos.y, j.w.z)) < 14, at: () => j && (j.stage === 'take' || j.stage === 'fix' && fixAt[wrong()[0][0]] === 'post' ? post.p : V(j.w.x, 1.4, j.w.z)),
+    get job() { return j; }, offer, action, tick, next, card, sheet, strike, passed, end, engaged: () => !!j && j.stage !== 'take', soon() { if (!j) wait = Math.min(wait, 9); }, busy: () => j && j.stage !== 'take' && c.P.pos.distanceTo(V(j.w.x, c.P.pos.y, j.w.z)) < 14, at: () => j && (j.stage === 'take' || j.stage === 'fix' && fixAt[wrong()[0][0]] === 'post' ? post.p : V(j.w.x, 1.4, j.w.z)),
     points: () => j ? [post, ...Object.values(j.w.pts)] : [post], reset() { if (j) end(false); for (const w of welds) { show(w, false); w.vis.bad.visible = true; w.vis.good.visible = false; } j = null; wait = 60; n = 0; },
   };
 }

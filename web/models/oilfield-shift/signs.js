@@ -45,10 +45,12 @@ const ICON = {
   muster: g => plate(g, G, (g, c) => { for (const [x, y, s] of [[41, 42, .5], [59, 42, .5], [50, 38, .62]]) man(g, c, x, y, s); for (let i = 0; i < 4; i++) { g.save(); g.translate(50, 50); g.rotate(Math.PI / 4 + i * Math.PI / 2); poly(g, [[0, -31], [-9, -42], [-3.5, -42], [-3.5, -54], [3.5, -54], [3.5, -42], [9, -42]], c); g.restore(); } }),
   aid: g => plate(g, G, (g, c) => { g.fillStyle = c; g.fillRect(41, 21, 18, 58); g.fillRect(21, 41, 58, 18); }),
   ext: g => plate(g, R, (g, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(31, 38, 20, 46, 6); g.fill(); g.fillRect(37, 28, 8, 10); g.fillRect(33, 24, 20, 5); line(g, [[45, 32], [57, 37], [58, 56]], 3.4, c); flame(g, c, 72, 58, .72); }),
+  smoke: g => plate(g, G, (g, c) => { g.fillStyle = c; g.fillRect(20, 58, 48, 9); g.fillRect(71, 58, 5, 9); g.beginPath(); g.moveTo(73, 52); g.bezierCurveTo(82, 42, 62, 38, 72, 24); g.lineWidth = 4.4; g.strokeStyle = c; g.lineCap = 'round'; g.stroke(); }),
   s10: g => { disc(g, 50, 50, 45, R); disc(g, 50, 50, 34, W); text(g, '10', 50, 53, 44, K); },
 };
 /* таблички с текстом: ключ и строка */
 const TXT = {
+  smoke: 'Место для курения',
   gate: 'Опасный производственный объект', ppe: 'Вход в каске, очках и спецодежде', gas: 'Газоопасно! Проверь воздух', auto: 'Пуск автоматический', loto: 'Отключи, повесь замок, проверь',
   hot: 'Горячая поверхность', noise: 'Шум: надень наушники', volt: 'Под напряжением 10 кВ', height: 'Работа на высоте: пристегнись', flare: 'Опасная зона факела 20 м',
   press: 'Под давлением. Сбрось до вскрытия', muster: 'Место сбора', weld: 'Огневые работы только по допуску', line: 'Трубопровод под давлением', ext: 'Огнетушители', aid: 'Медпункт',
@@ -78,6 +80,7 @@ const PLACE = [
   [38.6, -33.4, -.6, [['fire', 'hot', 'noentry', 'toxic']], 'flare', {}],
   [-12.4, 2.2, S0, [['glasses', 'gloves', 'ext', 'press']], 'weld', {}],
   [-13.2, -13.9, 0, [['press', 'toxic', 'mask']], 'gas', {}],
+  [9.1, 38.5, WL, [['smoke', 'ext']], 'smoke', { h: .5, y: 1.05 }],
   [12.6, 27.4, WL, [['muster']], 'muster', { h: .7 }],
 ];
 export function makeSigns(S, c) { // c: box, cyl, M, colliders

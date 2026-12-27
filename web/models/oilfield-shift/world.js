@@ -448,14 +448,13 @@ function flare(x, z) {
   m.vis.gauge = gauge(g, .95, 1.45, 2.62, 0, .11); bar(g, M.steel, V(.95, 1.1, 2.6), V(.95, 1.36, 2.6), .012); m.pt('pilot', 'valve', 'Газ дежурной горелки', v.p); m.pt('ign', 'ignite', 'Пульт розжига', pn.p); m.pt('eye', 'comp', 'Огнепреградитель', V(-.15, 1.2, 1.75)); m.src = V(x, 24.3, z); return m;
 }
 /* ---------- склад, медпункт, обстановка ---------- */
-export const PARTS = { belt: 'Клиновой ремень', seal: 'Комплект уплотнений', bear: 'Подшипник', filt: 'Масляный фильтр', fuse: 'Предохранители', meth: 'Метанол', ext: 'Огнетушитель' };
+export const PARTS = { belt: 'Клиновой ремень', seal: 'Комплект уплотнений', bear: 'Подшипник', filt: 'Масляный фильтр', meth: 'Метанол', ext: 'Огнетушитель' };
 export function partMesh(k) {
   const g = new THREE.Group();
   if (k === 'belt') { for (let i = 0; i < 3; i++) { const t = add(g, new THREE.TorusGeometry(.17, .018, 8, 40), M.rubber, 0, 0, i * .035 - .035); t.scale.y = 1.25; } }
   if (k === 'seal') { box(g, M.dy.blue, .34, .12, .24, 0, -.04, 0, .02); for (const [x, r] of [[-.07, .07], [.08, .055]]) { const t = add(g, new THREE.TorusGeometry(r, .016, 8, 28), M.chrome, x, .04, 0); t.rotation.x = Math.PI / 2; } }
   if (k === 'bear') { for (const r of [.15, .075]) add(g, new THREE.TorusGeometry(r, .026, 10, 36), M.chrome); for (let i = 0; i < 9; i++) ball(g, M.chrome, .03, Math.cos(i * .698) * .112, Math.sin(i * .698) * .112, 0); }
   if (k === 'filt') { cyl(g, M.dy.yellow, .1, .28, 0, 0, 0); cyl(g, M.dy.dark, .106, .04, 0, .14, 0); }
-  if (k === 'fuse') for (let i = 0; i < 3; i++) { cyl(g, paint(0xe5e2d8, { rough: .2, rust: 0, dirt: .1, dyn: true }), .035, .17, i * .1 - .1, 0, 0); for (const s of [-.1, .1]) box(g, M.chrome, .045, .05, .02, i * .1 - .1, s, 0); }
   if (k === 'meth') { const o = model('metal_jerrycan', .95); o.position.y = -.24; o.rotation.y = Math.PI / 2; g.add(o); }
   if (k === 'ext') { const o = model('korean_fire_extinguisher_01', 1); o.position.y = -.12; g.add(o); }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
@@ -479,6 +478,9 @@ function buildings(S) {
 /* ---------- места огневых работ: участок трубы между двумя заглушками ----------
    Реквизит появляется вместе с заданием; что из него на месте, решает правила игры. */
 export const welds = [], post = {};
+/* где стоит курящий и куда смотрит: на ворота */
+export const CABIN = { x: 21.5, z: 37.6, get door() { return V(this.x - .6, 0, this.z - 2.3); }, warm: (x, z) => Math.hypot(x - 21.5, z - 36) < 4.6 };
+export const SMOKE = { p: V(10.9, 0, 36.9), a: -Math.PI / 2 + .5 };
 function weldSite(S, id, line, x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z); S.add(g); const w = { id, line, x, z, pts: {}, vis: {} }, on = (k, o) => { dyn(o); o.visible = false; w.vis[k] = o; g.add(o); return o; };
   const pt = (k, type, label, p) => { w.pts[k] = { k, type, label, p: p.clone().add(V(x, 0, z)), m: null, w }; };
@@ -538,6 +540,15 @@ function yard(S) {
   const l = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2b0, emissiveIntensity: 0 }); S.userData.lamps = []; for (const [x, y, z] of LOCAL) { box(S, M.dark, 1.3, .07, .16, x, y + .12, z, .02); const o = still(new THREE.Mesh(new THREE.BoxGeometry(1.2, .035, .10), l)); o.position.set(x, y + .07, z); S.add(o); } for (const [x, z] of LAMPS) { cyl(S, M.concrete, .2, 9, x, 4.5, z, 'y', .12); for (const s of [-.35, .35]) box(S, M.dark, .5, .4, .2, x + s, 9, z, .03); for (const s of [-.35, .35]) for (const q of [-.11, .11]) { const o = still(new THREE.Mesh(new THREE.PlaneGeometry(.42, .32), l)); o.position.set(x + s, 9, z + q); o.rotation.y = q < 0 ? Math.PI : 0; S.add(o); } S.userData.lamps.push({ x, z, l }); colliders.push({ x, z, r: .28, h: 9 }); }
   const poles = []; for (let i = 0; i < 9; i++) { const x = -70 + i * 26, z = 50; cyl(S, M.wood, .16, 10, x, 5, z, 'y', .11, 10); box(S, M.wood, 2.4, .14, .14, x, 9.4, z).rotation.y = Math.PI / 2; poles.push(x); } for (let i = 0; i < 8; i++) for (const s of [-1.1, 0, 1.1]) add(S, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(poles[i], 9.6, 50 + s), V(poles[i] + 13, 8.1, 50 + s), V(poles[i + 1], 9.6, 50 + s)), 14, .015, 4), M.dark).castShadow = false;
   for (const s of [-.6, 0, .6]) add(S, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(8, 9.6, 50 + s), V(-1, 9.4, 42), V(-10.2 + s, 2.6, 33.2)), 16, .015, 4), M.dark);
+  // бытовка: вагончик на санях, печная труба, крыльцо; здесь греются и обедают
+  { const g = new THREE.Group(), c = CABIN; g.position.set(c.x, 0, c.z); S.add(g); for (const z of [-.85, .85]) box(g, M.dark, 7.2, .2, .22, 0, .16, z, .02); box(g, M.white, 6.8, 2.45, 2.5, 0, 1.5, 0, .04); for (const q of [-1, 1]) { corrugated(g, M.siding, 6.86, 2.45, 0, 1.5, q * 1.29, q > 0 ? 0 : Math.PI); corrugated(g, M.siding, 2.56, 2.45, q * 3.44, 1.5, 0, q * Math.PI / 2); for (const w of [-1, 1]) box(g, M.blue, .12, 2.5, .12, q * 3.43, 1.5, w * 1.28); }
+    box(g, M.roof, 7.1, .14, 2.9, 0, 2.82, 0, .03); for (const x of [-2.3, 1.1, 2.4]) { box(g, win, .95, .8, .06, x, 1.75, -1.34); for (const y of [2.18, 1.32]) box(g, M.blue, 1.07, .07, .1, x, y, -1.35); for (const e of [-.5, .5]) box(g, M.blue, .06, .9, .1, x + e, 1.75, -1.35); } box(g, M.blue, .9, 2, .08, -.6, 1.36, -1.34, .01); box(g, M.steel, .05, .16, .06, -.25, 1.32, -1.4); sign(g, 'БЫТОВКА', -.6, 2.56, -1.42, 1.5, .28, '#27548a', '#f3f1ea', Math.PI);
+    for (let i = 0; i < 2; i++) box(g, M.steel, 1.2, .05, .34, -.6, .32 - i * .16, -1.55 - i * .32); for (const x of [-1.15, -.05]) bar(g, M.yellow2, V(x, .2, -1.95), V(x, 1.1, -1.95), .02, 6), bar(g, M.yellow2, V(x, 1.1, -1.95), V(x, 1.3, -1.38), .02, 6); cyl(g, M.dark, .07, 1.5, 2.9, 3.3, .5); cyl(g, M.dark, .12, .05, 2.9, 4.1, .5); // крыльцо и труба печки
+    solid(g, -3.5, 3.5, -1.35, 1.35, 2.9); colliders.push({ x: c.x - 1.15, z: c.z - 1.95, r: .06, h: 1.1 }, { x: c.x - .05, z: c.z - 1.95, r: .06, h: 1.1 }); store.points.cabin = { k: 'cabin', type: 'cabin', label: 'Бытовка', p: V(c.x - .6, 1.4, c.z - 1.4), m: null }; }
+  // место для курения: у шлагбаума, в 14 м от ближайшего оборудования; навес, лавка, урна, ящик с песком
+  { const g = new THREE.Group(); g.position.set(11.6, 0, 37.4); S.add(g); pad(g, 4, 2.6, 0, 0, .04); for (const x of [-1.8, 1.8]) for (const z of [-1.1, 1.1]) { box(g, M.blue, .08, z > 0 ? 2.5 : 2.3, .08, x, z > 0 ? 1.3 : 1.2, z); colliders.push({ x: 11.6 + x, z: 37.4 + z, r: .08, h: 2.4 }); } corrugated(g, M.roof, 4.3, 3, 0, 2.52, 0, 0, -Math.PI / 2 - .08); corrugated(g, M.siding, 3.7, 1.5, 0, 1.0, 1.16, Math.PI);
+    for (let i = 0; i < 3; i++) box(g, M.wood, 2.1, .045, .13, -.3, .52, .62 + i * .15); for (const x of [-1.15, .55]) box(g, M.dark, .07, .42, .4, x, .3, .77); colliders.push({ x0: 10.2, x1: 12.45, z0: 37.95, z1: 38.45, h: .55 }); // лавка
+    cyl(g, M.red, .17, .5, 1.25, .35, .7); cyl(g, M.dark, .15, .03, 1.25, .6, .7); colliders.push({ x: 12.85, z: 38.1, r: .2, h: .6 }); box(g, M.red, .7, .5, .45, 1.3, .35, -.75, .02); sign(g, 'ПЕСОК', 1.3, .36, -.985, .5, .16, '#a81e17', '#fff', Math.PI); colliders.push({ x0: 12.5, x1: 13.3, z0: 36.4, z1: 36.9, h: .6 }); }
   // бочки, ящики, буровая вышка вдали
   const BARS = [['Barrel_01', 9.2, 8.4], ['barrel_03', 9.95, 8.9], ['Barrel_01', 9.35, 9.35], ['Barrel_02', 10.1, 9.7], ['barrel_03', -9, 10.6], ['Barrel_02', -9.75, 10.2], ['barrel_03', -9.55, 11], ['Barrel_01', 27.4, -31], ['barrel_03', 28.1, -31.4], ['Barrel_01', -19, -25], ['Barrel_02', -27, 31], ['barrel_03', -27.7, 30.6], ['Barrel_01', 7.6, -23.5], ['Barrel_02', 8.3, -23.2]]; BARS.forEach(([k, x, z], i) => prop(k, x, z, { ry: i * 1.7, r: .33 }));
   for (const [k, x, z, o] of [
