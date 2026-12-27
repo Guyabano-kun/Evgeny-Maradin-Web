@@ -1,11 +1,11 @@
 // Режим промысла: сколько идёт нефти, через что, с каким давлением, уровнем и температурой. Без графики и интерфейса.
 // Цепочка: скважины → гребёнка → С-1 | С-2 (или ЕА-1) → П-1 | П-2 → РВС → Н-1 | Н-2 → нефтепровод. Газ: С → К-1, иначе факел.
-import { can, inService, sepOpen } from './jobs.js';
+import { PUMP, can, inService, sepOpen } from './jobs.js';
 export const PM = .8; // показанию манометра 1 соответствует 0,8 МПа
 const WELL = 30, SEP = 130, TANK = 860, EA = 60; // т/ч куста (на схеме один станок) и сепаратора, тонн в полном РВС и в ЕА-1
 /* Уставки, МПа, °C, доли уровня, секунды. Порядок слоёв: регулятор 0,62 → автосброс 0,74 → останов скважин 0,90 → предохранительный клапан 1,00.
    Останов обязан сработать раньше клапана. Те же числа показывает таблица защит, см. F.table */
-export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, hi: .93, coil: 95, out: 62, dry: 3, shut: 20, line: 6, comp: 3, low: .11, hot: 100 };
+export const SET = { gas: .62, hand: .52, auto: .74, esd: .90, back: .80, psv: 1.0, hi: .93, coil: 95, out: 62, dry: 3, shut: 30, line: 6, comp: 3, low: .11, hot: 100 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), r0 = v => String(Math.round(v)), r1 = v => v.toFixed(1).replace('.', ','), r2 = v => v.toFixed(2).replace('.', ',');
 
 export function makeFlow(machines) {
@@ -65,9 +65,9 @@ export function makeFlow(machines) {
 
     /* откачка: холодная нефть вязкая, подача падает, давление растёт */
     const low = F.L[F.del] < (F.dry ? SET.low + .05 : SET.low); if (low && !F.dry) F.ev.push(['РВС-' + (F.del + 1) + ' пуст, насосы теряют подачу. Переключите резервуары', true, 'Переключать резервуары заранее, пока на откачке есть 15 %', 'low']), hit('low'); F.dry = low;
-    const work = pumps.filter(m => powered(m) && m.s.v.vin && m.s.v.vout), visc = clamp((F.Tt - 12) / 33, 0, 1), cap = F.dry ? 0 : (work.length > 1 ? 135 : work.length ? 95 : 0) * (.5 + .5 * visc);
-    for (const m of pumps) { trip(m, !m.s.v.vin, SET.dry, 'остановлен защитой по сухому ходу: приём закрыт', 'dry', 'Сначала остановить насос, потом закрывать приём'); if (m.s.v.vin) trip(m, !m.s.v.vout, SET.shut, 'остановлен защитой: долго работал на закрытую задвижку', 'shut', 'После пуска сразу открыть выкид'); m.f.q = damp(m.f.q, work.includes(m) ? cap / work.length : 0, 1.8, dt); }
-    F.qe = damp(F.qe, cap, 1.8, dt); F.pd = damp(F.pd, work.length ? 1.3 + 1.1 * (F.qe / 95) ** 2 + (1 - visc) * .8 : 1.3, 1.2, dt); F.L[F.del] = Math.max(.02, F.L[F.del] - F.qe * h / TANK); F.sold += F.qe * h;
+    const work = pumps.filter(m => powered(m) && m.s.v.vin && m.s.v.vout), visc = clamp((F.Tt - 12) / 33, 0, 1), cap = F.dry ? 0 : (work.length > 1 ? 125 : work.length ? 95 : 0) * (.5 + .5 * visc);
+    for (const m of pumps) { m.f.kp = damp(m.f.kp ?? (powered(m) ? PUMP.k : .5), powered(m) ? PUMP.k : .5, 1.6, dt); if (!powered(m)) m.s.pok = m.s.built = 0; else if (m.s.p > PUMP.up) m.s.built = 1; /* built — насос набрал давление, pok — слесарь убедился в этом по манометру */ trip(m, !m.s.v.vin, SET.dry, 'остановлен защитой по сухому ходу: приём закрыт', 'dry', 'Сначала остановить насос, потом закрывать приём'); if (m.s.v.vin) trip(m, !m.s.v.vout, SET.shut, 'остановлен защитой: долго работал на закрытую задвижку', 'shut', 'После пуска проверить давление и открыть выкид, долго на закрытую задвижку не работать'); m.f.q = damp(m.f.q, work.includes(m) ? cap / work.length : 0, 1.8, dt); }
+    F.qe = damp(F.qe, cap, 1.8, dt); /* сеть: 2,0 МПа подпора и трение; один насос 2,4 МПа, два вместе 2,7, на закрытую задвижку каждый даёт 2,9 */ F.pd = damp(F.pd, work.length ? 2 + .4 * (F.qe / 95) ** 2 + (1 - visc) * .25 : 2, 1.2, dt); F.L[F.del] = Math.max(.02, F.L[F.del] - F.qe * h / TANK); F.sold += F.qe * h;
 
     /* газ */
     F.gas = damp(F.gas, kOn ? 1 : 0, 1, dt); F.flared += (1 - F.gas) * qw * .12 * h; comp.f.q = kOn ? qw * .12 : 0; comp.f.p = kOn ? 3.6 : comp.s.p * PM;
@@ -111,7 +111,7 @@ export function makeFlow(machines) {
       case 'well': return r0(f.q) + ' т/ч с куста · ' + r2(f.q > 1 || !s.v.v1 ? s.p * PM : F.pm) + ' МПа';
       case 'sep': return r0(f.q) + ' т/ч · ' + r2(s.p * PM) + ' МПа · уровень ' + r0(s.lvl * 100) + ' %' + (f.q < 1 && sepOpen(m) === false && can(m) ? ' · резерв' : '');
       case 'heat': return r0(f.q) + ' т/ч · ' + r0(f.T) + ' °C' + (s.flame ? '' : ' · пламени нет');
-      case 'pump': return r0(f.q) + ' т/ч · ' + r2(f.q > 1 ? F.pd : s.p * PM * 2) + ' МПа' + (!s.run && !s.lock ? ' · резерв' : '');
+      case 'pump': return r0(f.q) + ' т/ч · ' + r2(s.p * (f.kp ?? .5)) + ' МПа' + (s.run && !s.lock && !s.v.vout ? s.built ? ' · давление набрано' : ' · набирает давление' : '') + (!s.run && !s.lock ? ' · резерв' : '');
       case 'comp': return r1(f.q) + ' тыс. м³/ч · ' + r2(f.p) + ' МПа';
       case 'tank': return 'РВС-1 ' + r0(F.L[0] * 100) + ' % · РВС-2 ' + r0(F.L[1] * 100) + ' % · ' + r0(F.Tt) + ' °C';
       case 'flare': return s.flame ? 'На факел ' + r1((1 - F.gas) * F.qw * .12) + ' тыс. м³/ч' : 'Пламени нет';

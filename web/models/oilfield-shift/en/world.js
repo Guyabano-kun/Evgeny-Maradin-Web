@@ -312,7 +312,7 @@ function pump(id, x, z) {
   pipe(g, M.steel, [[-1.6, .72, .2], [-1.6, .72, .72], [-1.6, -.2, .72]], .03); const bl = cock(g, -1.6, .72, .5, { along: 'z', wheel: 'up', name: "drain " + id });
   m.vis.gauge = gauge(g, -.98, 1.95, .24, 0, .11); bar(g, M.steel, V(-1.25, 1.68, .1), V(-1.0, 1.86, .2), .012); sign(g, id, 1.35, 1.2, .5, .7, .28);
   const pn = panel(g, 3.0, 1.1, .9, "LCP " + id, 0); m.vis.panel = pn; solid(g, -2.1, 2.3, -.6, .6, 1.7); solid(g, -3.9, -2, -.2, .2, 1.35); solid(g, -3.9, -3.5, -1.95, .2, 1.35); m.vis.valves = { vin: vi.wheel, vout: vo.wheel }; m.vis.guard = gd;
-  m.pt('panel', 'panel', "Pump panel", pn.p); m.pt('vin', 'valve', "Suction valve", vi.p); m.pt('vout', 'valve', "Discharge valve", vo.p); m.pt('bleed', 'bleed', "Drain valve", bl.p); m.pt('seal', 'comp', "Mechanical seal", V(-.86, 1.15, .25)); m.pt('bear', 'comp', "Bearing housing", V(-.34, 1.3, .3)); m.pt('guard', 'guard', "Coupling guard", V(.42, 1.15, .3));
+  m.pt('panel', 'panel', "Pump panel", pn.p); m.pt('vin', 'valve', "Suction valve", vi.p); m.pt('vout', 'valve', "Discharge valve", vo.p); m.pt('pi', 'read', "Discharge gauge", V(-.98, 1.95, .26)); m.pt('bleed', 'bleed', "Drain valve", bl.p); m.pt('seal', 'comp', "Mechanical seal", V(-.86, 1.15, .25)); m.pt('bear', 'comp', "Bearing housing", V(-.34, 1.3, .3)); m.pt('guard', 'guard', "Coupling guard", V(.42, 1.15, .3));
   m.src = V(x - .8, 1.2, z + .15);
   m.anim = (dt, s, t) => { m.spd = THREE.MathUtils.damp(m.spd ?? 1, s.run && !s.lock && s.power ? 1 : 0, 1.5, dt); sh.rotation.x += dt * 24 * m.spd; if (m.fault?.k === 'bear' && !s.fixed) sh.position.y = 1.15 + Math.sin(t * 70) * .012 * m.spd; const off = s.grd === 0; gd.position.set(off ? .9 : .33, off ? .9 : 1.15, off ? .95 : 0); };
   return m;
