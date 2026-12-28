@@ -161,7 +161,7 @@ export const line = (k, n = '') => LINES[k].replace('#', n);
 export function makeRadio(c) { 
   let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0; const buf = new Map();
   
-  const load = () => pack ??= fetch('assets/voice7/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
+  const load = () => pack ??= fetch('assets/voice8/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
   const get = f => {
     if (!buf.has(f)) { buf.set(f, load().then(p => p ?? load()).then(p => { const e = p.i[f]; return new Promise((y, n) => c.ac().decodeAudioData(p.b.slice(p.o + e[0], p.o + e[0] + e[1]), y, n)); }).catch(() => { buf.delete(f); return null; })); if (buf.size > 16) buf.delete(buf.keys().next().value); }
     return buf.get(f);

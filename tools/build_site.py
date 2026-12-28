@@ -648,13 +648,14 @@ for m in MODELS:
 <h2>What is simplified</h2>
 <ul><li><b>The site is fictional.</b> Layout, spacing and equipment do not describe any real facility.</li>
 <li><b>Setpoints, rates and durations are typical values chosen for the game,</b> not design data. Water cut is not modelled: all liquid counts as oil.</li>
-<li><b>Time is compressed.</b> A 12-hour shift takes 7 to 12 minutes, and the fire watch after welding takes seconds instead of hours.</li>
+<li><b>Time is compressed.</b> A 12-hour shift takes 11 to 14 minutes, and the fire watch after welding takes seconds instead of hours.</li>
 <li><b>Roles are combined.</b> One person accepts the order, isolates, tests the air, repairs and restarts. On a real site these duties are separated.</li>
 <li><b>The sequences follow general engineering practice.</b> They were not verified against a particular regulation, standard or company procedure.</li></ul>
 <p>Found a mistake? <a href="/contact/">Tell me</a> and I will correct it.</p>
 <h2>Full screen</h2>
 <p>On a computer press G. On Android the game goes full screen when you start a shift. On iPhone open it in Safari, tap Share, choose “Add to Home Screen” and start it from the icon.</p>
-<p>The demonstrator counts anonymous steps, such as shift started or finished. No cookies and no personal data.</p></div></div></section>''', "/insights/", og=f"{SITE}/img/insights/{m['slug']}-2.webp")
+<p>The demonstrator counts anonymous steps, such as shift started or finished. No cookies and no personal data.</p>
+<p>Crew bus: based on “Avtozak Draft” by <a href="https://sketchfab.com/3d-models/e9478aef8065474fafa7af4bd4cf36c4" rel="noopener">ilyakapustin</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, modified.</p></div></div></section>''', "/insights/", og=f"{SITE}/img/insights/{m['slug']}-2.webp")
         continue
     page(f"insights/models/{m['slug']}", m["t"], m.get("seo_s", m["s"]),
          f'''<section class="hero small"><div class="container"><p class="eyebrow"><a href="/insights/">Insights</a> / Interactive model</p><h1 class="page">{m["t"]}</h1>
