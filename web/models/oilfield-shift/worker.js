@@ -276,7 +276,7 @@ function materials(m, own) {
       .replace('#include <color_fragment>', `vec3 q=vec3(abs(vP.x),vP.yz);vec3 tw=pow(abs(normalize(vNl)),vec3(4.));tw/=tw.x+tw.y+tw.z;if(uFp>.5&&vP.y>1.47&&q.x<.13)discard;
       vec3 ud=normalize(EL-SH),fd=normalize(WR-EL);float ua=dot(q-SH,ud)/distance(EL,SH),fa=dot(q-EL,fd)/distance(WR,EL);
       gA=smoothstep(.185,.215,q.x+max(0.,1.2-q.y)*.35-max(0.,q.y-1.42)*.2)*step(1.02,q.y);float legK=step(q.y,.93);
-      float trim=vColor.g,cav=vColor.r;
+      if(uWinter>.5&&gA>.5&&fa>.87)discard;float trim=vColor.g,cav=vColor.r;
       vec3 org=uOrg,nav=uNav;
       float yoke=smoothstep(1.418,1.421,q.y+q.x*.10*(1.-gA));float cuff=gA*step(.86,fa);float hem=step(q.y,.15);float knee=legK*band(q.y,.44,.66)*step(.02,vP.z)*step(q.x,.235)*step(.065,q.x);float sideP=legK*step(.0,1.)*band(q.y,.15,.93)*smoothstep(.0,.004,q.x-(.200+(.93-q.y)*.075));
       float nk=max(max(yoke,cuff),max(hem,max(knee,sideP*.0)));nk=max(nk,step(.5,trim));vec3 col=mix(org,nav,nk);
