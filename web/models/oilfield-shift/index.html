@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&amp;family=Sofia+Sans:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=ba748f58">
+<link rel="stylesheet" href="style.css?v=88aa4d71">
 <script>
 // язык: игра всегда открывается на английском; русский включается в меню и действует, пока открыта вкладка (или ?lang=ru)
 (function () { var q = /[?&]lang=(ru|en)\b/.exec(location.search), l = q && q[1]; try { if (l) sessionStorage.setItem('oillang', l); else l = sessionStorage.getItem('oillang'); localStorage.removeItem('oillang'); } catch (e) { }
@@ -16,7 +16,12 @@
   document.write('<link rel="manifest" href="manifest' + (en ? '-en' : '') + '.webmanifest"><meta name="apple-mobile-web-app-title" content="' + (en ? 'Oilfield Shift' : 'Нефтепромысел') + '">'); })();
 </script>
 <link rel="icon" href="assets/icon-180.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#14181a">
-<script type="importmap">{"imports":{"./bus.js":"./bus.js?v=d33e1398","./crew.js":"./crew.js?v=d33e1398","./flow.js":"./flow.js?v=d33e1398","./forest.js":"./forest.js?v=d33e1398","./game.js":"./game.js?v=d33e1398","./holiday.js":"./holiday.js?v=d33e1398","./intro.js":"./intro.js?v=d33e1398","./jobs.js":"./jobs.js?v=d33e1398","./light.js":"./light.js?v=d33e1398","./lite.js":"./lite.js?v=d33e1398","./radio.js":"./radio.js?v=d33e1398","./scheme.js":"./scheme.js?v=d33e1398","./signs.js":"./signs.js?v=d33e1398","./weld.js":"./weld.js?v=d33e1398","./wind.js":"./wind.js?v=d33e1398","./worker.js":"./worker.js?v=d33e1398","./world.js":"./world.js?v=d33e1398","./en/bus.js":"./en/bus.js?v=d33e1398","./en/crew.js":"./en/crew.js?v=d33e1398","./en/flow.js":"./en/flow.js?v=d33e1398","./en/forest.js":"./en/forest.js?v=d33e1398","./en/game.js":"./en/game.js?v=d33e1398","./en/holiday.js":"./en/holiday.js?v=d33e1398","./en/intro.js":"./en/intro.js?v=d33e1398","./en/jobs.js":"./en/jobs.js?v=d33e1398","./en/light.js":"./en/light.js?v=d33e1398","./en/lite.js":"./en/lite.js?v=d33e1398","./en/radio.js":"./en/radio.js?v=d33e1398","./en/scheme.js":"./en/scheme.js?v=d33e1398","./en/signs.js":"./en/signs.js?v=d33e1398","./en/weld.js":"./en/weld.js?v=d33e1398","./en/wind.js":"./en/wind.js?v=d33e1398","./en/worker.js":"./en/worker.js?v=d33e1398","./en/world.js":"./en/world.js?v=d33e1398","./i18n/page.js":"./i18n/page.js?v=d33e1398","three":"./vendor/three-0.170.0/three.module.min.js","three/addons/":"./vendor/three-0.170.0/jsm/"}}</script>
+<script type="importmap">{"imports":{"./bus.js":"./bus.js?v=6dddfd8b","./crew.js":"./crew.js?v=6dddfd8b","./flow.js":"./flow.js?v=6dddfd8b","./forest.js":"./forest.js?v=6dddfd8b","./game.js":"./game.js?v=6dddfd8b","./holiday.js":"./holiday.js?v=6dddfd8b","./intro.js":"./intro.js?v=6dddfd8b","./jobs.js":"./jobs.js?v=6dddfd8b","./light.js":"./light.js?v=6dddfd8b","./lite.js":"./lite.js?v=6dddfd8b","./load.js":"./load.js?v=6dddfd8b","./radio.js":"./radio.js?v=6dddfd8b","./scheme.js":"./scheme.js?v=6dddfd8b","./signs.js":"./signs.js?v=6dddfd8b","./sizes.js":"./sizes.js?v=6dddfd8b","./weld.js":"./weld.js?v=6dddfd8b","./wind.js":"./wind.js?v=6dddfd8b","./worker.js":"./worker.js?v=6dddfd8b","./world.js":"./world.js?v=6dddfd8b","./en/bus.js":"./en/bus.js?v=6dddfd8b","./en/crew.js":"./en/crew.js?v=6dddfd8b","./en/flow.js":"./en/flow.js?v=6dddfd8b","./en/forest.js":"./en/forest.js?v=6dddfd8b","./en/game.js":"./en/game.js?v=6dddfd8b","./en/holiday.js":"./en/holiday.js?v=6dddfd8b","./en/intro.js":"./en/intro.js?v=6dddfd8b","./en/jobs.js":"./en/jobs.js?v=6dddfd8b","./en/light.js":"./en/light.js?v=6dddfd8b","./en/lite.js":"./en/lite.js?v=6dddfd8b","./en/load.js":"./en/load.js?v=6dddfd8b","./en/radio.js":"./en/radio.js?v=6dddfd8b","./en/scheme.js":"./en/scheme.js?v=6dddfd8b","./en/signs.js":"./en/signs.js?v=6dddfd8b","./en/sizes.js":"./en/sizes.js?v=6dddfd8b","./en/weld.js":"./en/weld.js?v=6dddfd8b","./en/wind.js":"./en/wind.js?v=6dddfd8b","./en/worker.js":"./en/worker.js?v=6dddfd8b","./en/world.js":"./en/world.js?v=6dddfd8b","./i18n/page.js":"./i18n/page.js?v=6dddfd8b","three":"./vendor/three-0.170.0/three.module.min.js","three/addons/":"./vendor/three-0.170.0/jsm/"}}</script>
+<script>
+// все модули сразу, а не цепочкой друг за другом
+var M = JSON.parse(document.querySelector('script[type=importmap]').textContent).imports;
+document.write('load sizes game world worker lite light jobs radio flow crew wind weld signs scheme intro holiday forest bus'.split(' ').map(function (m) { return './' + (LANG === 'en' ? 'en/' : '') + m + '.js'; }).concat('three.module.min jsm/utils/SkeletonUtils jsm/utils/BufferGeometryUtils jsm/loaders/GLTFLoader jsm/geometries/RoundedBoxGeometry'.split(' ').map(function (m) { return './vendor/three-0.170.0/' + m + '.js'; })).map(function (u) { return '<link rel="modulepreload" href="' + (M[u] || u) + '">'; }).join(''));
+</script>
 </head><body>
 <canvas id="view" aria-label="3D view of the oilfield"></canvas><div id="vig"></div><div id="mask" hidden=""></div><div id="hurt"></div><div id="frost"></div>
 
@@ -42,7 +47,7 @@
   <h1>Oilfield Shift</h1>
   <p id="lead">You are the fitter on duty. Find the cause of the failure, accept the work order, isolate and make the equipment safe, replace the part and put it back into service. Between failures take a job with the welding crew: check the hot work permit against the site and weld the joint.</p>
   <div id="go"><button id="mdemo" disabled=""><b>4-minute demo</b><small>One fault, from work order to debrief, step by step</small></button><button id="mgo" disabled=""><b>Full shift</b><small>Difficulty and weather below</small></button></div>
-  <p id="load">Loading the site: <b id="pct">0</b> %</p>
+  <div id="load" role="status"><b id="ltx">Loaded 0%</b><i id="lbar"><i></i></i><span id="loadn" hidden="">The shift will start by itself when loading is done</span></div>
   <div class="pick"><div id="diff" class="seg" role="radiogroup" aria-label="Difficulty"></div><div id="tod" class="seg" role="radiogroup" aria-label="Time of day"></div></div><p id="dift"></p>
   <div id="levels" role="radiogroup" aria-label="Shift"></div>
   <p id="note"></p>
@@ -77,7 +82,7 @@
   <h1>Смена на нефтепромысле</h1>
   <p id="lead">Вы дежурный слесарь. Найдите причину неисправности, примите наряд-заказ, отсеките и обезопасьте оборудование, замените деталь и пустите его в работу. Между поломками берите работу в сварочном звене: сверьте наряд-допуск с местом и сварите стык.</p>
   <div id="go"><button id="mdemo" disabled=""><b>Показ за 4 минуты</b><small>Одна поломка: от наряда до разбора, с подсказками</small></button><button id="mgo" disabled=""><b>Полная смена</b><small>Сложность и погода ниже</small></button></div>
-  <p id="load">Загрузка промысла: <b id="pct">0</b> %</p>
+  <div id="load" role="status"><b id="ltx">Загружено 0 %</b><i id="lbar"><i></i></i><span id="loadn" hidden="">Смена начнётся сама, как только всё загрузится</span></div>
   <div class="pick"><div id="diff" class="seg" role="radiogroup" aria-label="Сложность"></div><div id="tod" class="seg" role="radiogroup" aria-label="Время суток"></div></div><p id="dift"></p>
   <div id="levels" role="radiogroup" aria-label="Смена"></div>
   <p id="note"></p>

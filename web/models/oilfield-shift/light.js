@@ -1,6 +1,7 @@
 // Запечённый свет и общий вид картинки. Подключается первым: правит шейдерные куски three.js и раздаёт общие униформы всем материалам.
 // Объёмная карта assets/light.png: сетка 240 × 24 × 200 по полметра. R — сколько неба видно, G — доля света прожекторов без загороженных, B и A — солнце летом и зимой.
 // Одна выборка на пиксель заменяет затенение в экранном пространстве, шесть прожекторов и дальние тени. Карта собирается в tools/bake.js и пересчитывается, если двигали оборудование.
+import { img } from './load.js';
 import * as THREE from 'three';
 
 export const VOL = { x: -60, y: 0, z: -50, w: 120, h: 12, d: 100, nx: 240, ny: 24, nz: 200 };
@@ -56,7 +57,7 @@ sub('fog_fragment', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFact
 
 /* карта лежит в сером PNG: слои по высоте плиткой 6 × 4, четыре канала друг под другом */
 export async function loadVolume(url) {
-  const im = await new THREE.ImageLoader().loadAsync(url), { nx, ny, nz } = VOL, c = document.createElement('canvas'); c.width = nx * 6; c.height = nz * 4; const g = c.getContext('2d', { willReadFrequently: true }), o = new Uint8Array(nx * ny * nz * 4);
+  const im = await img(url), { nx, ny, nz } = VOL, c = document.createElement('canvas'); c.width = nx * 6; c.height = nz * 4; const g = c.getContext('2d', { willReadFrequently: true }), o = new Uint8Array(nx * ny * nz * 4);
   for (let k = 0; k < 4; k++) { g.drawImage(im, 0, -k * nz * 4); const d = g.getImageData(0, 0, c.width, c.height).data; for (let y = 0; y < ny; y++) { const X = y % 6 * nx, Z = (y / 6 | 0) * nz; for (let z = 0; z < nz; z++) for (let x = 0, i = (z * ny + y) * nx * 4 + k, j = ((Z + z) * c.width + X) * 4; x < nx; x++, i += 4, j += 4) o[i] = d[j]; } }
   const t = new THREE.Data3DTexture(o, nx, ny, nz); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; L.uVol.value = t;
 }

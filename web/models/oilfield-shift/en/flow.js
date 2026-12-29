@@ -101,9 +101,9 @@ export function makeFlow(machines) {
       ["Separator level", l.id + ' ' + r0(l.s.lvl * 100) + ' %', r0(SET.hi * 100) + ' %', "The separator inlet closes", st(l.s.lvl, .8, SET.hi), n('hi')],
       ["Heater coil temperature", h.id + ' ' + r0(h.f.T) + ' °C', SET.coil + ' °C', "The heater shuts down, fuel gas is cut", st(h.f.T, SET.coil - 15, SET.coil), n('coil')],
 ["Well flowline pressure", w.id + ' ' + r2(w.s.p * PM) + " MPa", r2(SET.line) + " MPa", "The pumping unit stops", st(w.s.p * PM, 1.5, SET.line), n('line')],
-      ["Pump suction closed", run(pumps), SET.dry + " s", "The pump trips on dry running", off(pumps, m => !m.s.v.vin), n('dry')],
-      ["Pump discharge closed", run(pumps), SET.shut + " s", "The pump stops", off(pumps, m => !m.s.v.vout), n('shut')],
-      ["C-1 suction or discharge closed", run([comp]), SET.comp + " s", "The compressor stops, gas goes to flare", off([comp], m => !(m.s.v.vin && m.s.v.vout)), n('comp')],
+      ["Pump suction closed", run(pumps), SET.dry + " s left", "The pump trips on dry running", off(pumps, m => !m.s.v.vin), n('dry')],
+      ["Pump discharge closed", run(pumps), SET.shut + " s left", "The pump stops", off(pumps, m => !m.s.v.vout), n('shut')],
+      ["C-1 suction or discharge closed", run([comp]), SET.comp + " s left", "The compressor stops, gas goes to flare", off([comp], m => !(m.s.v.vin && m.s.v.vout)), n('comp')],
       ["Export tank level", "T-" + (F.del + 1) + ' ' + r0(F.L[F.del] * 100) + ' %', r0(SET.low * 100) + ' %', "The pumps lose suction, switch the tanks", st(1 - F.L[F.del], .82, 1 - SET.low), n('low')],
       ...(summer ? [["Drive temperature", r0(t) + ' °C', SET.hot + ' °C', "Overheat trip", st(t, 85, SET.hot), n('hot')]] : []),
     ];

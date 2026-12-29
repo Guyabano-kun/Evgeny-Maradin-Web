@@ -1,4 +1,5 @@
 // Новогоднее убранство: ёлки, гирлянды, подарки. Живёт в сцене всегда, показывается только на новогодних уровнях.
+import { img } from './load.js';
 import * as THREE from 'three';
 import { LITE, squash } from './lite.js';
 import { V, box, colliders, paint } from './world.js';
@@ -17,9 +18,10 @@ const SG = LITE ? 3 : 4; function fir(levels, per) {
 /* [x, z, высота]: главная ёлка у въезда, остальные вдоль маршрутов слесаря; вокруг аппаратов с газом гирлянд нет */
 const TREES = [[-6.6, 21.6, 8.2], [-5.4, 40.6, 3.4], [5.4, 40.6, 3.4], [-8.8, 12.9, 2.9], [8.9, 13, 2.9], [16.9, 28.4, 3.2], [-46.8, 6.6, 3.6], [-46.8, -19.5, 3.6], [-46.8, 32.5, 3.6], [33.6, 21.6, 3.8], [-20.4, 9.6, 3], [11.6, -14.9, 2.6], [32.4, -31.6, 3]];
 
+let bough = null; export const loadBough = () => bough ??= img('bough.webp').catch(e => { bough = null; throw e; }); // хвоя нужна только новогодней смене
 export function makeHoliday(scene, u) { // u: time, h — общие униформы
   const G = new THREE.Group(), R = rnd(3), bulbs = [], wire = [], solid = []; G.visible = false; scene.add(G);
-  const tex = new THREE.TextureLoader().load('assets/bough.webp'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = LITE ? 2 : 6; const leaf = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .38, side: THREE.DoubleSide, roughness: .85, vertexColors: true, color: 0xf2f6ff, emissiveMap: tex, emissive: 0x000000 }); leaf.shadowSide = THREE.DoubleSide;
+  const tex = new THREE.Texture(); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = LITE ? 2 : 6; const leaf = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .38, side: THREE.DoubleSide, roughness: .85, vertexColors: true, color: 0xf2f6ff, emissiveMap: tex, emissive: 0x000000 }); leaf.shadowSide = THREE.DoubleSide;
   const core = new THREE.MeshStandardMaterial({ color: 0x18261a, roughness: 1 }), bark = new THREE.MeshStandardMaterial({ color: 0x3a2818, roughness: 1 }), O = new THREE.Object3D(), inst = (g, m, l, sh = true) => { const o = new THREE.InstancedMesh(g, m, l.length); l.forEach((f, i) => { O.position.set(f[0], f[3] ?? 0, f[1]); O.scale.setScalar(f[2]); O.rotation.set(0, i * 1.9, 0); O.updateMatrix(); o.setMatrixAt(i, O.matrix); }); o.castShadow = sh; o.receiveShadow = true; o.frustumCulled = false; G.add(o); return o; };
   const cone = new THREE.ConeGeometry(.055, .9, 8); cone.translate(0, .47, 0); const stem = new THREE.CylinderGeometry(.012, .026, .22, 7); stem.translate(0, .1, 0);
   inst(fir(LITE ? 17 : 21, LITE ? 10 : 13), leaf, TREES); inst(cone, core, TREES); inst(stem, bark, TREES);
@@ -47,5 +49,5 @@ export function makeHoliday(scene, u) { // u: time, h — общие унифо�
   // подарки под главной ёлкой
   const [tx, tz] = TREES[0], gifts = new THREE.Group(), paper = [[0xb01018, 0xe8c050], [0x14602c, 0xe6e6e2], [0x1c3f8c, 0xe8c050], [0xe2ddd0, 0xb01018]].map(l => l.map(c => paint(c, { rough: .4, rust: 0, dirt: .05, dyn: true }))); for (let i = 0; i < 9; i++) { const a = -.7 + i * .42, r = 2.35 + (i % 3) * .28, s = .3 + R() * .26, q = new THREE.Group(), [m, b] = paper[i % 4]; q.position.set(tx + Math.cos(a) * r, 0, tz + Math.sin(a) * r); q.rotation.y = R() * 3; box(q, m, s, s * .8, s, 0, s * .4, 0, .01); box(q, b, s * 1.02, s * .82, s * .14, 0, s * .4, 0); box(q, b, s * .14, s * .82, s * 1.02, 0, s * .4, 0); for (const e of [-1, 1]) box(q, b, s * .26, s * .12, s * .1, e * s * .13, s * .86, 0).rotation.z = e * .5; gifts.add(q); } G.add(squash(gifts));
   const lamp = LITE ? null : new THREE.PointLight(0xffb060, 0, 26, 1.6); if (lamp) { lamp.position.set(tx + 2.4, 3.4, tz + 1.5); lamp.visible = false; scene.add(lamp); }
-  return { set(on, night) { G.visible = on; for (const c of solid) c.h = on ? c.H * .8 : -1; glow.value = night ? .55 : .2; leaf.emissive.setRGB(...(night ? [.16, .13, .09] : [0, 0, 0])); G.userData.star.emissiveIntensity = night ? 3 : .5; if (lamp) { lamp.visible = on && night; lamp.intensity = on && night ? 90 : 0; } }, count: bulbs.length };
+  return { load: () => loadBough().then(im => { if (tex.image !== im) { tex.image = im; tex.needsUpdate = true; } }), set(on, night) { G.visible = on; for (const c of solid) c.h = on ? c.H * .8 : -1; glow.value = night ? .55 : .2; leaf.emissive.setRGB(...(night ? [.16, .13, .09] : [0, 0, 0])); G.userData.star.emissiveIntensity = night ? 3 : .5; if (lamp) { lamp.visible = on && night; lamp.intensity = on && night ? 90 : 0; } }, count: bulbs.length };
 }

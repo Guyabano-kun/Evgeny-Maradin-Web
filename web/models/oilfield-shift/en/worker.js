@@ -7,11 +7,12 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 
 export async function loadModel(name) {
-  const r = await fetch(`assets/${name}.json`); if (!r.ok) throw new Error(name + ' ' + r.status); const s = atob((await r.json()).glb), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
-  return new GLTFLoader().register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'img' }; }).parseAsync(b.buffer, '');
+  const b = await new Response(new Blob([await get(name + '.gz.bin')]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return new GLTFLoader().register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'img' }; }).parseAsync(b, '');
 }
 import { T, uni, PARTS, paint, partMesh, wrenchMesh } from './world.js';
 import { LITE, squash } from './lite.js';
+import { get, img } from './load.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const { clamp, lerp, damp, smoothstep } = THREE.MathUtils, rad = Math.PI / 180, TAU = Math.PI * 2;
@@ -20,7 +21,7 @@ const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), wrap = a => Math.atan2(Mat
 
 let gltf, spare, tex = {};
 export async function loadWorker() {
-  const tl = new THREE.TextureLoader(), t = async (k, f, srgb) => { const x = await tl.loadAsync('assets/' + f); x.flipY = true; x.anisotropy = LITE ? 2 : 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; tex[k] = x; };
+  const t = async (k, f, srgb) => { const x = new THREE.Texture(await img(f)); x.needsUpdate = true; x.anisotropy = LITE ? 2 : 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; tex[k] = x; };
   const [g] = await Promise.all([loadModel(LITE ? 'worker_m' : 'worker'), t('skin', LITE ? 'w_skin_m.jpg' : 'w_skin.jpg', 1), t('skinN', 'w_skin_n.jpg'), t('boot', 'w_boot.jpg', 1), t('bootN', 'w_boot_n.jpg'), t('eye', 'w_eye.jpg', 1), t('brow', 'w_brow.png', 1)]);
   gltf = g; spare = clone(g.scene); 
 }
