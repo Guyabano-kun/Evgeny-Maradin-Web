@@ -99,12 +99,14 @@ const TIERS = isTouch ? [{ pr: 2, far: 1 }, { pr: 1.75, far: 1 }, { pr: 1.5, far
 const GFX = [["auto", WEAK ? 4 : isTouch ? 2 : 0], ["economy", isTouch ? 4 : 2], ["sharp", isTouch ? 1 : 0]]; let gfx = Math.min(2, Math.max(0, +store_('oilgfx', 0) | 0)), tier = GFX[gfx][1];
 const gfxName = () => "Graphics: " + GFX[gfx][0], setTier = i => { tier = clamp(i, 0, TIERS.length - 1); if (!isTouch) quality = TIERS[tier].q; pace.skip = 12; rz = 1; }, nextGfx = () => { gfx = (gfx + 1) % 3; keep('oilgfx', gfx); pace.ban = -1; pace.cap = 0; pace.good = 0; setTier(GFX[gfx][1]); };
 
-const pace = { sum: 0, n: 0, dev: 0, prev: .016, skip: 60, ban: -1, cap: 0, good: 0, probe: 0 };
+const pace = { sum: 0, n: 0, dev: 0, prev: .016, skip: 60, ban: -1, cap: 0, good: 0, probe: 0, from: -1, cost: 0, hold: 0, wait: 45 };
 function adapt(raw) {
   if (pace.skip > 0) { pace.skip--; pace.sum = pace.n = pace.dev = 0; return; } if (raw > .15) return; pace.sum += raw; pace.dev += Math.abs(raw - pace.prev); pace.prev = raw; if (++pace.n < 30 || pace.sum < 1.3) return;
   const a = pace.sum / pace.n * 1000, d = pace.dev / pace.n * 1000, at30 = Math.abs(a - 33.3) < 1.6 && d < 3; pace.sum = pace.n = pace.dev = 0;
   if (pace.probe) { const from = pace.probe - 1; pace.probe = 0; if (at30) { pace.cap = 1; setTier(from); return; } }
-  if (a > (pace.cap ? 37 : 21.5)) { pace.good = 0; if (tier >= TIERS.length - 1) return; if (at30 && !pace.cap) { pace.probe = tier + 1; setTier(tier + 2); } else { pace.ban = tier; setTier(tier + (a > 40 ? 2 : 1)); } }
+  
+  const cost = a / Math.max(60, renderer.info.render.calls), now = performance.now() / 1000; if (pace.from >= 0) { const f = pace.from, c = pace.cost; pace.from = -1; if (cost > c * .84) { pace.hold = now + pace.wait; pace.wait *= 2; pace.ban = -1; setTier(f); return; } }
+  if (a > (pace.cap ? 37 : 21.5)) { pace.good = 0; if (tier >= TIERS.length - 1 || now < pace.hold) return; if (!(at30 && !pace.cap)) { pace.from = tier; pace.cost = cost; } if (at30 && !pace.cap) { pace.probe = tier + 1; setTier(tier + 2); } else { pace.ban = tier; setTier(tier + (a > 40 ? 2 : 1)); } }
   else if (gfx === 0 && a < (pace.cap ? 34.5 : 17.6) && tier > (WEAK ? 3 : isTouch ? 1 : 0) && tier - 1 > pace.ban) { if (++pace.good >= 5) { pace.good = 0; setTier(tier - 1); } } else pace.good = 0;
 }
 

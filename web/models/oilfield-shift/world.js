@@ -59,9 +59,12 @@ export async function loadSky(id) { // небо и свет уровня гру�
 
 /* ---------- материалы: сканы краски, сколов, ржавчины, бетона и дерева накладываются трипланарно, без UV ---------- */
 const cache = {};
-function paintLite(color, { rough = .5, metal = 0, rust = .35, dirt = .5, bump = .25, scale = .35, dyn = false, tex = null, side, seam = 0 }) {
+// На телефоне дорого обходится каждая команда отрисовки, поэтому краски одного вида рисуются одним общим материалом:
+// вершина хранит номер краски, а цвет, блеск, ржавчина и грязь берутся по нему из палитры
+const PAL = new Float32Array(3 * 128 * 4), palTex = new THREE.DataTexture(PAL, 3, 128, THREE.RGBAFormat, THREE.FloatType), fams = {}; let palN = 0; palTex.needsUpdate = true;
+function paintLite(color, o, fam = false) { const { rough = .5, metal = 0, rust = .35, dirt = .5, bump = .25, scale = .35, dyn = false, tex = null, side, seam = 0 } = o;
   const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, side: side ?? THREE.FrontSide }); m.userData.paint = 1; const wd = tex === 'wood';
-  const u = { tG: { value: T.rust }, tP: { value: T.pack }, tN: { value: tex ? T[tex + '_n'] : T.pack_n }, tT: { value: T[tex ?? 'conc'] }, uSnow: uni.snow, kA: { value: new THREE.Vector4(rust, dirt, bump * (tex ? 1.6 : 2.2), scale * 1.6) }, kB: { value: new THREE.Vector4(dyn ? 0 : 1, wd ? .55 : .42, wd ? .8 : .45, wd ? 6.5 : 9) } };
+  const u = { tG: { value: T.rust }, tP: { value: T.pack }, tN: { value: tex ? T[tex + '_n'] : T.pack_n }, tT: { value: T[tex ?? 'conc'] }, uSnow: uni.snow, kA: { value: new THREE.Vector4(rust, dirt, bump * (tex ? 1.6 : 2.2), scale * 1.6) }, kB: { value: new THREE.Vector4(dyn ? 0 : 1, wd ? .55 : .42, wd ? .8 : .45, wd ? 6.5 : 9) }, tPal: { value: palTex } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP,vNl;varying vec2 vU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vNl=normal;vU=uv;');
@@ -83,7 +86,12 @@ function paintLite(color, { rough = .5, metal = 0, rust = .35, dirt = .5, bump =
       ${side === 2 ? '{float fw=length(vViewPosition);vec3 a=abs(vNl),dn=a.x>a.y&&a.x>a.z?vec3(sign(vNl.x),0.,0.):a.y>a.z?vec3(0.,sign(vNl.y),0.):vec3(0.,0.,sign(vNl.z)),dv=(viewMatrix*vec4(dn,0.)).xyz;dv*=sign(dot(dv,vViewPosition));normal=normalize(mix(normal*(dot(normal,dv)<0.?-1.:1.),dv,smoothstep(4.,12.,fw)));}' : '' /* профлист вдали: волна мельче пикселя, берём среднюю нормаль */}
       {vec2 a=texture2D(tN,vU*${tex ? 'kB.y' : 'kA.w'}).xy-.5;vec3 q=abs(vNl),d=q.x>q.y&&q.x>q.z?vec3(0.,a.y,a.x):q.y>q.z?vec3(a.x,0.,a.y):vec3(a.x,a.y,0.);normal=normalize(normal+(viewMatrix*vec4(d,0.)).xyz*kA.z*(${tex ? '1.' : '.45+gRust*1.3'})*(1.-gSnow*.7)*faceDirection);}`);
   };
-  m.customProgramCacheKey = () => 'pl' + (tex ? 1 : 0) + (rust > 0 ? 1 : 0) + (side === 2 ? 2 : 0) + 's' + seam + (wd ? 'w' : ''); return m;
+  const key = 'pl' + (tex ? 1 : 0) + (rust > 0 ? 1 : 0) + (side === 2 ? 2 : 0) + 's' + seam + (wd ? 'w' : ''); m.customProgramCacheKey = () => key + (fam ? 'f' : '');
+  if (fam) { const own = m.onBeforeCompile; m.onBeforeCompile = s => { own(s);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aId;uniform sampler2D tPal;varying vec4 wA,wB;varying vec2 wC;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{int i=int(aId+.5);wB=texelFetch(tPal,ivec2(0,i),0);wA=texelFetch(tPal,ivec2(1,i),0);wC=texelFetch(tPal,ivec2(2,i),0).xy;}');
+    s.fragmentShader = s.fragmentShader.replace('uniform vec4 kA,kB;', 'varying vec4 wA,wB;varying vec2 wC;uniform vec4 kB;').replace('#include <color_fragment>', '#include <color_fragment>\nvec4 kA=wA;diffuseColor.rgb=wB.rgb;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=wB.a;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=wC.x;').replace(/kB\.x/g, 'wC.y'); }; return m; }
+  if (LITE && palN < 128) { const i = palN++, f = key + (tex ?? ''); PAL.set([m.color.r, m.color.g, m.color.b, rough, ...u.kA.value.toArray(), metal, dyn ? 0 : 1, 0, 0], i * 12); m.userData.pid = i; m.userData.fam = fams[f] ??= paintLite(color, o, true); }
+  return m;
 }
 export function paint(color, o = {}) {
   const { rough = .5, metal = 0, rust = .35, dirt = .5, bump = .25, scale = .35, dyn = false, tex = null } = o, f = x => (+x).toFixed(3);
@@ -208,7 +216,7 @@ export function sign(p, text, x, y, z, w = 1.1, h = .42, bg = '#e9e7df', fg = '#
     L.forEach((l, i) => g.fillText(l, W / 2, H / 2 + (i - (L.length - 1) / 2) * fs * 1.08));
     g.globalAlpha = .13; g.fillStyle = '#5a3a1c'; for (let i = 0; i < 40; i++) g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 4, 20 + Math.random() * 90);
   });
-  const o = dyn(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .5 }))); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = !LITE; p.add(o); const k = add(p, new THREE.PlaneGeometry(w, h), M.grey, x - Math.sin(ry) * .004, y, z - Math.cos(ry) * .004); k.rotation.y = ry + Math.PI; k.castShadow = false; /* обратная сторона щита: чистый металл, а не зеркальная надпись */ return o;
+  const o = dyn(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .5 }))); o.userData.sg = 1; o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = !LITE; p.add(o); const k = add(p, new THREE.PlaneGeometry(w, h), M.grey, x - Math.sin(ry) * .004, y, z - Math.cos(ry) * .004); k.rotation.y = ry + Math.PI; k.castShadow = false; /* обратная сторона щита: чистый металл, а не зеркальная надпись */ return o;
 }
 export function gauge(p, x, y, z, ry = 0, r = .14) { // манометр со стрелкой
   const G = dyn(new THREE.Group()); G.position.set(x, y, z); G.rotation.y = ry; p.add(G);
@@ -685,13 +693,21 @@ function snowBanks(scene) {
 /* ---------- запекание статики: один меш на материал ---------- */
 function bake(root, scene) {
   root.updateMatrixWorld(true); const by = new Map(), keep = [];
-  (function walk(o) { if (o.userData.dyn) { keep.push(o); return; } if (o.isMesh) { if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); } o.children.forEach(walk); })(root);
+  (function walk(o) { if (o.userData.dyn) { keep.push(o); return; } if (o.isMesh) { const k = o.material === M.clad ? M.clad : o.material.userData.fam ?? o.material; if (!by.has(k)) by.set(k, []); by.get(k).push(o); } o.children.forEach(walk); })(root);
   const sg = new THREE.Group(); scene.add(sg); for (const o of keep) { if (o.userData.still) sg.attach(o); else { scene.attach(o); squash(o); } } squash(sg); sg.traverse(o => { if (o.isMesh) o.userData.stat = 1; });
   for (const [mat, list] of by) {
     // крупные материалы делятся на участки: что не видно и не в тени, то не считается
     const n = list.reduce((a, o) => a + (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3, 0), gr = new Map(); for (const o of list) { const e = o.matrixWorld.elements, k = n > 40000 ? Math.floor((e[12] + 60) / 24) + Math.floor((e[14] + 50) / 26) * 10 : n > 6000 ? (e[12] < -20 ? 0 : e[12] < 12 ? 1 : 2) + (e[14] < -14 ? 0 : 3) : 0; if (!gr.has(k)) gr.set(k, []); gr.get(k).push(o); }
-    for (const l of gr.values()) { const o = new THREE.Mesh(merge(l), mat); o.castShadow = true; o.receiveShadow = mat !== M.clad; /* волны профлиста складываются с точками карты теней в рябь, стенам хватает запечённого света */ o.userData.stat = 1; scene.add(o); }
+    for (const l of gr.values()) { const o = new THREE.Mesh(merge(l), mat === M.clad ? mat.userData.fam ?? mat : mat); o.castShadow = true; o.receiveShadow = mat !== M.clad; /* волны профлиста складываются с точками карты теней в рябь, стенам хватает запечённого света */ o.userData.stat = 1; scene.add(o); }
   }
+}
+// таблички: рисунки в одну картинку, щитки в одну геометрию
+function plates(scene) {
+  scene.updateMatrixWorld(true); const l = []; scene.traverse(o => { if (!o.userData.sg) return; let q = o.parent, ok = o.visible; while (q && q !== scene) { if (q.userData.part || !q.visible || q.userData.live) ok = false; q = q.parent; } if (ok) l.push(o); }); if (l.length < 2) return;
+  const W = 2048, P = 6, B = l.map(o => ({ o, im: o.material.map.image })).sort((a, b) => b.im.height - a.im.height || b.im.width - a.im.width); let x = 0, y = 0, h = 0; for (const b of B) { const w = b.im.width + P * 2, q = b.im.height + P * 2; if (x + w > W) { x = 0; y += h; h = 0; } b.x = x + P; b.y = y + P; x += w; h = Math.max(h, q); }
+  const H = Math.min(4096, 2 ** Math.ceil(Math.log2(y + h))), t = canvasTex(W, H, g => { for (const { im, x, y } of B) { g.drawImage(im, x - P, y - P, im.width + P * 2, im.height + P * 2); g.drawImage(im, x, y); } }); if (y + h > H) return;
+  const mat = new THREE.MeshStandardMaterial({ map: t, roughness: .5 }); for (const { o, im, x, y } of B) { const g = o.geometry = o.geometry.clone(), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (x + u.getX(i) * im.width) / W, 1 - (y + (1 - u.getY(i)) * im.height) / H); o.material.map.dispose(); o.material = mat; }
+  const o = new THREE.Mesh(merge(B.map(b => b.o)), mat); o.receiveShadow = B[0].o.receiveShadow; o.userData.stat = 1; for (const b of B) b.o.removeFromParent(); scene.add(o);
 }
 export function buildWorld(scene, dense, renderer) {
   initMats(); ground(scene); const S = new THREE.Group(); scene.add(S);
@@ -700,7 +716,7 @@ export function buildWorld(scene, dense, renderer) {
   for (const m of machines) S.add(m.g); buildings(S); yard(S); makeSigns(S, { box, cyl, M, colliders }); vegetation(scene, dense, renderer); flushProps(scene); snowBanks(scene);
   // подвижные узлы остаются в своих группах: переносим их в отдельную группу станка
   for (const m of machines) { const D = new THREE.Group(); D.position.copy(m.g.position); D.userData.dyn = true; for (const c of [...m.g.children]) if (c.userData.dyn) D.add(c); S.add(D); }
-  bake(S, scene); scene.remove(S); return S.userData;
+  bake(S, scene); scene.remove(S); if (LITE) plates(scene); return S.userData;
 }
 
 export function wrenchMesh() { const g = model('pipe_wrench', .92); g.rotation.x = Math.PI / 2; g.position.z = -.12; return g; }
