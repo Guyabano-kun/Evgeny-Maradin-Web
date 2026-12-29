@@ -2,6 +2,7 @@
 // Anonymous step counter of the 3D demonstrator (/models/oilfield-shift/): page opened, loaded, shift started, finished...
 // Stores daily totals only. No cookies, no IP address, no user agent, no visitor id.
 // Needs a D1 binding named PLAYS (database "oilfield-shift-stats"); without it the function answers 204 and stores nothing.
+// A new or changed binding takes effect only with the next deployment.
 
 const STEPS = new Set(["open", "ready", "nogl", "fail", "start", "demo", "order", "end_ok", "end_miss", "demo_ok", "demo_miss"]);
 const LEVELS = new Set(["", "easy", "mid", "hard", "demo", "under10", "10to30", "30to60", "over60"]);
