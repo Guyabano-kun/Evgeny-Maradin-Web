@@ -17,7 +17,7 @@ export const BOSS = {
   m0: "Welcome! You are on duty today, call sign One-Seven.", m0n: "Happy holidays! You are on duty today, call sign One-Seven.",
   m1: "Find the cause, take the work order, stop it, lock it, bleed it down. Only then pick up a wrench.",
   m2: "Come at gas from upwind. Start the standby first, then repair.",
-  m3: "Dispatch is on the radio, call sign Two-Three. Sign here, and off you go!",
+  m3: "Dispatch is on the radio, call sign Two-Three. Sign here, and off you go!", m4: "Oh, and roll those sleeves down. One flash fire and you'll be out of skin.",
 };
 export const LINES = {
   belt: "Get your backside over to PU-#. Motor's hammering away and not a drop of oil. See what fell off.",
@@ -77,7 +77,7 @@ export const REPLY = [
     acc: "Copy. I'm on it.",
     late: "Copy, speeding up.",
     hurt: "I'm okay. Going to first aid.",
-    half: "Copy, carrying on.",
+    slv: "Got it. I still need my arms.", half: "Copy, carrying on.",
     lunch: "Copy, going to lunch.",
     rep: "Work order accepted. Requesting permission to isolate.",
     rep_r: "Work order accepted. Requesting permission to switch to standby.",
@@ -158,10 +158,12 @@ export const WATCH = {
 const NOVICE = { pack: 'gas', flange: 'gas', rod: 'gas', esd: 'trip', noexp: 'trip', cold: 'trip', start_ny: 'start', demo: 'start', spark_ok: '' };
 const DISP = "Two-Three, dispatcher", ME = "One-Seven, you", MAN = "Safety watch", NOW = { fire: 1, acc: 1 }; 
 export const line = (k, n = '') => LINES[k].replace('#', n);
+
+export const SELF = { run1: "What's one more mile? I've got two legs and no common sense.", run2: "Round and round all day, like a hamster in a wheel.", run3: "Please let this one be all in his head." };
 export function makeRadio(c) { 
-  let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0; const buf = new Map();
+  let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0, own = []; const buf = new Map();
   
-  const load = () => pack ??= fetch('assets/voice9/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
+  const load = () => pack ??= fetch('assets/voice10/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
   const get = f => {
     if (!buf.has(f)) { buf.set(f, load().then(p => p ?? load()).then(p => { const e = p.i[f]; return new Promise((y, n) => c.ac().decodeAudioData(p.b.slice(p.o + e[0], p.o + e[0] + e[1]), y, n)); }).catch(() => { buf.delete(f); return null; })); if (buf.size > 16) buf.delete(buf.keys().next().value); }
     return buf.get(f);
@@ -187,6 +189,8 @@ export function makeRadio(c) {
     aside(k, bad = false) { if (k === 'w') { do k = 1 + (Math.random() * 4 | 0); while (k === lastW); lastW = k; k = 'w' + k; } if (q[0]?.who === MAN || cur?.who === MAN) return; const p = { f: k, t: WATCH[k], who: MAN, bad }; if (cur) q.unshift(p); else begin({ l: [p] }); },
     
     watch(k, ok, life = 30) { R.talk([{ f: k, t: WATCH[k], who: MAN }], 1, ok, life); },
+    
+    mutter() { if (cur || wait.length || rest > 1.1) return false; if (!own.length) { const k = Object.keys(SELF); while (k.length) own.push(k.splice(Math.random() * k.length | 0, 1)[0]); if (own.at(-1) === R.self) own.unshift(own.pop()); } const k = R.self = own.pop(); begin({ l: [{ f: k, t: SELF[k], who: "One-Seven, muttering" }] }); return true; },
     
     talk(l, pr = 1, ok = () => true, life = 25) { if (!cur && rest <= 0) return begin({ l }); if (pr < 1 && wait.length) return; wait.push({ l, pr, ok, life, n: calls++ }); wait.sort((a, b) => b.pr - a.pr || a.n - b.n); },
     

@@ -2,7 +2,7 @@
 //   «Семнадцатый двадцать третьему» — 23-й просит 17-го выйти на связь → «На связи» → задача → «Понял…»
 //   «Двадцать третий семнадцатому» — 17-й вызывает 23-го → «Двадцать третий на связи, что у тебя?» → доклад → ответ
 // Реплика никогда не обрывается: разговоры ждут в очереди, важные первыми. Пауза игры ставит голос на паузу.
-// Записи: assets/voice9/<язык>.bin: call, call1–3, b0–b2 и <ключ>[-номер] говорит 23-й; mecall, a<уровень>, a_mih и me<уровень>-<ключ> — 17-й; w1–4 и smoke — наблюдающий; m0–m3 — мастер (тот же человек). Собираются в tools/voice.py.
+// Записи: assets/voice10/<язык>.bin: call, call1–3, b0–b2 и <ключ>[-номер] говорит 23-й; mecall, a<уровень>, a_mih и me<уровень>-<ключ> — 17-й; w1–4 и smoke — наблюдающий; m0–m3 — мастер (тот же человек). Собираются в tools/voice.py.
 /* номер аппарата подставляется вместо #; ключ неисправности такой же, как в FAULTS, перегрев — hot_<вид> */
 export const PROTO = {
   call: 'Семнадцатый двадцать третьему.', call1: 'Семнадцатый двадцать третьему. Ты куда пропал?', call2: 'Семнадцатый двадцать третьему. Ты где потерялся?', call3: 'Семнадцатый двадцать третьему. Где ты ходишь?',
@@ -16,7 +16,7 @@ export const BOSS = {
   m0: 'С приездом! Сегодня ты дежурный, позывной семнадцатый.', m0n: 'С наступающим! Сегодня ты дежурный, позывной семнадцатый.',
   m1: 'Нашёл причину, принял наряд, остановил, повесил замок, стравил давление. И только потом ключ в руки.',
   m2: 'К газу подходи с наветренной стороны. Сначала пусти резерв, потом чини.',
-  m3: 'Диспетчер на связи, позывной двадцать третий. Распишись, и по местам!',
+  m3: 'Диспетчер на связи, позывной двадцать третий. Распишись, и по местам!', m4: 'И да... рукава откати обратно. А то при пожаре без кожи останешься.',
 };
 export const LINES = {
   belt: 'Тащи свою задницу на СК-#. Движок молотит, а нефти ноль. Глянь, что там отвалилось.',
@@ -76,7 +76,7 @@ export const REPLY = [
     acc: 'Понял. Устраняю.',
     late: 'Понял, ускоряюсь.',
     hurt: 'Я цел. Иду в медпункт.',
-    half: 'Понял, работаем.',
+    slv: 'Понял. Руки мне ещё нужны.', half: 'Понял, работаем.',
     lunch: 'Понял, иду на обед.',
     rep: 'Наряд принял. Прошу разрешения на отключения.',
     rep_r: 'Наряд принял. Прошу разрешения перейти на резерв.',
@@ -157,10 +157,12 @@ export const WATCH = {
 const NOVICE = { pack: 'gas', flange: 'gas', rod: 'gas', esd: 'trip', noexp: 'trip', cold: 'trip', start_ny: 'start', demo: 'start', spark_ok: '' };
 const DISP = '23-й, диспетчер', ME = '17-й, вы', MAN = 'Наблюдающий', NOW = { fire: 1, acc: 1 }; // при пожаре и аварии 23-й говорит сразу, без вызова
 export const line = (k, n = '') => LINES[k].replace('#', n);
+// 17-й ворчит про себя на бегу к новому вызову; в английской версии свои фразы с тем же смыслом, а не перевод
+export const SELF = { run1: 'Бешеной собаке семь вёрст не круг.', run2: 'Весь день как белка в колесе.', run3: 'Надеюсь, в этот раз Михалычу причудилось.' };
 export function makeRadio(c) { // c: ac() — звук игры, duck(тише?), muted(), level() 0–2, show(кто, текст, тревога) — строка рации, null — убрать
-  let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0; const buf = new Map();
+  let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0, own = []; const buf = new Map();
   /* все записи языка лежат в одном файле и скачиваются заранее: голос не может отстать от текста или потеряться */
-  const load = () => pack ??= fetch('assets/voice9/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
+  const load = () => pack ??= fetch('assets/voice10/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
   const get = f => {
     if (!buf.has(f)) { buf.set(f, load().then(p => p ?? load()).then(p => { const e = p.i[f]; return new Promise((y, n) => c.ac().decodeAudioData(p.b.slice(p.o + e[0], p.o + e[0] + e[1]), y, n)); }).catch(() => { buf.delete(f); return null; })); if (buf.size > 16) buf.delete(buf.keys().next().value); }
     return buf.get(f);
@@ -186,6 +188,8 @@ export function makeRadio(c) { // c: ac() — звук игры, duck(тише?)
     aside(k, bad = false) { if (k === 'w') { do k = 1 + (Math.random() * 4 | 0); while (k === lastW); lastW = k; k = 'w' + k; } if (q[0]?.who === MAN || cur?.who === MAN) return; const p = { f: k, t: WATCH[k], who: MAN, bad }; if (cur) q.unshift(p); else begin({ l: [p] }); },
     /* спокойная фраза наблюдающего: после разговоров в эфире */
     watch(k, ok, life = 30) { R.talk([{ f: k, t: WATCH[k], who: MAN }], 1, ok, life); },
+    /* про себя: только когда в эфире тихо; фразы вперемешку, одна и та же дважды подряд не звучит */
+    mutter() { if (cur || wait.length || rest > 1.1) return false; if (!own.length) { const k = Object.keys(SELF); while (k.length) own.push(k.splice(Math.random() * k.length | 0, 1)[0]); if (own.at(-1) === R.self) own.unshift(own.pop()); } const k = R.self = own.pop(); begin({ l: [{ f: k, t: SELF[k], who: 'Вы, про себя' }] }); return true; },
     /* разговор целиком: l — реплики, pr — важность, ok — ещё актуально? life — сколько секунд может ждать очереди */
     talk(l, pr = 1, ok = () => true, life = 25) { if (!cur && rest <= 0) return begin({ l }); if (pr < 1 && wait.length) return; wait.push({ l, pr, ok, life, n: calls++ }); wait.sort((a, b) => b.pr - a.pr || a.n - b.n); },
     /* 23-й вызывает 17-го */

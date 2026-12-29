@@ -3,13 +3,10 @@ import * as THREE from 'three';
 import { makeWorker } from './worker.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 let man, third; // один второй человек на игру: мастер в заставке и наблюдающий на смене
-export function secondMan() {
-  return man ??= helmet(.72, .05, .035); // красная каска
+let hatK = ''; export function secondMan(hat = 'white') { // в заставке он мастер, каска красная; на смене следит за безопасностью, каска белая
+  man ??= helmet('hse'); if (hatK !== hat) man.userData.mesh.hat.userData.tint(hatK = hat); return man;
 }
-function helmet(r, g_, b_) {
-  const man = makeWorker(true), h = man.userData.mesh.hat, q = h.geometry = h.geometry.clone(), a = q.attributes.color, n = q.attributes.color = new THREE.Float32BufferAttribute(a.count * 4, 4); for (let i = 0; i < a.count; i++) n.setXYZW(i, a.getX(i) * r, a.getY(i) * g_, a.getZ(i) * b_, a.itemSize > 3 ? a.getW(i) : 1); // четвёртая составляющая — шероховатость
-  return man;
-}
+export const helmet = who => makeWorker(true, who);
 const DANGER = f => !!(f && (f.air || f.gas || f.leak || f.elec || f.haz?.includes('press')));
 export function makeCrew(c) {
   let m = null, f = null, on = false, mode = '', warned = 0, sig = 0, talk = 0, stand = V(), from = V(), goal = V(), pos = V(), face = 0, vel = 0, idleT = 0, cool = 0, breaks = 0, way = [], grid = null, smokeT = 0; const seen = V();
@@ -80,10 +77,10 @@ export function makeSpark(c) {
     get active() { return !!mode && mode !== 'way'; }, get mode() { return mode; }, get pos() { return pos; },
     call(mm) { m = mm; SEQ = JOB[mm.fault.k]; i = 0; if (mode === 'leave' || mode === 'lunch') { mode = 'walk'; send(at(SEQ[0][0])); } else { mode = 'way'; wait = 9; } }, reset() { if (g) c.scene.remove(g); mode = ''; m = null; way = []; },
     /* на обед электрик приходит от ворот вместе со всеми */
-    lunch() { if (mode) return; third ??= helmet(.05, .19, .62); g = third; pos.copy(GATE); y = 0; g.userData.reset(); g.userData.dress(); c.scene.add(g); mode = 'lunch'; send(c.door); },
+    lunch() { if (mode) return; third ??= helmet('spark'); g = third; pos.copy(GATE); y = 0; g.userData.reset(); g.userData.dress(); c.scene.add(g); mode = 'lunch'; send(c.door); },
     step(dt, t) {
       if (!mode) return; if (mode === 'lunch') { if (Math.hypot(pos.x - c.door.x, pos.z - c.door.z) < .3) return api.reset(); } else if (mode !== 'leave' && !m.fault?.crew) return api.reset();
-      if (mode === 'way') { if ((wait -= dt) > 0) return; third ??= helmet(.05, .19, .62); g = third; pos.copy(GATE); g.userData.reset(); g.userData.dress(); c.scene.add(g); face = Math.PI; mode = 'walk'; send(at(SEQ[0][0])); }
+      if (mode === 'way') { if ((wait -= dt) > 0) return; third ??= helmet('spark'); g = third; pos.copy(GATE); g.userData.reset(); g.userData.dress(); c.scene.add(g); face = Math.PI; mode = 'walk'; send(at(SEQ[0][0])); }
       const d = V(goal.x - pos.x, 0, goal.z - pos.z); let L = d.length(); if (L < .25 && way.length) { goal.copy(way.shift()); d.set(goal.x - pos.x, 0, goal.z - pos.z); L = d.length(); }
       if (mode === 'walk' && !way.length && L < .07) { mode = 'work'; busy = SEQ[i][1]; }
       if (mode === 'work' && (busy -= dt) <= 0) { SEQ[i][2](m.s); c.clank(); if (++i < SEQ.length) { mode = 'walk'; send(at(SEQ[i][0])); } else { mode = 'leave'; send(GATE); } }

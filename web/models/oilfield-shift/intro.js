@@ -6,17 +6,17 @@ import { secondMan } from './crew.js';
 import { BOSS, REPLY } from './radio.js';
 const { clamp, lerp, smoothstep } = THREE.MathUtils, ease = (t, a, b) => smoothstep(t, a, b), T0 = 8.3;
 /* реплики идут одна за другой, время каждой берётся из записи: [файл, текст, кто] */
-const script = ny => [[ny ? 'm0n' : 'm0', BOSS[ny ? 'm0n' : 'm0'], 0], ['m1', BOSS.m1, 0], ['m2', BOSS.m2, 0], ['m3', BOSS.m3, 0], ['me0-half', REPLY[0].half, 1]];
+const script = (ny, warm) => [[ny ? 'm0n' : 'm0', BOSS[ny ? 'm0n' : 'm0'], 0], ['m1', BOSS.m1, 0], ['m2', BOSS.m2, 0], ['m3', BOSS.m3, 0], ['me0-half', REPLY[0].half, 1], ...warm ? [['m4', BOSS.m4, 0], ['me0-slv', REPLY[0].slv, 1]] : []]; // летом слесарь выходит с закатанными рукавами
 const BZ = 28.6, STOP = 5.6, DZ = BZ - .1, FL = 1.02, OUT = 6.5; // стоянка, когда встал, дверь, высота пола, когда рабочий пошёл
 const WP = [[.45, DZ], [2.5, DZ], [3.1, DZ - .9], [4.5, 23.2]], FM = V(4.45, 0, 21.4);
 const stepY = x => x < 1.34 ? FL : x < 1.57 ? .78 : x < 1.81 ? .52 : x < 2.05 ? .27 : 0; // подножка
 
 export function makeIntro(c) { // c: scene, cam, P, sock, puff, thud, tone, paper, gate, animate, warm
   let t = 0, on = false, L = [], LEN = 30, bus, boss, prev = 0, said = -1, signed = false, seen0 = 0; const I = { get on() { return on; }, engine: 0, focus: V(0, 0, 30) }, el = document.getElementById('intro'), cap = document.getElementById('introt'), v = V(), hp = V();
-  const load = async () => { boss ??= secondMan(); bus ??= await makeBus(c.cold()); c.scene.add(bus, boss); }; // мастер: та же модель, красная каска
+  const load = async () => { boss = secondMan('red'); bus ??= await makeBus(c.cold()); c.scene.add(bus, boss); }; // мастер: та же модель, красная каска
   I.start = async done => { I.done = done; try { await load(); } catch (e) { console.warn('bus.bin', e); return done(); } t = 0; said = -1; signed = false; seen0 = 0; prev = 74; bus.position.set(0, 0, 74); boss.position.copy(FM); boss.userData.reset(); boss.userData.dress(); cap.textContent = ''; el.style.setProperty('--f', '1'); el.hidden = false;
-    const S = script(c.ny()), D = Promise.all(S.map(l => c.clip(l[0]))), B = (await Promise.all([Promise.race([D, new Promise(r => setTimeout(r, 6000, []))]), c.warm(), c.ready()]))[0]; let q = T0; L = S.map(([k, x, who], n) => { const d = B?.[n]?.duration ?? x.length * .062 + .6, a = q; q += d + (n === 3 ? .15 : .4); return { k, x, who, a, b: a + d }; }); LEN = q + 1.3; on = true; c.sfx('arrive', 1); };
-  I.stop = () => { if (!on) return; on = false; c.hush(); el.hidden = true; c.scene.remove(bus, boss); c.gate.rotation.z = 0; I.engine = 0; c.paper(); I.done(); };
+    const warm = !c.cold(); c.sleeves(warm ? 1 : 0); const S = script(c.ny(), warm), D = Promise.all(S.map(l => c.clip(l[0]))), B = (await Promise.all([Promise.race([D, new Promise(r => setTimeout(r, 6000, []))]), c.warm(), c.ready()]))[0]; let q = T0; L = S.map(([k, x, who], n) => { const d = B?.[n]?.duration ?? x.length * .062 + .6, a = q; q += d + (n === 3 ? .15 : .4); return { k, x, who, a, b: a + d }; }); LEN = q + 1.3; on = true; c.sfx('arrive', 1); };
+  I.stop = () => { if (!on) return; on = false; c.hush(); el.hidden = true; c.scene.remove(bus, boss); c.gate.rotation.z = 0; I.engine = 0; c.sleeves(0); c.paper(); I.done(); };
   document.getElementById('introx').addEventListener('click', I.stop); addEventListener('keydown', e => { if (on && !e.repeat && /^(Escape|Space|Enter|KeyE)$/.test(e.code)) { e.preventDefault(); I.stop(); } });
 
   I.floor = (x, z) => Math.abs(z - DZ) < .55 && x < 2.05 ? stepY(x) : 0;
@@ -36,7 +36,7 @@ export function makeIntro(c) { // c: scene, cam, P, sock, puff, thud, tone, pape
     boss.userData.update(dt, now + 3, { pos: FM, face: boss.userData.f, yaw: boss.userData.f, pitch: 0, ground: true, go: false, vy: 0, fp: false, exert: 0, cold: c.cold(), work: tp ? { type: 'touch', p: tp, k: .4, near: 1 } : null, near: true, look: show && t < L[2].b - .8 ? V(FM.x + 7, 1.6, FM.z - 9) : hp, carry: null, aim: false, floor: () => 0, wind: 1 });
     /* камера */
     const cam = c.cam; let fov = 46, a, b; const tall = innerHeight > innerWidth;
-    const CUT = [3.7, 7.9, L[1].a - .1, L[1].b - 1.6, L[2].b, L[4].b + .1], n = CUT.findIndex(q => t < q);
+    const CUT = [3.7, 7.9, L[1].a - .1, L[1].b - 1.6, L[2].b, L[4].b + .1, ...L[6] ? [L[5].b + .1, L[6].b + .9] : []], fin = CUT.at(-1); if (L[6]) c.sleeves(1 - ease(t, L[6].a + .2, L[6].b + .3)); const n = CUT.findIndex(q => t < q);
     const u = n < 0 ? 0 : (t - (n ? CUT[n - 1] : 0)) / (CUT[n] - (n ? CUT[n - 1] : 0));
     if (n === 0) { const q = ease(t, 0, 3.7); a = V(8.2, 1.5, lerp(28.6, 26.6, q)); b = V(lerp(.4, 1.2, q), lerp(3.1, 2.3, q), clamp(z - 1, 33.5, 46)); fov = 44; } // ворота
     else if (n === 1) { a = V(lerp(7.6, 6.9, u), 1.6, lerp(25.6, 26.0, u)); b = V(1.1, lerp(1.75, 1.45, u), lerp(28.6, 28.2, u)); fov = 47; } // автобус встаёт, дверь, выход
@@ -44,7 +44,9 @@ export function makeIntro(c) { // c: scene, cam, P, sock, puff, thud, tone, pape
     else if (n === 3) { a = V(3.45, 1.72, 19.75 + u * .25); b = V(4.7, 1.52, 23.3); fov = 34; } // рабочий слушает, через плечо мастера
     else if (n === 4) { const q = ease(u, .15, .8); a = V(3.0, 1.72 + q * .2, 24.5 + q * .2); b = V(lerp(4.6, 6.4, q), lerp(1.5, 1.8, q), lerp(21.3, 12.5, q)); fov = lerp(38, 44, q); } // показывает на промысел
     else if (n === 5) { a = V(6.0 - u * .3, 1.7, 22.9 + u * .15); b = V(4.45, 1.5, 22.2); fov = 38; } // распишись
-    else { const q = ease(t, CUT[5], LEN); a = V(lerp(8, 13, q), lerp(3, 14, q), lerp(28, 35, q)); b = V(lerp(4, 2, q), lerp(1.4, 0, q), lerp(22, -14, q)); fov = 50; }
+    else if (n === 6) { a = V(3.55 - u * .08, 1.70, 20.15 + u * .15); b = V(4.72, 1.42, 23.2); fov = 36; } // «и да, рукава»: через плечо мастера, видно голые предплечья
+    else if (n === 7) { a = V(5.95 - u * .12, 1.50, 21.75); b = V(4.50, 1.36, 23.2); fov = 38; } // рукава опускаются
+    else { const q = ease(t, fin, LEN); a = V(lerp(8, 13, q), lerp(3, 14, q), lerp(28, 35, q)); b = V(lerp(4, 2, q), lerp(1.4, 0, q), lerp(22, -14, q)); fov = 50; }
     cam.position.copy(a); cam.position.x += Math.sin(now * 1.1) * .012; cam.position.y += Math.sin(now * 1.7) * .01; cam.lookAt(b); fov = tall ? Math.min(78, fov * 1.42) : fov; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); } I.focus.copy(t < 3.7 ? V(0, 0, clamp(z, 30, 48)) : V(3, 0, 25));
     /* титры и звуки */
     const i = L.findIndex(l => t >= l.a && t < l.b + .3); if (i !== said) { said = i; cap.textContent = i < 0 ? '' : (L[i].who ? '17-й: ' : 'Мастер: ') + L[i].x; if (i >= 0) c.speak(L[i].k); }
