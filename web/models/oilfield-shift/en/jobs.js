@@ -10,7 +10,7 @@ export const fed = m => { const v = m.s.v; return m.kind === 'well' ? m.fault?.k
 export const COOL = { well: 'motor', pump: 'bear', comp: 'rad' };
 
 export const sepOpen = m => { const v = m.s.v; return !!(v.vin && v.gas && v.vout && (v.byp || v.lb1 && v.lb2)); };
-export const can = m => !!m && !m.fault && !(m.fire > 0) && !m.esc;
+export const can = m => !!m && !m.fault && !(m.fire > 0) && !m.esc && (m.kind !== 'pump' || !!m.s.power); 
 export const inService = m => { if (!m || m.fire > 0 || m.esc) return false; const s = m.s, v = s.v; return m.kind === 'sep' ? sepOpen(m) : m.kind === 'heat' ? !!(v.oin && s.flame) : m.kind === 'pump' ? !!(s.run && !s.lock && v.vin && v.vout) : !!(s.run && !s.lock); };
 export function reserve(m) { const s = m.s; s.run = m.kind === 'pump' ? 0 : 1; if (m.kind === 'sep') { s.v.vin = 0; s.lvl = .3; } if (m.kind === 'heat') Object.assign(s, { flame: 0, purged: 0 }, { v: { fuel: 0, oin: 0 } }); if (m.kind === 'pump') s.v.vout = 0; }
 export const initS = m => ({ auto: 1, run: 1, lock: 0, power: 1, p: m.kind === 'well' ? 1.25 : .7, lp: .7, lvl: .45, fixed: 0, known: 0, acc: 0, verified: 0, air: 0, test: 0, gnd: 0, grd: 1, brk: 0, purged: 0, flame: 1, temp: 52 + Math.random() * 14, hr: .17 + Math.random() * .16, v: { well: { v1: 1, v2: 1, bop: 1, eq: 0 }, pump: { vin: 1, vout: 1 }, sep: { vin: 1, ea: 0, vout: 1, gas: 1, lb1: 1, lb2: 1, byp: 0 }, heat: { fuel: 1, oin: 1 }, comp: { vin: 1, vout: 1, hf: 0 }, ktp: {}, tank: { t1: 1, t2: 0 }, flare: { pilot: 1 } }[m.kind] });
@@ -90,6 +90,7 @@ export function violation(m, f) { for (const h of f.haz) { const [ok, dmg, why, 
 export function startCheck(m) {
   const s = m.s, v = s.v, f = m.fault;
   if (!s.grd) return { t: "Guard is off. Start is blocked, refit the guard" };
+  if (m.kind === 'pump' && !s.power) return { t: "No power, the pump will not start. Wait for the electrician" };
   if (m.kind === 'ktp' && s.gnd) return { t: "Arc flash: power applied with the earths still on", hurt: 50, arc: 1 };
   if (f && !s.fixed && (f.trip || f.k === 'fuse')) return { t: "Protection tripped again: the fault is still there" };
   if (f?.k === 'hot' && s.temp >= 70) return { t: `Still ${Math.round(s.temp)} °C. Let it cool below 70 °C` };
@@ -119,6 +120,7 @@ export function order(m, f, n) {
 
 export function idle(m) {
   if (m.fault || m.fire > 0) return null; const s = m.s, v = s.v, L = k => m.points[k].label.toLowerCase(), o = (k, t = "Open: " + L(k)) => ({ k, t }), c = k => o(k, "Close: " + L(k)), st = s.lock || !s.run ? o('panel', s.lock ? START : "Start") : null, g = !s.grd ? o('guard', "Refit the guard") : null;
+  if (!s.power) return null; 
   const p = m.peer; if (p) { if (m.kind === 'sep' && v.ea && (inService(m) || inService(p))) return c('ea'); if (inService(p) && !inService(m)) return g ?? (m.kind === 'heat' && v.fuel && !s.flame ? o('fuel', "Close the fuel gas") : null); if (!inService(m) && can(p) && p.pri < m.pri) return null; }
   switch (m.kind) {
     case 'well': return s.hold ? null : g ?? (v.eq ? c('eq') : !v.bop ? o('bop') : !v.v2 ? o('v2') : !v.v1 ? o('v1') : s.brk && st ? o('brake', "Release the brake") : st);
