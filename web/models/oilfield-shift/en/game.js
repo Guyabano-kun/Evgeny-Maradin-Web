@@ -43,7 +43,7 @@ const DIFF = [
 ];
 const store_ = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, keep = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
 
-const DEMO = { ...DIFF[0], id: 'demo', demo: 1, name: "Demo", shift: 240, hrs: 4, max: 1, body: .3, acc: 9, plan: [250, 250, 250, 250] };
+const DEMO = { ...DIFF[0], id: 'demo', demo: 1, name: "Demo", shift: 330, hrs: 5.5, max: 1, body: .3, acc: 9, plan: [250, 250, 250, 250] };
 let D0 = null; const setDemo = on => { if (on && !D.demo) { D0 = D; D = DEMO; } else if (!on && D.demo) D = D0; };
 let D = DIFF[0]; const plan = () => planOf(state.i ?? 0), recKey = l => l.key + (D.id === 'hard' ? '' : ':' + D.id);
 
@@ -122,7 +122,21 @@ function glow(x, z) { const halo = new THREE.Sprite(new THREE.SpriteMaterial({ m
 let rz = 0; const askSize = () => { rz = 1; };
 function resize() { document.documentElement.style.setProperty('--sa', innerWidth > innerHeight && innerWidth < Math.max(screen.width, screen.height) - 40 ? 0 : 1); const w = cvs.clientWidth || innerWidth, h = cvs.clientHeight || innerHeight, pr = Math.min(devicePixelRatio, TIERS[tier].pr, Math.sqrt((gfx === 2 ? 5e6 : LITE && !isTouch ? 1.4e6 : 2.6e6) / (w * h)));  rz = 0; if (Math.floor(w * pr) !== cvs.width || Math.floor(h * pr) !== cvs.height || renderer.getPixelRatio() !== pr) { renderer.setPixelRatio(pr); renderer.setSize(w, h, false); } cam.aspect = w / h; cam.fov = w < h ? 74 : 62; cam.updateProjectionMatrix(); pkey = null; }
 let warmP = Promise.resolve(), ready = false, want = null; const warm = () => warmP = warm_();
-async function warm_() { state.busy = 1; try { await renderer.compileAsync(scene, cam); } catch { } state.busy = 0; pace.skip = 40; } 
+
+const later = new Map(), readyMat = m => { const p = renderer.properties.get(m).currentProgram; return !p || p.isReady(); }; let queue = [];
+function unveil() { 
+  if (queue.length) { const t = performance.now(); while (queue.length && performance.now() - t < 5) { const m = queue.shift(); renderer.compile(later.get(m)[0], cam, scene); } return; }
+  for (const [m, l] of later) if (readyMat(m)) { for (const o of l) { o.userData.wait = 0; o.layers.mask = 1; } later.delete(m); }
+}
+async function warmLite(menu_) {
+  for (const l of later.values()) for (const o of l) { o.userData.wait = 0; o.layers.mask = 1; } later.clear(); queue = []; const A = new Map(), B = new Map(), C = new Map();
+  scene.traverse(o => { if (!o.material || Array.isArray(o.material)) return; const m = o.material; let see = true; for (let q = o; q; q = q.parent) if (!q.visible) see = false; const main = m.userData.paint || m.isMeshLambertMaterial || m.isShaderMaterial || o.isPoints || o.isLine, M_ = o.isSkinnedMesh ? menu_ ? B : A : main && see ? A : C; const l = M_.get(m); l ? l.push(o) : M_.set(m, [o]); });
+  for (const m of [...B.keys(), ...C.keys()]) if (A.has(m)) { B.delete(m); C.delete(m); } const all = [...A.keys()];
+  for (let i = 0; i < all.length; i++) { renderer.compile(A.get(all[i])[0], cam, scene); if (i % 6 === 5) await new Promise(r => setTimeout(r, 0)); }
+  const P_ = [...new Set(all.map(m => renderer.properties.get(m).currentProgram).filter(Boolean))], t0 = performance.now(); for (;;) { const n = P_.filter(p => p.isReady()).length; load.share(n / P_.length); if (n === P_.length || performance.now() - t0 > 40000) break; await new Promise(r => setTimeout(r, 60)); }
+  for (const [m, l] of [...B, ...C]) { later.set(m, l); queue.push(m); for (const o of l) { o.userData.wait = 1; o.layers.mask = 0; } }
+}
+async function warm_() { state.busy = 1; if (LITE) { try { await warmLite(state.mode === 'load' && !ready); } catch (e) { console.warn('warm', e); } state.busy = 0; pace.skip = 40; return; } try { await renderer.compileAsync(scene, cam); } catch { } state.busy = 0; pace.skip = 40; } 
 
 
 const PN = isTouch ? 520 : 900, PP = { p: new Float32Array(PN * 3), c: new Float32Array(PN * 4), s: new Float32Array(PN), a: [] }; for (let i = 0; i < PN; i++) PP.a.push({ l: 0 }); let pi = 0;
@@ -188,7 +202,7 @@ async function start(i, round = 0, demo = false) {
   load.begin(false); try { await levelReady(state.L); } catch { load.stop(); toMenu(); load.say("The level failed to load. Please try again."); return; } await load.build(); setLevel(state.L); await warm(); load.end();
   weld.reset(); crew.reset(); spark.reset(); upwind.set(null); machines.forEach(m => { m.fault = null; m.fire = 0; m.esc = false; m.cool = 0; }); fresh(); Object.assign(P, { hp: 100, st: 1, body: 1, inv: [], ext: 0, yaw: 0, pitch: -.1, y: 0, vy: 0, torch: !!state.L.night }); P.pos.set(0, 0, 18); P.vel.set(0, 0, 0); P.face = Math.PI; P.vis = 0; guy.userData.reset(); camK = 1; pkey = null;
   stats = { fixed: 0, hits: 0, acc: 0, weld: 0, viol: 0 }; state.on = 0; Object.assign(state, { log: [], fin: 0, half: 0, t: 0, oil: 0, next: 22, first: 1, hist: [], wn: 0, lunch: 0, ate: 0, windA: Math.random() * 6, windT: 0 }); closeMini(); focus = null; hold = 0; near = null; inp.act = false;
-  const go = () => { P.pos.set(0, 0, 18); P.vel.set(0, 0, 0); P.face = Math.PI; P.yaw = 0; P.pitch = -.1; P.vis = P.y = 0; P.go = false; guy.userData.reset(); camK = 1; $('hud').hidden = false; $('touch').hidden = !isTouch; state.mode = 'play'; lockMouse(); drawInv(); resize(); if (D.demo) { const m = M('sep'); P.pos.set(m.x + 1.5, 0, m.z + 11); P.inv = ['seal']; drawInv(); state.windA = state.windG = -Math.PI / 2; state.windT = 1e9; } if (state.L.ny) jingle(); disp.stop(); disp.call(D.demo ? 'demo' : state.L.ny ? 'start_ny' : 'start', { ans: LANG === 'en' ? undefined : 'a_mih' }); if (!D.demo) say(D.guide ? "Red marker shows the fault, green marker shows what to do next" : "The red marker shows the fault", false, 7); };
+  const go = () => { P.pos.set(0, 0, 18); P.vel.set(0, 0, 0); P.face = Math.PI; P.yaw = 0; P.pitch = -.1; P.vis = P.y = 0; P.go = false; guy.userData.reset(); camK = 1; $('hud').hidden = false; $('touch').hidden = !isTouch; state.mode = 'play'; lockMouse(); drawInv(); resize(); if (D.demo) { const m = M('sep'); P.pos.set(m.x + 1.5, 0, m.z + 11);  state.windA = state.windG = -Math.PI / 2; state.windT = 1e9; } if (state.L.ny) jingle(); disp.stop(); disp.call(D.demo ? 'demo' : state.L.ny ? 'start_ny' : 'start', { ans: LANG === 'en' ? undefined : 'a_mih' }); if (!D.demo) say(D.guide ? "Red marker shows the fault, green marker shows what to do next" : "The red marker shows the fault", false, 7); };
   $('menu').hidden = $('over').hidden = true; $('tF').hidden = LITE && !state.L.night; tod = state.L.night ? 1 : 0; $('lvl').textContent = (D.demo ? "Demo" : state.L.ny ? "New Year" : state.L.name) + (D.demo ? '' : tod || round || state.L.ny ? '' : ', ' + D.name.toLowerCase()) + (round ? ' ×' + (round + 1) : ''); 
   if (!D.demo && arriving && !window.NOINTRO) { intro ??= makeIntro({ scene, cam, P, puff, thud, tone, sfx, clip: disp.clip, speak: disp.speak, hush: () => { disp.hush(); try { arrive?.stop(); } catch { } arrive = null; }, ready: () => AC ? Promise.race([sfxBuf('arrive').catch(() => 0), new Promise(r => setTimeout(r, 5000))]) : 0, paper, gate: world.gate, warm, show: v => { guy.visible = v; }, ny: () => !!state.L.ny, cold: () => state.L.id === 'winter', dust: () => state.L.id === 'winter' ? [.9, .93, .97] : [.5, .43, .33] }); P.fp = false; $('hud').hidden = $('touch').hidden = true; resize(); await intro.start(go); state.mode = 'intro'; } else go();
 }
@@ -242,7 +256,7 @@ function toMenu() { disp.stop(); setDemo(false); crew.reset(); spark.reset(); st
 
 const has = k => k === 'ext' ? P.ext > 0 : P.inv.includes(k), FEM = { belt: "belt", seal: "seal kit", bear: "bearing", filt: "oil filter", meth: "methanol" };
 function getAction(pt) { 
-  if (pt.type === 'item') { if (pt.k === 'ext') return P.ext >= 1 ? { info: "You already carry an extinguisher" } : { label: "Take the extinguisher", sec: .3, go() { P.ext = 1; drawInv(); clank(); } }; return has(pt.k) ? { label: "Put back: " + PARTS[pt.k].toLowerCase(), sec: .3, go() { P.inv.splice(P.inv.indexOf(pt.k), 1); drawInv(); thud(); } } : { label: "Take: " + PARTS[pt.k].toLowerCase(), sec: .3, go() { if (P.inv.length > 1) say("You can carry two parts. Put back on the shelf: " + PARTS[P.inv.shift()].toLowerCase()); P.inv.push(pt.k); drawInv(); thud(900); } }; }
+  if (pt.type === 'item') { if (pt.k === 'ext') return P.ext >= 1 ? { info: "You already carry an extinguisher" } : { label: "Take the extinguisher", sec: .3, go() { P.ext = 1; drawInv(); clank(); } }; return has(pt.k) ? machines.some(q => q.fault?.part === pt.k && !q.s.fixed) ? { info: "Needed for the job, take it there", fine: 1 } : { label: "Put back: " + PARTS[pt.k].toLowerCase(), sec: .3, go() { P.inv.splice(P.inv.indexOf(pt.k), 1); drawInv(); thud(); } } : { label: "Take: " + PARTS[pt.k].toLowerCase(), sec: .3, go() { if (P.inv.length > 1) say("You can carry two parts. Put back on the shelf: " + PARTS[P.inv.shift()].toLowerCase()); P.inv.push(pt.k); drawInv(); thud(900); } }; }
   if (pt.type === 'med') return P.hp > 99 && P.body > .98 ? { info: "You are fine" } : { label: "Rest and get first aid", sec: 2.5, go() { P.hp = 100; P.body = 1; good(); } };
   if (pt.type === 'cabin') { 
     const lunch = state.lunch > 0; return !lunch && P.hp > 99 && P.body > .98 ? { info: "Crew cabin. The dispatcher will call lunch" } : { label: lunch ? "Have lunch" : state.L.id === 'winter' ? "Warm up" : "Take a rest", sec: lunch ? 3.5 : 2, go() { P.body = P.st = 1; P.hp = lunch ? 100 : Math.min(100, P.hp + 40); good(); if (lunch) { state.lunch = 0; state.next = Math.max(state.next, 8); note('job', "Lunch in the crew cabin"); say("Fed and warm. Back to work", false, 5); } } };
@@ -407,13 +421,24 @@ function txt(el, s) { if (el.textContent !== s) el.textContent = s; }
 let boxes = [], live_ = [], liveT = 0; const liveBoxes = dt => { if ((liveT -= dt) > 0) return; liveT = .15; live_ = [['permit', 0], ['rad', 1], ['msg', 1], ['act', 0], ['mini', 0]].map(([i, o]) => [$(i), o]).filter(([e, o]) => e.offsetWidth && (!o || e.style.opacity > 0)).map(([e]) => e.getBoundingClientRect()); };
 function layout() { 
   const h = $('hud'), pm_ = $('permit'), st = $('stat'); h.style.setProperty('--mt', (pm_.hidden ? 8 : pm_.offsetTop + pm_.offsetHeight + 8) + 'px'); h.style.setProperty('--st', st.offsetTop + st.offsetHeight + 6 + 'px');
-  boxes = ['stat', 'permit', 'map', 'bpause', 'bfs', 'tE', 'tR', 'tJ', 'tV', 'tF'].map(i => $(i)).filter(e => e.offsetWidth).map(e => e.getBoundingClientRect());
+  boxes = ['stat', 'permit', 'map', 'bpause', 'bfs', 'inv', 'tE', 'tR', 'tJ', 'tV', 'tF'].map(i => $(i)).filter(e => e.offsetWidth).map(e => e.getBoundingClientRect());
 }
 function dodge(x, y, up, w, h, hw = 58) { for (let n = 0; n < 4; n++) { const r = [...boxes, ...live_].find(r => x > r.left - hw && x < r.right + hw && y > r.top - 8 && y - up < r.bottom); if (!r) break; const c = [[r.left - hw - x, 0], [r.right + hw - x, 0], [0, r.bottom + up + 2 - y], [0, r.top - 10 - y]].filter(([a, b]) => x + a >= hw && x + a <= w - hw && y + b >= up + 4 && y + b <= h - 8).sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b[0]) - Math.abs(b[1]))[0]; if (!c) break; x += c[0]; y += c[1]; } return [x, y]; }
-function place(k, p, edge) { proj.copy(p).project(cam); let x = proj.x, y = proj.y; const beh = proj.z > 1, w = cvs.clientWidth, h = cvs.clientHeight; if (edge) { if (beh) { x = -x; y = -Math.abs(y) - .4; } const mx = 1 - 110 / w, my = 1 - Math.min(130, h * .3) / h, o = Math.max(Math.abs(x) / mx, Math.abs(y) / my); if (o > 1 || beh) { x /= Math.max(o, .001); y /= Math.max(o, .001); if (beh && o < 1) { x /= 1; y = -my; } } } else if (beh || Math.abs(x) > 1 || Math.abs(y) > 1) { k.e.style.display = 'none'; return; } k.e.style.display = ''; let a = (x * .5 + .5) * w, b = (-y * .5 + .5) * h; if (edge) { const up = k === gm ? (k.hh = k.ht === k.a.textContent && k.hw === w ? k.hh : (k.ht = k.a.textContent, k.hw = w, k.e.firstChild.offsetHeight + 8)) : 26;  [a, b] = dodge(a, b, up, w, h, k === gm || k === um ? 92 : 58); if ((k === um ? [...boxes, ...live_] : live_).some(r => a > r.left - 50 && a < r.right + 50 && b > r.top - 6 && b - up < r.bottom)) { k.e.style.display = 'none'; return; }
-    if (k === gm || k === um) {  const R = pool.m.filter(q => q.e.style.display !== 'none' && Math.abs(q.x - a) < 145), free = y => R.every(q => y <= q.y - 30 || y >= q.y + 26 + up); if (!free(b)) b = R.flatMap(q => [q.y - 34, q.y + 28 + up]).filter(y => y > up + 4 && y < h - 8 && free(y)).sort((c, d) => Math.abs(c - b) - Math.abs(d - b))[0] ?? b; } }
-  k.x = a; k.y = b; k.e.style.transform = `translate(${a | 0}px,${b | 0}px)`; }
-function drawInv() { const l = [...P.inv.map(k => PARTS[k])]; if (P.ext > 0) l.push("Extinguisher"); $('inv').replaceChildren(...l.map(t => { const d = document.createElement('div'); d.textContent = t || "Empty"; if (!t) d.className = 'e'; return d; })); const tl = guy.userData.tools; for (const k in PARTS) tl[k].visible = false; const h = P.ext > 0 ? 'ext' : P.inv.at(-1); if (h) tl[h].visible = true; }
+function place(k, p, edge) {
+  proj.copy(p).project(cam); let x = proj.x, y = proj.y; const beh = proj.z > 1, w = cvs.clientWidth, h = cvs.clientHeight, go = k === gm || k === um;
+  if (edge) { if (beh) { x = -x; y = -Math.abs(y) - .4; } const mx = 1 - 110 / w, my = 1 - Math.min(130, h * .3) / h, o = Math.max(Math.abs(x) / mx, Math.abs(y) / my); if (o > 1 || beh) { x /= Math.max(o, .001); y /= Math.max(o, .001); if (beh && o < 1) y = -my; } } else if (beh || Math.abs(x) > 1 || Math.abs(y) > 1) { k.e.style.display = 'none'; return; }
+  k.e.style.display = ''; let a = (x * .5 + .5) * w, b = (-y * .5 + .5) * h;
+  if (edge) {
+    if (k.ht !== k.a.textContent || k.hw !== w) { const e = k.e.firstChild; k.ht = k.a.textContent; k.hw = w; k.hh = e.offsetHeight; k.ww = e.offsetWidth; } 
+    const up = go ? k.hh + 8 : 26, hw = k.ww / 2 + 8, rt = go ? 34 : 0; [a, b] = dodge(a, b, up, w, h, hw); a = clamp(a, hw, Math.max(hw, w - hw - rt)); 
+    
+    const R = go ? pool.m.filter(q => q.e.style.display !== 'none' && Math.abs(q.x - a) < hw + q.ww / 2 + 4) : [], B = [...boxes, ...live_].filter(r => a + hw + rt > r.left && a - hw < r.right), top = go ? up : 18, bot = go ? 8 : 26;
+    const free = y => R.every(q => y <= q.y - 28 || y >= q.y + 28 + up) && B.every(r => y + bot <= r.top || y - top >= r.bottom);
+    if (!free(b)) { const c = [...R.flatMap(q => [q.y - 30, q.y + 30 + up]), ...B.flatMap(r => [r.top - bot - 2, r.bottom + top + 2])].filter(y => y > top + 4 && y < h - bot && free(y)).sort((m, n) => Math.abs(m - b) - Math.abs(n - b))[0]; if (c === undefined) { k.e.style.display = 'none'; return; } b = c; }
+  }
+  k.x = a; k.y = b; k.e.style.transform = `translate(${a | 0}px,${b | 0}px)`;
+}
+function drawInv() { const l = [...P.inv.map(k => PARTS[k])]; if (P.ext > 0) l.push("Extinguisher"); $('inv').replaceChildren(...l.map(t => { const d = document.createElement('div'); d.textContent = t || "Empty"; if (!t) d.className = 'e'; return d; })); const tl = guy.userData.tools; for (const k in PARTS) tl[k].visible = false; const h = P.ext > 0 ? 'ext' : P.inv.at(-1); if (h) tl[h].visible = true; layout(); }
 
 function guideTo(m) {
   if (m.fault?.crew && m.fault.known) return null;
@@ -429,7 +454,7 @@ const weldFirst = () => weld.job && !machines.some(m => m.fire > 0) && (!focus?.
 const guideNow = () => weldFirst() ? weld.next() : focus ? guideTo(focus) : null;
 const need = (m, f) => f.part && !m.s.fixed && !has(f.part) && f.steps[f.i]?.fx; 
 const gm = (() => { const e = document.createElement('div'); e.className = 'mk go'; e.innerHTML = '<div><b></b><span></span></div>'; e.style.display = 'none'; $('marks').append(e); return { e, a: e.querySelector('b'), s: e.querySelector('span') }; })();
-const um = (() => { const e = document.createElement('div'); e.className = 'mk go up'; e.innerHTML = "<div><b>Approach from here</b><span></span></div>"; e.style.display = 'none'; $('marks').append(e); return { e, s: e.querySelector('span') }; })(); 
+const um = (() => { const e = document.createElement('div'); e.className = 'mk go up'; e.innerHTML = "<div><b>Approach from here</b><span></span></div>"; e.style.display = 'none'; $('marks').append(e); return { e, a: e.querySelector('b'), s: e.querySelector('span') }; })(); 
 let mapT = 0, upFor = null, upIn = false, gmFor = null; 
 
 function hud(dt) { liveBoxes(dt); { const m = $('msg'); $('rad').style.top = m.offsetTop + (state.msgT > 0 ? m.offsetHeight + 6 : 0) + 'px'; }
@@ -498,7 +523,7 @@ let tod = 1;
 
 const tiny = []; let tinyI = 0; 
 function cullTiny() {
-  const px = cvs.height * .5 / Math.tan(cam.fov * Math.PI / 360), c = cam.position; for (let n = Math.ceil(tiny.length / 8); n-- > 0;) { const e = tiny[tinyI = (tinyI + 1) % tiny.length]; e.m.layers.mask = e.r * px / Math.max(.1, Math.hypot(e.p.x - c.x, e.p.y - c.y, e.p.z - c.z) - e.far) < .8 ? 0 : 1; }
+  const px = cvs.height * .5 / Math.tan(cam.fov * Math.PI / 360), c = cam.position; for (let n = Math.ceil(tiny.length / 8); n-- > 0;) { const e = tiny[tinyI = (tinyI + 1) % tiny.length]; if (e.m.userData.wait) continue; e.m.layers.mask = e.r * px / Math.max(.1, Math.hypot(e.p.x - c.x, e.p.y - c.y, e.p.z - c.z) - e.far) < .8 ? 0 : 1; }
 }
 function settle() {
   scene.updateMatrixWorld(true); const kinds = new Map(); let still = 0, split = 0;
@@ -515,7 +540,7 @@ function settle() {
 
 function go_(f) { autoFull(); if (ready) return f(); want = f; audio(); $('menu').classList.add('wait'); $('loadn').hidden = false; }
 function menu() { $('mgf').textContent = gfxName(); txt($('note'), NOTE); txt($('ded'), DED); $('ded').hidden = sel !== 'ny'; $('tod').replaceChildren(...["Day", "Night"].map((n, i) => { const b = document.createElement('button'); b.textContent = n; b.id = 'td-' + i; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === tod); b.onclick = () => { tod = i; menu(); $('td-' + i).focus({ preventScroll: true }); }; return b; })); $('diff').replaceChildren(...DIFF.map(d => { const b = document.createElement('button'); b.textContent = d.name; b.id = 'df-' + d.id; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', d === D); b.onclick = () => { D = d; menu(); $('df-' + d.id).focus({ preventScroll: true }); }; return b; })); txt($('dift'), D.text); $('levels').replaceChildren(...LEVELS.map((l, i) => [l, i]).filter(([l]) => XMAS || !l.ny).sort(([a], [b]) => (b.ny ?? 0) - (a.ny ?? 0)).map(([l, i]) => { if (!!l.night !== !!tod) return null; const b = document.createElement('button'); b.id = 'lv-' + l.key; b.innerHTML = `${l.name}<span>${l.text}</span><em>${+best[recKey(l)] ? "Best " + (+best[recKey(l)] | 0) + " t" : "Target " + planOf(i) + " t"}</em>`; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', kindOf(l) === sel); if (l.ny) b.className = 'ny'; b.onclick = () => { sel = kindOf(l); menu(); $(b.id).focus({ preventScroll: true }); }; return b; }).filter(Boolean)); $('mgo').disabled = $('mdemo').disabled = false; $('mgo').onclick = () => go_(() => start(chosen())); $('mdemo').onclick = () => go_(() => start(XMAS ? tod ? 5 : 4 : tod ? 3 : 1, 0, true));
-  const K = isTouch ? [["Left", "stick, walk"], ["Right", "drag to look"], ["Action", "hold at equipment"], ["Run, Jump", "buttons on the right"], ["View", "first or third person"], ["Work card", "tap to read the document"], ["Map", "tap: flow diagram and trip table"], ["Screen corner", "pause and full screen"]] : [['W A S D', "walk"], ['Shift', "run"], ["Space", "jump"], ["Mouse", "look"], ["E or LMB", "action, hold"], ["V or RMB", "first or third person"], ['F', "torch"], ['G', "full screen"], ['N', "work order or hot work permit"], ['M', "flow diagram, press again for the trip table"], ['1, 2, 3', "choose a phase, a permit line"], ['Q', "stop the repair"], ['Esc', "pause"]]; $('keys').replaceChildren(...K.flatMap(([a, b]) => { const x = document.createElement('b'), y = document.createElement('span'); x.textContent = a; y.textContent = b; return [x, y]; })); }
+  const K = isTouch ? [["Left", "stick, walk"], ["Right", "drag to look"], ["Wrench", "action: hold at equipment"], ["Runner, arrow", "run and jump"], ["View", "first or third person"], ["Work card", "tap to read the document"], ["Map", "tap: flow diagram and trip table"], ["Screen corner", "pause and full screen"]] : [['W A S D', "walk"], ['Shift', "run"], ["Space", "jump"], ["Mouse", "look"], ["E or LMB", "action, hold"], ["V or RMB", "first or third person"], ['F', "torch"], ['G', "full screen"], ['N', "work order or hot work permit"], ['M', "flow diagram, press again for the trip table"], ['1, 2, 3', "choose a phase, a permit line"], ['Q', "stop the repair"], ['Esc', "pause"]]; $('keys').replaceChildren(...K.flatMap(([a, b]) => { const x = document.createElement('b'), y = document.createElement('span'); x.textContent = a; y.textContent = b; return [x, y]; })); }
 function logic(dt, t) { if (state.mode === 'play') movePlayer(dt); if (state.mode === 'play') simulate(dt, t); camera(dt, t); if (state.mode === 'play') { cam.updateMatrixWorld(); interact(dt); } }
 
 function workPose() {
@@ -540,7 +565,7 @@ function frame(now) {
   { const f = V(0, 0, -1).applyQuaternion(cam.quaternion); torch.position.set(P.pos.x, P.y + 1.78, P.pos.z).addScaledVector(f, .3); torch.target.position.copy(torch.position).add(f); }
   torch.intensity = P.torch && state.mode === 'play' ? 34 : 0; const c = state.mode === 'play' || paused ? P.pos : state.mode === 'intro' ? intro.focus : V(-36, 0, 0); shadows(c); aim(manL, P.pos.x, (P.vis ?? P.y) + .95, P.pos.z, 20); pm.uniforms.h.value = renderer.domElement.height * .5 / Math.tan(cam.fov * Math.PI / 360);
   for (const c of scene.children) if (!c.userData.fixed) c.matrixWorldAutoUpdate = c.visible; 
-  frameN++; if (tiny.length && state.mode !== 'intro') cullTiny();
+  frameN++; if (later.size) unveil(); if (tiny.length && state.mode !== 'intro') cullTiny();
   renderer.render(scene, cam); watchdog();
   if (state.mode === 'play') adapt(raw); if (FPS) fps(raw, now);
 }

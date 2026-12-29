@@ -40,7 +40,7 @@ export const LINES = {
   pilot: "The flare's gone out and we're giving gas away for free. Go light it, you old romantic.",
   start: "Are you on shift? Stay on the radio. If something breaks, I'll call. And something will.",
   start_ny: "Happy holidays! Are you on shift? Party later, the plan comes first.",
-  demo: "Are you on shift? Follow the green marker, you've already got the gasket. This is going to be fun.",
+  demo: "Are you on shift? Follow the green marker. This is going to be fun.",
   permit: "Work order seen, you're cleared to start. Isolate first, then stick your hands in. Don't mix them up.",
   permit_w: "Work order seen, you're cleared. I've sent you a safety watch. Listen to them, they bite.",
   permit_w2: "Work order seen, you're cleared. The safety watch is on the way to you.",
@@ -161,7 +161,7 @@ export const line = (k, n = '') => LINES[k].replace('#', n);
 export function makeRadio(c) { 
   let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0; const buf = new Map();
   
-  const load = () => pack ??= fetch('assets/voice8/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
+  const load = () => pack ??= fetch('assets/voice9/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
   const get = f => {
     if (!buf.has(f)) { buf.set(f, load().then(p => p ?? load()).then(p => { const e = p.i[f]; return new Promise((y, n) => c.ac().decodeAudioData(p.b.slice(p.o + e[0], p.o + e[0] + e[1]), y, n)); }).catch(() => { buf.delete(f); return null; })); if (buf.size > 16) buf.delete(buf.keys().next().value); }
     return buf.get(f);
