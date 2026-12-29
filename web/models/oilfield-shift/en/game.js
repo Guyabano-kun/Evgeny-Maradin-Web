@@ -47,13 +47,17 @@ let D0 = null; const setDemo = on => { if (on && !D.demo) { D0 = D; D = DEMO; } 
 let D = DIFF[0]; const plan = () => planOf(state.i ?? 0), recKey = l => l.key + (D.id === 'hard' ? '' : ':' + D.id);
 
 
-const cvs = $('view'), renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, powerPreference: 'high-performance' });
+
+const WEAK = isTouch && ((navigator.deviceMemory ?? 8) <= 4 || /iPhone/.test(navigator.userAgent) && devicePixelRatio < 3 || (() => { try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); g.getExtension('WEBGL_lose_context')?.loseContext(); return /Mali-(4|T|G3|G5[0-2])|Adreno.{0,6} ([345]\d\d|6[01]\d)|PowerVR|IMG/i.test(n); } catch { return false; } })());
+const cvs = $('view'), renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: !WEAK, powerPreference: 'high-performance' });
 
 let failing = false; function safeMode(why) {
-  if (failing) return; failing = true; console.error('graphics', why); window.hit?.('fail'); const again = store_('oilsafe', '') === '1'; keep('oilsafe', '1'); keep('oilgfx', '1');
-  const e = document.createElement('div'); e.id = 'gpu'; e.setAttribute('role', 'alert'); e.textContent = again ? "The graphics card cannot run the 3D scene even in light mode. Update the driver or open the game on a phone." : "The graphics card was reset. Switching to light graphics, the game will restart now."; document.body.append(e); if (!again) setTimeout(() => location.reload(), 2200);
+  if (failing) return; failing = true; console.error('graphics', why); window.hit?.('fail', store_('oilsafe', '') === '1' ? 'again' : why === 'black frame' ? 'black' : ['play', 'intro', 'doc'].includes(window.game?.state?.mode) ? 'gpu_play' : 'gpu_menu'); const again = store_('oilsafe', '') === '1'; keep('oilsafe', '1'); keep('oilgfx', '1');
+  const e = document.createElement('div'); e.id = 'gpu'; e.setAttribute('role', 'alert'); e.textContent = again && isTouch ? "This phone is short of memory for 3D. Close other tabs and apps and open the game again, or use a computer." : again ? "The graphics card cannot run the 3D scene even in light mode. Update the driver or open the game on a phone." : "The graphics card was reset. Switching to light graphics, the game will restart now."; document.body.append(e); if (!again) setTimeout(() => location.reload(), 2200);
 }
-cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); safeMode('context lost'); });
+
+let gone = false; cvs.addEventListener('webglcontextrestored', () => { gone = false; }); cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); if (document.hidden || performance.now() - shownAt < 1500) { gone = true; back(); } else safeMode('context lost'); });
+let shownAt = -1e9; function back() { if (gone && !document.hidden) setTimeout(() => { if (gone && !document.hidden) location.reload(); }, 3000); } document.addEventListener('visibilitychange', () => { if (!document.hidden) { shownAt = performance.now(); back(); } });
 const WD = !isTouch && (!navigator.webdriver || /[?&]wd=1/.test(location.search)); let wdN = 0, wdBad = 0; const wdP = new Uint8Array(4); function watchdog() { 
   if (!WD || ++wdN % 120 || failing) return; const g = renderer.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight; let sum = 0; for (let i = 0; i < 9; i++) { g.readPixels(w * (.15 + .35 * (i % 3)) | 0, h * (.15 + .35 * (i / 3 | 0)) | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, wdP); sum += wdP[0] + wdP[1] + wdP[2]; } wdBad = sum ? 0 : wdBad + 1; if (wdBad > 2) safeMode('black frame');
 }
@@ -88,7 +92,7 @@ function setLevel(L) {
 }
 
 const TIERS = isTouch ? [{ pr: 2, far: 1 }, { pr: 1.75, far: 1 }, { pr: 1.5, far: 1 }, { pr: 1.25, far: .9 }, { pr: 1.05, far: .75 }, { pr: .85, far: .6 }] : [{ pr: 1.75, q: 2 }, { pr: 1.35, q: 1 }, { pr: 1.25, q: 0 }, { pr: 1, q: 0 }, { pr: .8, q: 0 }];
-const GFX = [["auto", isTouch ? 2 : 0], ["economy", isTouch ? 4 : 2], ["sharp", isTouch ? 1 : 0]]; let gfx = Math.min(2, Math.max(0, +store_('oilgfx', 0) | 0)), tier = GFX[gfx][1];
+const GFX = [["auto", WEAK ? 4 : isTouch ? 2 : 0], ["economy", isTouch ? 4 : 2], ["sharp", isTouch ? 1 : 0]]; let gfx = Math.min(2, Math.max(0, +store_('oilgfx', 0) | 0)), tier = GFX[gfx][1];
 const gfxName = () => "Graphics: " + GFX[gfx][0], setTier = i => { tier = clamp(i, 0, TIERS.length - 1); if (!isTouch) quality = TIERS[tier].q; pace.skip = 12; resize(); }, nextGfx = () => { gfx = (gfx + 1) % 3; keep('oilgfx', gfx); pace.ban = -1; pace.cap = 0; pace.good = 0; setTier(GFX[gfx][1]); };
 
 const pace = { sum: 0, n: 0, dev: 0, prev: .016, skip: 60, ban: -1, cap: 0, good: 0, probe: 0 };
@@ -97,7 +101,7 @@ function adapt(raw) {
   const a = pace.sum / pace.n * 1000, d = pace.dev / pace.n * 1000, at30 = Math.abs(a - 33.3) < 1.6 && d < 3; pace.sum = pace.n = pace.dev = 0;
   if (pace.probe) { const from = pace.probe - 1; pace.probe = 0; if (at30) { pace.cap = 1; setTier(from); return; } }
   if (a > (pace.cap ? 37 : 21.5)) { pace.good = 0; if (tier >= TIERS.length - 1) return; if (at30 && !pace.cap) { pace.probe = tier + 1; setTier(tier + 2); } else { pace.ban = tier; setTier(tier + (a > 40 ? 2 : 1)); } }
-  else if (gfx === 0 && a < (pace.cap ? 34.5 : 17.6) && tier > (isTouch ? 1 : 0) && tier - 1 > pace.ban) { if (++pace.good >= 5) { pace.good = 0; setTier(tier - 1); } } else pace.good = 0;
+  else if (gfx === 0 && a < (pace.cap ? 34.5 : 17.6) && tier > (WEAK ? 3 : isTouch ? 1 : 0) && tier - 1 > pace.ban) { if (++pace.good >= 5) { pace.good = 0; setTier(tier - 1); } } else pace.good = 0;
 }
 
 const shAt = V(1e9, 0, 1e9); function shadows(c) {

@@ -46,13 +46,17 @@ let D0 = null; const setDemo = on => { if (on && !D.demo) { D0 = D; D = DEMO; } 
 let D = DIFF[0]; const plan = () => planOf(state.i ?? 0), recKey = l => l.key + (D.id === 'hard' ? '' : ':' + D.id);
 
 /* ================= сцена ================= */
-const cvs = $('view'), renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, powerPreference: 'high-performance' });
+/* слабый телефон сразу получает облегчённую графику: мало памяти, старый графический чип или iPhone с экраном двойной чёткости (SE, XR, 11) */
+const WEAK = isTouch && ((navigator.deviceMemory ?? 8) <= 4 || /iPhone/.test(navigator.userAgent) && devicePixelRatio < 3 || (() => { try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); g.getExtension('WEBGL_lose_context')?.loseContext(); return /Mali-(4|T|G3|G5[0-2])|Adreno.{0,6} ([345]\d\d|6[01]\d)|PowerVR|IMG/i.test(n); } catch { return false; } })());
+const cvs = $('view'), renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: !WEAK, powerPreference: 'high-performance' });
 /* видеокарта не справилась (потерян контекст или кадр стал чёрным): запоминаем и перезапускаемся с облегчённой графикой */
 let failing = false; function safeMode(why) {
-  if (failing) return; failing = true; console.error('graphics', why); window.hit?.('fail'); const again = store_('oilsafe', '') === '1'; keep('oilsafe', '1'); keep('oilgfx', '1');
-  const e = document.createElement('div'); e.id = 'gpu'; e.setAttribute('role', 'alert'); e.textContent = again ? 'Видеокарта не справляется с 3D даже в облегчённом режиме. Обновите драйвер или откройте игру на телефоне.' : 'Видеокарта сбросилась. Включаю облегчённую графику, игра сейчас перезапустится.'; document.body.append(e); if (!again) setTimeout(() => location.reload(), 2200);
+  if (failing) return; failing = true; console.error('graphics', why); window.hit?.('fail', store_('oilsafe', '') === '1' ? 'again' : why === 'black frame' ? 'black' : ['play', 'intro', 'doc'].includes(window.game?.state?.mode) ? 'gpu_play' : 'gpu_menu'); const again = store_('oilsafe', '') === '1'; keep('oilsafe', '1'); keep('oilgfx', '1');
+  const e = document.createElement('div'); e.id = 'gpu'; e.setAttribute('role', 'alert'); e.textContent = again && isTouch ? 'Телефону не хватает памяти для 3D. Закройте другие вкладки и приложения и откройте игру снова или зайдите с компьютера.' : again ? 'Видеокарта не справляется с 3D даже в облегчённом режиме. Обновите драйвер или откройте игру на телефоне.' : 'Видеокарта сбросилась. Включаю облегчённую графику, игра сейчас перезапустится.'; document.body.append(e); if (!again) setTimeout(() => location.reload(), 2200);
 }
-cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); safeMode('context lost'); });
+/* телефон сам забирает видеопамять, когда игру свернули: это не поломка. Ждём возврата, графика восстановится сама, а если нет, просто перезапускаемся */
+let gone = false; cvs.addEventListener('webglcontextrestored', () => { gone = false; }); cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); if (document.hidden || performance.now() - shownAt < 1500) { gone = true; back(); } else safeMode('context lost'); });
+let shownAt = -1e9; function back() { if (gone && !document.hidden) setTimeout(() => { if (gone && !document.hidden) location.reload(); }, 3000); } document.addEventListener('visibilitychange', () => { if (!document.hidden) { shownAt = performance.now(); back(); } });
 const WD = !isTouch && (!navigator.webdriver || /[?&]wd=1/.test(location.search)); let wdN = 0, wdBad = 0; const wdP = new Uint8Array(4); function watchdog() { /* девять точек кадра: все совершенно чёрные три проверки подряд — значит картинка пропала */
   if (!WD || ++wdN % 120 || failing) return; const g = renderer.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight; let sum = 0; for (let i = 0; i < 9; i++) { g.readPixels(w * (.15 + .35 * (i % 3)) | 0, h * (.15 + .35 * (i / 3 | 0)) | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, wdP); sum += wdP[0] + wdP[1] + wdP[2]; } wdBad = sum ? 0 : wdBad + 1; if (wdBad > 2) safeMode('black frame');
 }
@@ -87,7 +91,7 @@ function setLevel(L) {
 }
 /* ступени качества: на телефоне меняются чёткость, частота обновления теней и дальность мелочей, на ПК ещё и эффекты */
 const TIERS = isTouch ? [{ pr: 2, far: 1 }, { pr: 1.75, far: 1 }, { pr: 1.5, far: 1 }, { pr: 1.25, far: .9 }, { pr: 1.05, far: .75 }, { pr: .85, far: .6 }] : [{ pr: 1.75, q: 2 }, { pr: 1.35, q: 1 }, { pr: 1.25, q: 0 }, { pr: 1, q: 0 }, { pr: .8, q: 0 }];
-const GFX = [['авто', isTouch ? 2 : 0], ['экономная', isTouch ? 4 : 2], ['чёткая', isTouch ? 1 : 0]]; let gfx = Math.min(2, Math.max(0, +store_('oilgfx', 0) | 0)), tier = GFX[gfx][1];
+const GFX = [['авто', WEAK ? 4 : isTouch ? 2 : 0], ['экономная', isTouch ? 4 : 2], ['чёткая', isTouch ? 1 : 0]]; let gfx = Math.min(2, Math.max(0, +store_('oilgfx', 0) | 0)), tier = GFX[gfx][1];
 const gfxName = () => 'Графика: ' + GFX[gfx][0], setTier = i => { tier = clamp(i, 0, TIERS.length - 1); if (!isTouch) quality = TIERS[tier].q; pace.skip = 12; resize(); }, nextGfx = () => { gfx = (gfx + 1) % 3; keep('oilgfx', gfx); pace.ban = -1; pace.cap = 0; pace.good = 0; setTier(GFX[gfx][1]); };
 // подстройка под устройство: ступень ниже, если кадр не успевает; если кадры ровно по 33 мс и от снижения не легче, значит частоту ограничивает сам телефон (энергосбережение)
 const pace = { sum: 0, n: 0, dev: 0, prev: .016, skip: 60, ban: -1, cap: 0, good: 0, probe: 0 };
@@ -96,7 +100,7 @@ function adapt(raw) {
   const a = pace.sum / pace.n * 1000, d = pace.dev / pace.n * 1000, at30 = Math.abs(a - 33.3) < 1.6 && d < 3; pace.sum = pace.n = pace.dev = 0;
   if (pace.probe) { const from = pace.probe - 1; pace.probe = 0; if (at30) { pace.cap = 1; setTier(from); return; } }
   if (a > (pace.cap ? 37 : 21.5)) { pace.good = 0; if (tier >= TIERS.length - 1) return; if (at30 && !pace.cap) { pace.probe = tier + 1; setTier(tier + 2); } else { pace.ban = tier; setTier(tier + (a > 40 ? 2 : 1)); } }
-  else if (gfx === 0 && a < (pace.cap ? 34.5 : 17.6) && tier > (isTouch ? 1 : 0) && tier - 1 > pace.ban) { if (++pace.good >= 5) { pace.good = 0; setTier(tier - 1); } } else pace.good = 0;
+  else if (gfx === 0 && a < (pace.cap ? 34.5 : 17.6) && tier > (WEAK ? 3 : isTouch ? 1 : 0) && tier - 1 > pace.ban) { if (++pace.good >= 5) { pace.good = 0; setTier(tier - 1); } } else pace.good = 0;
 }
 // тень промысла: центр карты стоит, пока игрок не отошёл на 5 м; рядом с качалкой, вахтовкой и наблюдающим обновляется чаще
 const shAt = V(1e9, 0, 1e9); function shadows(c) {

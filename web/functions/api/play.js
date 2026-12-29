@@ -5,7 +5,8 @@
 // A new or changed binding takes effect only with the next deployment.
 
 const STEPS = new Set(["open", "ready", "nogl", "fail", "start", "demo", "order", "end_ok", "end_miss", "demo_ok", "demo_miss"]);
-const LEVELS = new Set(["", "easy", "mid", "hard", "demo", "under10", "10to30", "30to60", "over60"]);
+const LEVELS = new Set(["", "easy", "mid", "hard", "demo", "under10", "10to30", "30to60", "over60",
+  "gpu_play", "gpu_menu", "black", "again", "load"]); // the last five: why the graphics failed
 const SQL = `INSERT INTO steps (day, env, step, dev, lang, level, n) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
   ON CONFLICT (day, env, step, dev, lang, level) DO UPDATE SET n = n + 1`;
 
