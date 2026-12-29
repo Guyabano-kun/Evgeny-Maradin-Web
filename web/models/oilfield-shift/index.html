@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8">
-<title>Смена на нефтепромысле</title>
+<html lang="en"><head><meta charset="utf-8">
+<title>Oilfield Shift</title><meta name="description" content="A 3D maintenance shift on an oilfield in your browser: find the fault, isolate, bleed down, repair and restart. Try the 4-minute demo."><meta property="og:title" content="Oilfield Shift: isolation and permits in 3D"><meta property="og:description" content="A 3D maintenance shift on an oilfield in your browser: find the fault, isolate, bleed down, repair and restart. Try the 4-minute demo."><meta property="og:locale" content="en_US"><meta property="og:type" content="website"><meta property="og:url" content="https://evgenymaradin.com/insights/models/oilfield-shift/"><meta property="og:image" content="https://evgenymaradin.com/img/og/oilfield-shift-2.jpg">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&amp;family=Sofia+Sans:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="style.css?v=ba748f58">
 <script>
 // язык: игра всегда открывается на английском; русский включается в меню и действует, пока открыта вкладка (или ?lang=ru)
@@ -18,9 +18,47 @@
 <link rel="icon" href="assets/icon-180.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#14181a">
 <script type="importmap">{"imports":{"./bus.js":"./bus.js?v=6ad71027","./crew.js":"./crew.js?v=6ad71027","./flow.js":"./flow.js?v=6ad71027","./forest.js":"./forest.js?v=6ad71027","./game.js":"./game.js?v=6ad71027","./holiday.js":"./holiday.js?v=6ad71027","./intro.js":"./intro.js?v=6ad71027","./jobs.js":"./jobs.js?v=6ad71027","./light.js":"./light.js?v=6ad71027","./lite.js":"./lite.js?v=6ad71027","./radio.js":"./radio.js?v=6ad71027","./scheme.js":"./scheme.js?v=6ad71027","./signs.js":"./signs.js?v=6ad71027","./weld.js":"./weld.js?v=6ad71027","./wind.js":"./wind.js?v=6ad71027","./worker.js":"./worker.js?v=6ad71027","./world.js":"./world.js?v=6ad71027","./en/bus.js":"./en/bus.js?v=6ad71027","./en/crew.js":"./en/crew.js?v=6ad71027","./en/flow.js":"./en/flow.js?v=6ad71027","./en/forest.js":"./en/forest.js?v=6ad71027","./en/game.js":"./en/game.js?v=6ad71027","./en/holiday.js":"./en/holiday.js?v=6ad71027","./en/intro.js":"./en/intro.js?v=6ad71027","./en/jobs.js":"./en/jobs.js?v=6ad71027","./en/light.js":"./en/light.js?v=6ad71027","./en/lite.js":"./en/lite.js?v=6ad71027","./en/radio.js":"./en/radio.js?v=6ad71027","./en/scheme.js":"./en/scheme.js?v=6ad71027","./en/signs.js":"./en/signs.js?v=6ad71027","./en/weld.js":"./en/weld.js?v=6ad71027","./en/wind.js":"./en/wind.js?v=6ad71027","./en/worker.js":"./en/worker.js?v=6ad71027","./en/world.js":"./en/world.js?v=6ad71027","./i18n/page.js":"./i18n/page.js?v=6ad71027","three":"./vendor/three-0.170.0/three.module.min.js","three/addons/":"./vendor/three-0.170.0/jsm/"}}</script>
 </head><body>
-<canvas id="view" aria-label="Трёхмерный вид промысла"></canvas><div id="vig"></div><div id="mask" hidden></div><div id="hurt"></div><div id="frost"></div>
+<canvas id="view" aria-label="3D view of the oilfield"></canvas><div id="vig"></div><div id="mask" hidden=""></div><div id="hurt"></div><div id="frost"></div>
 
-<div id="hud" hidden>
+<div id="hud" hidden="">
+  <section id="stat"><div class="row"><b id="clock">08:00</b><span id="lvl"></span></div>
+    <div class="bar"><i id="oil"></i><u id="mark"></u></div><div class="row s"><span id="oilt"></span><span id="rate"></span></div>
+    <div class="vit"><span>Health</span><div class="bar"><i id="hp"></i></div><span>Stamina</span><div class="bar"><i id="st"></i></div><span id="bodl">Heat</span><div class="bar"><i id="bod"></i></div></div></section>
+  <canvas id="map" width="320" height="250" aria-label="Map"></canvas>
+  <div id="temps"></div>
+  <section id="permit"><h3 id="pt"></h3><p id="ps"></p><ol id="pl"></ol><small id="pn"></small></section>
+  <div id="marks"></div><div id="cross"></div>
+  <div id="act"><kbd id="actk">E</kbd><span id="actl"></span><div class="bar"><i id="actp"></i></div><small id="pv"></small></div>
+  <div id="mini" hidden=""><button id="minix" aria-label="Stop the repair">×</button><canvas id="dial" width="440" height="330"></canvas><p id="minit"></p></div>
+  <div id="msg" role="status"><b id="msgw"></b><span id="msgt"></span></div>
+  <div id="rad" role="status"><b id="radw"></b><span id="radt"></span></div>
+  <div id="inv"></div><div id="gas"><b id="gasv">0</b><span>% LEL, gas</span></div>
+  <button id="bpause" aria-label="Pause">II</button><button id="bfs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path></svg></button>
+</div>
+<div id="touch" hidden=""><div id="stick"><i></i></div>
+  <button id="tE">Action</button><button id="tJ">Jump</button><button id="tR">Run</button><button id="tV">View</button><button id="tF">Torch</button></div>
+
+<main id="menu"><div class="in">
+  <h1>Oilfield Shift</h1>
+  <p id="lead">You are the fitter on duty. Find the cause of the failure, accept the work order, isolate and make the equipment safe, replace the part and put it back into service. Between failures take a job with the welding crew: check the hot work permit against the site and weld the joint.</p>
+  <div id="go"><button id="mdemo" disabled=""><b>4-minute demo</b><small>One fault, from work order to debrief, step by step</small></button><button id="mgo" disabled=""><b>Full shift</b><small>Difficulty and weather below</small></button></div>
+  <p id="load">Loading the site: <b id="pct">0</b> %</p>
+  <div class="pick"><div id="diff" class="seg" role="radiogroup" aria-label="Difficulty"></div><div id="tod" class="seg" role="radiogroup" aria-label="Time of day"></div></div><p id="dift"></p>
+  <div id="levels" role="radiogroup" aria-label="Shift"></div>
+  <p id="note"></p>
+  <p id="ded" hidden=""></p>
+  <div id="opts"><button id="mfs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path></svg>Full screen</button><button id="mgf"></button><button id="mlang"></button><a id="mback" href="/insights/models/oilfield-shift/">evgenymaradin.com</a></div>
+  <details><summary>Controls</summary><div id="keys"></div><p id="cred">Radio voices are synthetic: ESpeech-TTS-1 and Qwen3-TTS (Apache 2.0), no real person is imitated. Sounds: FSD50K clips (CC0). Crew bus: “Avtozak Draft” by ilyakapustin (CC BY 4.0), modified. 3D scans: Poly Haven (CC0).</p></details>
+</div></main>
+<div id="intro" hidden=""><p id="introt" role="status"></p><button id="introx">Skip</button></div>
+<div id="scheme" hidden=""><div id="schb" class="seg" role="tablist"><button id="sct0" role="tab">Diagram</button><button id="sct1" role="tab">Trips</button><button id="schx" aria-label="Close">×</button></div><canvas id="schv" aria-label="Flow diagram"></canvas><div id="cet" hidden=""></div></div>
+<div id="doc" role="dialog" aria-modal="true" aria-labelledby="doct" hidden=""><div class="in"><h2 id="doct"></h2><p id="docs"></p><p id="docm" role="status"></p><div id="docr"></div><div id="docb"></div></div></div>
+<div id="over" hidden=""><div class="in"><h2 id="ot"></h2><p id="op"></p><dl id="od"></dl><section id="olog" hidden=""></section><div class="btns" id="ob"></div></div></div>
+<div id="fsh" role="dialog" aria-modal="true" aria-labelledby="fst" hidden=""><div class="in"><h2 id="fst">Full screen on iPhone</h2>
+  <div id="fsi"><p>Safari on iPhone allows full screen for video only. To play without browser bars:</p>
+  <ol><li>Open the game in Safari if it is running inside another app.</li><li>Tap Share (the square with an arrow) and choose “Add to Home Screen”. Leave “Open as Web App” on.</li><li>Start the game from the new icon and turn the phone sideways.</li></ol></div>
+  <p id="fso" hidden="">Open the game in its own Chrome, Edge or Firefox tab and press the button again.</p>
+  <button id="fsx">Got it</button></div></div><template id="ru"><canvas id="view" aria-label="Трёхмерный вид промысла"></canvas><div id="vig"></div><div id="mask" hidden=""></div><div id="hurt"></div><div id="frost"></div><div id="hud" hidden="">
   <section id="stat"><div class="row"><b id="clock">08:00</b><span id="lvl"></span></div>
     <div class="bar"><i id="oil"></i><u id="mark"></u></div><div class="row s"><span id="oilt"></span><span id="rate"></span></div>
     <div class="vit"><span>Здоровье</span><div class="bar"><i id="hp"></i></div><span>Силы</span><div class="bar"><i id="st"></i></div><span id="bodl">Жара</span><div class="bar"><i id="bod"></i></div></div></section>
@@ -29,40 +67,33 @@
   <section id="permit"><h3 id="pt"></h3><p id="ps"></p><ol id="pl"></ol><small id="pn"></small></section>
   <div id="marks"></div><div id="cross"></div>
   <div id="act"><kbd id="actk">E</kbd><span id="actl"></span><div class="bar"><i id="actp"></i></div><small id="pv"></small></div>
-  <div id="mini" hidden><button id="minix" aria-label="Прервать ремонт">×</button><canvas id="dial" width="440" height="330"></canvas><p id="minit"></p></div>
+  <div id="mini" hidden=""><button id="minix" aria-label="Прервать ремонт">×</button><canvas id="dial" width="440" height="330"></canvas><p id="minit"></p></div>
   <div id="msg" role="status"><b id="msgw"></b><span id="msgt"></span></div>
   <div id="rad" role="status"><b id="radw"></b><span id="radt"></span></div>
   <div id="inv"></div><div id="gas"><b id="gasv">0</b><span>% НКПР, газ</span></div>
-  <button id="bpause" aria-label="Пауза">II</button><button id="bfs" aria-label="На весь экран"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-</div>
-<div id="touch" hidden><div id="stick"><i></i></div>
-  <button id="tE">Действие</button><button id="tJ">Прыжок</button><button id="tR">Бег</button><button id="tV">Вид</button><button id="tF">Фонарь</button></div>
-
-<main id="menu"><div class="in">
+  <button id="bpause" aria-label="Пауза">II</button><button id="bfs" aria-label="На весь экран"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path></svg></button>
+</div><div id="touch" hidden=""><div id="stick"><i></i></div>
+  <button id="tE">Действие</button><button id="tJ">Прыжок</button><button id="tR">Бег</button><button id="tV">Вид</button><button id="tF">Фонарь</button></div><main id="menu"><div class="in">
   <h1>Смена на нефтепромысле</h1>
   <p id="lead">Вы дежурный слесарь. Найдите причину неисправности, примите наряд-заказ, отсеките и обезопасьте оборудование, замените деталь и пустите его в работу. Между поломками берите работу в сварочном звене: сверьте наряд-допуск с местом и сварите стык.</p>
-  <div id="go"><button id="mdemo" disabled><b>Показ за 4 минуты</b><small>Одна поломка: от наряда до разбора, с подсказками</small></button><button id="mgo" disabled><b>Полная смена</b><small>Сложность и погода ниже</small></button></div>
+  <div id="go"><button id="mdemo" disabled=""><b>Показ за 4 минуты</b><small>Одна поломка: от наряда до разбора, с подсказками</small></button><button id="mgo" disabled=""><b>Полная смена</b><small>Сложность и погода ниже</small></button></div>
   <p id="load">Загрузка промысла: <b id="pct">0</b> %</p>
   <div class="pick"><div id="diff" class="seg" role="radiogroup" aria-label="Сложность"></div><div id="tod" class="seg" role="radiogroup" aria-label="Время суток"></div></div><p id="dift"></p>
   <div id="levels" role="radiogroup" aria-label="Смена"></div>
   <p id="note"></p>
-  <p id="ded" hidden></p>
-  <div id="opts"><button id="mfs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>На весь экран</button><button id="mgf"></button><button id="mlang"></button><a id="mback" href="/insights/models/oilfield-shift/">evgenymaradin.com</a></div>
+  <p id="ded" hidden=""></p>
+  <div id="opts"><button id="mfs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path></svg>На весь экран</button><button id="mgf"></button><button id="mlang"></button><a id="mback" href="/insights/models/oilfield-shift/">evgenymaradin.com</a></div>
   <details><summary>Управление</summary><div id="keys"></div><p id="cred">Radio voices are synthetic: ESpeech-TTS-1 and Qwen3-TTS (Apache 2.0), no real person is imitated. Sounds: FSD50K clips (CC0). Crew bus: “Avtozak Draft” by ilyakapustin (CC BY 4.0), modified. 3D scans: Poly Haven (CC0).</p></details>
-</div></main>
-<div id="intro" hidden><p id="introt" role="status"></p><button id="introx">Пропустить</button></div>
-<div id="scheme" hidden><div id="schb" class="seg" role="tablist"><button id="sct0" role="tab">Схема</button><button id="sct1" role="tab">Защиты</button><button id="schx" aria-label="Закрыть">×</button></div><canvas id="schv" aria-label="Схема промысла"></canvas><div id="cet" hidden></div></div>
-<div id="doc" role="dialog" aria-modal="true" aria-labelledby="doct" hidden><div class="in"><h2 id="doct"></h2><p id="docs"></p><p id="docm" role="status"></p><div id="docr"></div><div id="docb"></div></div></div>
-<div id="over" hidden><div class="in"><h2 id="ot"></h2><p id="op"></p><dl id="od"></dl><section id="olog" hidden></section><div class="btns" id="ob"></div></div></div>
-<div id="fsh" role="dialog" aria-modal="true" aria-labelledby="fst" hidden><div class="in"><h2 id="fst">Полный экран на iPhone</h2>
+</div></main><div id="intro" hidden=""><p id="introt" role="status"></p><button id="introx">Пропустить</button></div><div id="scheme" hidden=""><div id="schb" class="seg" role="tablist"><button id="sct0" role="tab">Схема</button><button id="sct1" role="tab">Защиты</button><button id="schx" aria-label="Закрыть">×</button></div><canvas id="schv" aria-label="Схема промысла"></canvas><div id="cet" hidden=""></div></div><div id="doc" role="dialog" aria-modal="true" aria-labelledby="doct" hidden=""><div class="in"><h2 id="doct"></h2><p id="docs"></p><p id="docm" role="status"></p><div id="docr"></div><div id="docb"></div></div></div><div id="over" hidden=""><div class="in"><h2 id="ot"></h2><p id="op"></p><dl id="od"></dl><section id="olog" hidden=""></section><div class="btns" id="ob"></div></div></div><div id="fsh" role="dialog" aria-modal="true" aria-labelledby="fst" hidden=""><div class="in"><h2 id="fst">Полный экран на iPhone</h2>
   <div id="fsi"><p>Safari на iPhone разрешает полный экран только видео. Чтобы играть без полос браузера:</p>
   <ol><li>Откройте игру в Safari, если сейчас она внутри другого приложения.</li><li>Нажмите «Поделиться» (квадрат со стрелкой) и выберите «На экран “Домой”». Открытие как веб-приложения не выключайте.</li><li>Запускайте игру с новой иконки и поверните телефон боком.</li></ol></div>
-  <p id="fso" hidden>Откройте игру в отдельной вкладке Chrome, Edge или Firefox и нажмите кнопку ещё раз.</p>
-  <button id="fsx">Понятно</button></div></div>
+  <p id="fso" hidden="">Откройте игру в отдельной вкладке Chrome, Edge или Firefox и нажмите кнопку ещё раз.</p>
+  <button id="fsx">Понятно</button></div></div></template><script>if (LANG === 'ru') { document.title = "Смена на нефтепромысле"; const t = document.getElementById('ru').content; for (const e of [...document.body.children]) if (!/^(SCRIPT|TEMPLATE)$/.test(e.tagName)) e.remove(); document.body.prepend(t); }</script>
 <script type="module">
 const en = LANG === 'en', b = document.getElementById('mlang'); b.textContent = en ? 'Русский' : 'English'; b.lang = en ? 'ru' : 'en';
 b.onclick = () => { const l = en ? 'ru' : 'en'; try { sessionStorage.setItem('oillang', l); history.replaceState(null, '', location.pathname); location.reload(); } catch { location.search = '?lang=' + l; } };
 const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 try { if (en) (await import('./i18n/page.js')).default(); if (!gl) { hit('nogl'); throw new Error('webgl'); } await import(en ? './en/game.js' : './game.js'); } catch (e) { console.error(e); if (gl) hit('fail', 'load'); document.getElementById('load').textContent = !gl ? en ? 'This browser has no 3D graphics (WebGL 2). Turn on hardware acceleration in the browser settings, or open the page in another browser or on a phone.' : 'В этом браузере нет 3D-графики (WebGL 2). Включите аппаратное ускорение в настройках или откройте страницу в другом браузере или на телефоне.' : en ? 'The game failed to load. Check the connection and refresh the page.' : 'Игра не загрузилась. Проверьте связь и обновите страницу.'; }
 </script>
+
 </body></html>
