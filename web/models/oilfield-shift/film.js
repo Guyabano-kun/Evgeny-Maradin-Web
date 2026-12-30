@@ -9,13 +9,16 @@ export const film = {
   on: false, times: null,
   /* зовётся из обработчика нажатия: иначе телефон не включит звук */
   play(name, L, muted) {
-    if (this.on) return this.done; const f = name + '-' + look(L), sh = innerHeight > innerWidth ? 't' : 'w', url = `assets/film/${f}-${sh}-${LANG}.mp4`; this.on = true; el.hidden = false; cap.textContent = ''; cap.hidden = true; vid.muted = !!muted; vid.src = url; let T = [];
+    if (this.on) return this.done; const f = name + '-' + look(L), shape = () => innerHeight > innerWidth ? 't' : 'w', url = () => `assets/film/${f}-${sh = shape()}-${LANG}.mp4`; let sh; this.on = true; el.hidden = false; cap.textContent = ''; cap.hidden = true; vid.muted = !!muted; vid.src = url(); let T = [];
     fetch(`assets/film/${f}-${LANG}.json`).then(r => r.json()).then(j => { T = j; }).catch(() => { });
     return this.done = new Promise(res => {
-      let started = false, over = false; const end = why => { if (over) return; over = true; clearTimeout(wait); vid.pause(); removeEventListener('keydown', key); skip.onclick = vid.onended = vid.onerror = vid.ontimeupdate = vid.onplaying = null; this.on = false; res(why); }, key = e => { if (/^(Escape|Space|Enter|KeyE)$/.test(e.code) && !e.repeat) { e.preventDefault(); end('skip'); } };
+      let started = false, over = false; const end = why => { if (over) return; over = true; clearTimeout(wait); vid.pause(); removeEventListener('keydown', key); clearTimeout(rot); removeEventListener('resize', turn); vid.onloadedmetadata = null; skip.onclick = vid.onended = vid.onerror = vid.ontimeupdate = vid.onplaying = null; this.on = false; res(why); }, key = e => { if (/^(Escape|Space|Enter|KeyE)$/.test(e.code) && !e.repeat) { e.preventDefault(); end('skip'); } };
+      const go = () => vid.play()?.catch(e => { if (over) return; if (!vid.muted && e.name === 'NotAllowedError') { vid.muted = true; vid.play().catch(() => end('error')); } else if (e.name !== 'AbortError') end('error'); });
+      /* телефон повернули: тот же фильм, снятый под другую форму экрана, с той же секунды */
+      let rot; const turn = () => { clearTimeout(rot); rot = setTimeout(() => { if (over || shape() === sh || vid.duration - vid.currentTime < 1.5) return; const t = vid.currentTime; vid.onloadedmetadata = () => { vid.onloadedmetadata = null; vid.currentTime = t; }; vid.src = url(); go(); }, 350); };
       let wait = setTimeout(() => end('slow'), 7000); vid.onplaying = () => { started = true; clearTimeout(wait); }; vid.onwaiting = () => { if (started && !over) { clearTimeout(wait); wait = setTimeout(() => end('slow'), 6000); } };
       vid.ontimeupdate = () => { const t = vid.currentTime, c = T.find(([a, b]) => t >= a && t < b), l = c && line(c[2]), s = l ? l[0] + ': ' + l[1] : ''; if (cap.textContent !== s) { cap.textContent = s; cap.hidden = !s; } };
-      vid.onended = () => end('end'); vid.onerror = () => end('error'); skip.onclick = () => end('skip'); addEventListener('keydown', key); vid.play()?.catch(e => { if (!vid.muted && e.name === 'NotAllowedError') { vid.muted = true; vid.play().catch(() => end('error')); } else if (e.name !== 'AbortError') end('error'); });
+      vid.onended = () => end('end'); vid.onerror = () => end('error'); skip.onclick = () => end('skip'); addEventListener('keydown', key); addEventListener('resize', turn); go();
     });
   },
   hide() { el.hidden = true; vid.removeAttribute('src'); vid.load(); },
