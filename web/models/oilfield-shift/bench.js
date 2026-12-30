@@ -12,8 +12,14 @@ async function moving(g) {
   }
   g.inp.my = 0; g.state.mode = 'pause'; tag.remove(); document.body.appendChild(Object.assign(document.createElement('pre'), { style: 'position:fixed;inset:0;z-index:999;margin:0;padding:54px 10px;font:600 11.5px/1.7 ui-monospace,monospace;background:#0b1013;color:#fff;white-space:pre-wrap' })).textContent = 'PHONE TEST 2 — DONE. Please take a screenshot.\n\n' + `${R.domElement.width}x${R.domElement.height}   js, max: ms   last: commands\n\n` + row.join('\n'); window.BENCH = row;
 }
+/* ?bench=3 — вступление: сколько кадров выходит в каждые две секунды */
+async function opening(g) {
+  const row = [], bad = []; g.start(5, 0); await new Promise(r => { const f = () => g.state.mode === 'intro' ? r() : requestAnimationFrame(f); f(); }); let t0 = 0, f = 0, w = 0, last = 0, js = g.js, c = 0, s = 0;
+  await new Promise(r => { const step = t => { if (g.state.mode !== 'intro') return r(); t0 ||= t; if (last) { f++; w = Math.max(w, t - last); c += g.renderer.info.render.calls; } last = t; if (t - t0 > 2000) { row.push(`${String(s).padStart(2)}-${String(s + 2).padEnd(2)} s  ${(f * 1000 / (t - t0)).toFixed(0).padStart(3)} fps  js ${((g.js - js) / f).toFixed(1).padStart(4)}  max ${w.toFixed(0).padStart(4)}  ${(c / f).toFixed(0)}`); s += 2; t0 = t; f = w = c = 0; js = g.js; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
+  g.state.mode = 'pause'; document.body.appendChild(Object.assign(document.createElement('pre'), { style: 'position:fixed;inset:0;z-index:999;margin:0;padding:54px 10px;font:600 13px/1.6 ui-monospace,monospace;background:#0b1013;color:#fff;white-space:pre-wrap' })).textContent = `OPENING TEST — DONE. Please take a screenshot.\n\n${g.renderer.domElement.width}x${g.renderer.domElement.height}  tier ${g.tier}  eco ${g.eco}\n\n` + row.join('\n'); window.BENCH = row;
+}
 export async function bench(g) {
-  if (/bench=2/.test(location.search)) return moving(g);
+  if (/bench=2/.test(location.search)) return moving(g); if (/bench=3/.test(location.search)) return opening(g);
   const FAST = /bench=1f/.test(location.search); // короткий прогон для проверки самого замера
   const box = document.body.appendChild(Object.assign(document.createElement('pre'), { style: 'position:fixed;inset:0;z-index:999;margin:0;padding:54px 14px 14px;font:600 14px/1.45 ui-monospace,monospace;background:#0b1013;color:#fff;white-space:pre-wrap;overflow:auto' })), row = [], show = t => { box.textContent = 'OILFIELD SHIFT — PHONE TEST\n' + (t ? t + '\n' : '') + '\n' + row.join('\n'); }, wait = n => new Promise(r => { const f = () => n-- > 0 ? requestAnimationFrame(f) : r(); f(); });
   show('Starting…'); await g.demo(1); g.pace.skip = 1e9; await wait(20); const m = g.M('sep'); if (!m.fault) g.spawn(m, g.FAULTS.sep[1]); m.fault.known = true; m.s.acc = 1; g.P.pos.set(m.x + 3, 0, m.z + 6); g.P.yaw = .4; g.P.torch = true; await wait(30);

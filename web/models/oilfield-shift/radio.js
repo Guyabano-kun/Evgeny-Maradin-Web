@@ -2,7 +2,7 @@
 //   «Семнадцатый двадцать третьему» — 23-й просит 17-го выйти на связь → «На связи» → задача → «Понял…»
 //   «Двадцать третий семнадцатому» — 17-й вызывает 23-го → «Двадцать третий на связи, что у тебя?» → доклад → ответ
 // Реплика никогда не обрывается: разговоры ждут в очереди, важные первыми. Пауза игры ставит голос на паузу.
-// Записи: assets/voice10/<язык>.bin: call, call1–3, b0–b2 и <ключ>[-номер] говорит 23-й; mecall, a<уровень>, a_mih и me<уровень>-<ключ> — 17-й; w1–4 и smoke — наблюдающий; m0–m3 — мастер (тот же человек). Собираются в tools/voice.py.
+// Записи: assets/voice11/<язык>.bin: call, call1–3, b0–b2 и <ключ>[-номер] говорит 23-й; mecall, a<уровень>, a_mih и me<уровень>-<ключ> — 17-й; w1–4 и smoke — наблюдающий; m0–m3 — мастер (тот же человек). Собираются в tools/voice.py.
 /* номер аппарата подставляется вместо #; ключ неисправности такой же, как в FAULTS, перегрев — hot_<вид> */
 export const PROTO = {
   call: 'Семнадцатый двадцать третьему.', call1: 'Семнадцатый двадцать третьему. Ты куда пропал?', call2: 'Семнадцатый двадцать третьему. Ты где потерялся?', call3: 'Семнадцатый двадцать третьему. Где ты ходишь?',
@@ -162,7 +162,7 @@ export const SELF = { run1: 'Бешеной собаке семь вёрст н�
 export function makeRadio(c) { // c: ac() — звук игры, duck(тише?), muted(), level() 0–2, show(кто, текст, тревога) — строка рации, null — убрать
   let pack = null, q = [], cur = null, wait = [], left = 0, hold = 0, rest = 0, ack = 0, nb = 0, calls = 0, lastC = 0, lastW = 0, solo = null, turn = 0, own = []; const buf = new Map();
   /* все записи языка лежат в одном файле и скачиваются заранее: голос не может отстать от текста или потеряться */
-  const load = () => pack ??= fetch('assets/voice10/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
+  const load = () => pack ??= fetch('assets/voice11/' + LANG + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); return { b, o: 4 + n, i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) }; }).catch(() => { pack = null; return null; });
   const get = f => {
     if (!buf.has(f)) { buf.set(f, load().then(p => p ?? load()).then(p => { const e = p.i[f]; return new Promise((y, n) => c.ac().decodeAudioData(p.b.slice(p.o + e[0], p.o + e[0] + e[1]), y, n)); }).catch(() => { buf.delete(f); return null; })); if (buf.size > 16) buf.delete(buf.keys().next().value); }
     return buf.get(f);
