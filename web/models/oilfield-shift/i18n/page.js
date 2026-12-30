@@ -4,7 +4,7 @@ const tail = (s, t) => { const n = document.querySelector(s); n.lastChild.textCo
 export default function () {
   $('#view', '3D view of the oilfield', 'aria-label'); $('#map', 'Map', 'aria-label'); $('#minix', 'Stop the repair', 'aria-label'); $('#bpause', 'Pause', 'aria-label'); $('#bfs', 'Full screen', 'aria-label');
   document.querySelectorAll('.vit>span').forEach((e, i) => { e.textContent = ['Health', 'Stamina', 'Heat'][i]; }); $('#gas span', '% LEL, gas');
-  for (const [k, t] of [['tE', 'Action'], ['tJ', 'Jump'], ['tR', 'Run'], ['tF', 'Torch']]) document.getElementById(k).setAttribute('aria-label', t); document.getElementById('tV').textContent = 'View';
+  for (const [k, t] of [['tE', 'Action'], ['tJ', 'Jump'], ['tR', 'Run'], ['tF', 'Torch']]) document.getElementById(k).setAttribute('aria-label', t); document.getElementById('tV').textContent = 'View'; document.querySelector('#tE em').textContent = 'Hold';
   $('#menu h1', 'Oilfield Shift');
   $('#lead', 'You are the fitter on duty. Find the cause of the failure, accept the work order, isolate and make the equipment safe, replace the part and put it back into service. Between failures take a job with the welding crew: check the hot work permit against the site and weld the joint.');
   $('#diff', 'Difficulty', 'aria-label'); $('#tod', 'Time of day', 'aria-label'); $('#ltx', 'Loaded 0%'); $('#loadn', 'The shift will start by itself when loading is done');
