@@ -8,7 +8,7 @@ export async function get(name) { for (let k = 0; ; k++) try { return await once
 async function once(name, k) {
   const size = SIZE[name] ?? 1e5, mine = on; let n = 0; if (mine) need += size; const add = b => { n += b; if (mine) have += b; }, ab = new AbortController(); let dog = 0; const alive = () => { clearTimeout(dog); dog = setTimeout(() => ab.abort(), 12000); }; alive();
   try {
-    const r = await fetch('assets/' + name + (name === 'light.png' ? '?v=' + size : ''), { signal: ab.signal, cache: k ? 'reload' : 'default' }); if (!r.ok) throw new Error(name + ' ' + r.status);
+    const r = await fetch('assets/' + name + (name === 'light2.png' ? '?v=' + size : ''), { signal: ab.signal, cache: k ? 'reload' : 'default' }); if (!r.ok) throw new Error(name + ' ' + r.status);
     if (!r.body) { const b = await r.arrayBuffer(); add(size); return new Uint8Array(b); }
     const rd = r.body.getReader(), l = []; for (;;) { const { done, value } = await rd.read(); if (done) break; alive(); l.push(value); add(Math.min(value.length, size - n)); }
     add(size - n); const o = new Uint8Array(l.reduce((a, b) => a + b.length, 0)); let i = 0; for (const b of l) { o.set(b, i); i += b.length; } return o;

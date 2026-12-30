@@ -156,7 +156,7 @@ export const WATCH = {
   smoke: "I'm off for a smoke. Don't blow the place up while I'm gone.",
 };
 const NOVICE = { pack: 'gas', flange: 'gas', rod: 'gas', esd: 'trip', noexp: 'trip', cold: 'trip', start_ny: 'start', demo: 'start', spark_ok: '' };
-const DISP = "Two-Three, dispatcher", ME = "One-Seven, you", MAN = "Safety watch", NOW = { fire: 1, acc: 1 }; 
+export const DISP = "Two-Three, dispatcher", ME = "One-Seven, you", MAN = "Safety watch", NOW = { fire: 1, acc: 1 }; 
 export const line = (k, n = '') => LINES[k].replace('#', n);
 
 export const SELF = { run1: "What's one more mile? I've got two legs and no common sense.", run2: "Round and round all day, like a hamster in a wheel.", run3: "Please let this one be all in his head." };
