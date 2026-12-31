@@ -616,6 +616,15 @@ def art_grid(keys, cls="agrid"):
     return f'<div class="{cls}">' + "".join(art_card(k) for k in keys) + "</div>"
 
 
+# The demonstrator page: a silent looping tour of the game with subtitles, sound on request. Wide cut for computers, tall cut with touch controls for phones.
+# Files: web/models/oilfield-shift/assets/film/tour-1-{w,t}.mp4 (made with OilfieldGame/tools/teaser/tour.js and tour.py); a changed video needs a new number, the folder is cached for 7 days.
+TOUR = '''<div id="tour" style="position:relative;border:1px solid var(--ink);background:#14191c;cursor:pointer"><video id="tourv" muted loop playsinline preload="metadata" aria-label="Tour of the game: running to the separator, the work order, valves, the flow diagram, tightening bolts, the leak test" style="display:block;width:100%;height:auto;aspect-ratio:1280/720"></video><button id="tours" type="button" aria-pressed="false" style="position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 16px;border:0;background:#f2efe6;color:#14191c;font:600 15px/1 inherit;font-family:inherit;cursor:pointer">Sound on</button></div>
+<noscript><img style="display:block;width:100%;height:auto" src="/img/insights/oilfield-tour-1-w.webp" alt="Running to separator V-1: the map, the work card and the path on the ground" width="1280" height="720"></noscript>
+<script>(function(){var v=document.getElementById("tourv"),b=document.getElementById("tours"),t=matchMedia("(max-width:700px)").matches?"t":"w",still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(t==="t"){v.style.aspectRatio="786/1330";b.style.position="static";b.style.width="100%"}v.poster="/img/insights/oilfield-tour-1-"+t+".webp";v.src="/models/oilfield-shift/assets/film/tour-1-"+t+".mp4";v.muted=true;if(!still){v.autoplay=true;var p=v.play();if(p)p.catch(function(){})}
+document.getElementById("tour").onclick=function(){if(v.muted||v.paused){v.muted=false;v.currentTime=0;var p=v.play();if(p)p.catch(function(){})}else v.muted=true;var on=!v.muted;b.textContent=on?"Sound off":"Sound on";b.setAttribute("aria-pressed",on)};
+if("IntersectionObserver"in window)new IntersectionObserver(function(e){if(!e[0].isIntersecting)v.pause();else if(!still||!v.muted){var p=v.play();if(p)p.catch(function(){})}},{threshold:.15}).observe(v)})()</script>'''
+
 def model_card(m):
     return (f'<a class="acard dark" href="{m.get("page", f"/insights/models/{m['slug']}/")}"><div class="pic"><img src="/img/insights/model-{m.get("pic", m["slug"])}.webp" alt="" loading="lazy" width="800" height="450"></div>'
             f'<div class="abody"><small>{m.get("kind", "INTERACTIVE MODEL")}</small><b>{m["t"]}</b><p>{m["s"]}</p><span class="more">{m.get("more", "Open the model →")}</span></div></a>')
@@ -635,7 +644,7 @@ for m in MODELS:
 <p class="lead">{m["s"]}</p>
 <div class="actions"><a class="button primary" href="{m["u"]}">Start</a></div>
 <p class="avail"><b>This is a demonstrator. It contains simplifications, assumptions and inaccuracies</b> and does not replace site procedures or training. Runs in the browser on a computer or a phone; the first load is about 10 to 15 MB.</p></div></section>
-<section class="section tight" style="border-top:0;padding-top:0"><div class="container"><a href="{m["u"]}" style="display:block;border:1px solid var(--ink)"><img style="display:block;width:100%;height:auto" src="/img/insights/{m["slug"]}-2.webp" alt="Isolating separator V-1 in the 3D demonstrator: work card with the next steps on the right" width="1280" height="720"></a>
+<section class="section tight" style="border-top:0;padding-top:0"><div class="container">{TOUR}
 <div class="prose" style="margin-top:40px"><h2>Why it is here</h2>
 <p>At concept stage, isolation, standby capacity and trip logic are decisions on paper. Here you can feel what they cost in operation.</p>
 <p>If you are weighing decisions like these on a brownfield or early-phase scope, <a href="/contact/">let’s talk it through</a>.</p>
