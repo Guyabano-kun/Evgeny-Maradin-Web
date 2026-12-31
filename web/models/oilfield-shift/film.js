@@ -9,8 +9,8 @@ export const film = {
   on: false, times: null,
   /* зовётся из обработчика нажатия: иначе телефон не включит звук */
   play(name, L, muted) {
-    if (this.on) return this.done; const f = name + '-' + look(L), shape = () => innerHeight > innerWidth ? 't' : 'w', url = () => `assets/film/${f}-${sh = shape()}-${LANG}.mp4`; let sh; this.on = true; el.hidden = false; cap.textContent = ''; cap.hidden = true; vid.muted = !!muted; vid.src = url(); let T = [];
-    fetch(`assets/film/${f}-${LANG}.json`).then(r => r.json()).then(j => { T = j; }).catch(() => { });
+    if (this.on) return this.done; const f = name + '-' + look(L), tag = name === 'arrival' && LANG === 'ru' ? 'ru2' : LANG /* новый звук — новое имя: старый файл держит кэш */, shape = () => innerHeight > innerWidth ? 't' : 'w', url = () => `assets/film/${f}-${sh = shape()}-${tag}.mp4`; let sh; this.on = true; el.hidden = false; cap.textContent = ''; cap.hidden = true; vid.muted = !!muted; vid.src = url(); let T = [];
+    fetch(`assets/film/${f}-${tag}.json`).then(r => r.json()).then(j => { T = j; }).catch(() => { });
     return this.done = new Promise(res => {
       let started = false, over = false; const end = why => { if (over) return; over = true; clearTimeout(wait); vid.pause(); removeEventListener('keydown', key); clearTimeout(rot); removeEventListener('resize', turn); vid.onloadedmetadata = null; skip.onclick = vid.onended = vid.onerror = vid.ontimeupdate = vid.onplaying = null; this.on = false; res(why); }, key = e => { if (/^(Escape|Space|Enter|KeyE)$/.test(e.code) && !e.repeat) { e.preventDefault(); end('skip'); } };
       const go = () => vid.play()?.catch(e => { if (over) return; if (!vid.muted && e.name === 'NotAllowedError') { vid.muted = true; vid.play().catch(() => end('error')); } else if (e.name !== 'AbortError') end('error'); });
